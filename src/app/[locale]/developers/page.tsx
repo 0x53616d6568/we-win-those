@@ -24,7 +24,7 @@ async function siteUrl(): Promise<string> {
 
 function Code({ children }: { children: string }) {
   return (
-    <pre dir="ltr" tabIndex={0} className="overflow-x-auto rounded-lg border border-line bg-night-2 p-3 text-left text-[0.85rem] leading-relaxed text-ink">
+    <pre dir="ltr" tabIndex={0} className="overflow-x-auto rounded-[2px] border border-line bg-night-2 p-3 text-left text-[0.85rem] leading-relaxed text-ink">
       <code>{children}</code>
     </pre>
   );
@@ -61,7 +61,7 @@ export default async function DevelopersPage({ params }: { params: Promise<{ loc
         <h1 className="display mt-2 text-4xl md:text-5xl">{t("title")}</h1>
         <p className="lede mt-4">{t("lede")}</p>
         {process.env.DEMO_MODE !== "false" && (
-          <p role="note" className="mt-5 rounded-lg border border-gold bg-gold-soft px-4 py-3 text-[0.95rem] text-ink">{t("demoNote")}</p>
+          <p role="note" className="mt-5 border-s-4 border-danger bg-[color-mix(in_srgb,var(--color-danger)_7%,var(--color-panel))] px-4 py-3 text-[0.95rem] leading-relaxed text-ink-2">{t("demoNote")}</p>
         )}
       </header>
 
@@ -195,7 +195,7 @@ export default async function DevelopersPage({ params }: { params: Promise<{ loc
         <div className="card p-6">
           <h2 className="display text-2xl">{t("citeTitle")}</h2>
           <p className="mt-3 text-ink-2">{t("citeBody")}</p>
-          <p className="mt-3 rounded-lg border border-line bg-night-2 p-3 text-[0.95rem] text-ink">{t("citeExample", { url: base })}</p>
+          <p className="mt-3 rounded-[2px] border border-line bg-night-2 p-3 text-[0.95rem] text-ink">{t("citeExample", { url: base })}</p>
         </div>
       </section>
     </div>

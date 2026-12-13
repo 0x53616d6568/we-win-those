@@ -74,7 +74,7 @@ export function Lightbox({ locale, items, index, onIndex, onClose }: {
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgb(24_14_10/0.86)] p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-[rgb(25_27_22/0.88)] p-3 sm:p-6"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div
@@ -82,7 +82,7 @@ export function Lightbox({ locale, items, index, onIndex, onClose }: {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="glass relative flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-[22px] bg-[rgb(255_253_249/0.92)]"
+        className="relative flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-[2px] border border-line bg-panel"
       >
         <div className="flex items-center gap-3 border-b border-line px-4 py-2.5">
           <p className="text-sm text-mute" aria-live="polite">
@@ -101,10 +101,10 @@ export function Lightbox({ locale, items, index, onIndex, onClose }: {
           </button>
         </div>
 
-        <div className="relative flex min-h-0 flex-1 items-center justify-center bg-[#1c1310]">
+        <div className="relative flex min-h-0 flex-1 items-center justify-center bg-night-2">
           {item.type === "photo" && (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={item.key} src={item.src} alt={caption} decoding="async" className="fade-in max-h-[68vh] w-auto max-w-full object-contain" />
+            <img key={item.key} src={item.src} alt={caption} decoding="async" className="max-h-[68vh] w-auto max-w-full object-contain" />
           )}
           {item.type === "video" && (
             <video key={item.key} src={item.src} aria-label={caption} controls preload="metadata" playsInline className="max-h-[68vh] w-full bg-black">
@@ -122,7 +122,7 @@ export function Lightbox({ locale, items, index, onIndex, onClose }: {
                 type="button"
                 onClick={() => go(-1)}
                 aria-label={t("prev")}
-                className="absolute start-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[rgb(201_162_74/0.6)] bg-[rgb(255_253_249/0.85)] text-ink shadow-lg hover:bg-white"
+                className="absolute start-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-[2px] border border-line bg-panel text-ink shadow hover:bg-panel-2"
               >
                 <Chevron className="h-5 w-5 rtl:-scale-x-100" />
               </button>
@@ -130,7 +130,7 @@ export function Lightbox({ locale, items, index, onIndex, onClose }: {
                 type="button"
                 onClick={() => go(1)}
                 aria-label={t("next")}
-                className="absolute end-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-[rgb(201_162_74/0.6)] bg-[rgb(255_253_249/0.85)] text-ink shadow-lg hover:bg-white"
+                className="absolute end-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-[2px] border border-line bg-panel text-ink shadow hover:bg-panel-2"
               >
                 <Chevron className="h-5 w-5 -scale-x-100 rtl:scale-x-100" />
               </button>

@@ -36,7 +36,7 @@ export function PermalinkBlock({ locale, url, citation, name }: { locale: Locale
 
   return (
     <div>
-      <p className="break-all rounded-lg border border-line bg-night-2 px-3 py-2 font-mono text-sm text-flame-2" dir="ltr">{url}</p>
+      <p className="break-all rounded-[2px] border border-line bg-panel-2 px-3 py-2 font-mono text-sm text-flame-2" dir="ltr">{url}</p>
       <p className="mt-3 text-[0.95rem] text-ink-2">{citation}</p>
       <div className="no-print mt-4 flex flex-wrap gap-2">
         <button type="button" className="btn btn-ghost min-h-10 px-4 text-sm" onClick={() => copy(url, "url")}>

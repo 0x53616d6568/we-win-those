@@ -41,23 +41,31 @@ export default async function CandlePage({ params }: Props) {
 
   return (
     <div>
-      {/* the photograph stays dark: white text over a scrim */}
-      <header className="relative isolate overflow-hidden bg-black">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/demo/flag-wall.webp" alt={t("photoAlt")} width={1400} height={1050} className="absolute inset-0 -z-10 h-full w-full object-cover opacity-60" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/45 to-black/30" aria-hidden />
-        <div className="page fade-up py-20 text-white md:py-28">
-          <h1 className="display text-4xl md:text-6xl">{t("title")}</h1>
-          <p className="mt-3 max-w-2xl text-lg text-white/90">{t("lede")}</p>
-          <p className="mt-6 text-xl text-gold-soft">{t("total", { n: formatNumber(total, locale) })}</p>
-        </div>
+      <header className="page pt-10">
+        <p className="eyebrow">{t("title")}</p>
+        <h1 className="display mt-1 text-4xl text-ink sm:text-5xl">{t("title")}</h1>
+        <p className="lede mt-3 max-w-2xl">{t("lede")}</p>
+        <p className="mt-4 text-ink-2">{t("total", { n: formatNumber(total, locale) })}</p>
+        <p className="hint mt-1">{t("totalNote")}</p>
       </header>
 
-      <div className="page-narrow py-10">
-        <CandleForm locale={locale} total={total} />
+      <div className="page-narrow py-8">
+        <section className="card p-5 sm:p-6" aria-labelledby="before-title">
+          <h2 id="before-title" className="display text-2xl text-ink">{t("beforeTitle")}</h2>
+          <ul className="mt-3 grid list-disc gap-1.5 ps-5 text-[0.98rem] leading-relaxed text-ink-2">
+            <li>{t("before1")}</li>
+            <li>{t("before2")}</li>
+            <li>{t("before3")}</li>
+            <li>{t("before4")}</li>
+          </ul>
+        </section>
+
+        <div className="mt-6">
+          <CandleForm locale={locale} total={total} />
+        </div>
 
         <section aria-labelledby="wall" className="mt-14">
-          <h2 id="wall" className="display text-3xl">{t("wallTitle")}</h2>
+          <h2 id="wall" className="display text-3xl text-ink">{t("wallTitle")}</h2>
           <p className="hint mt-1">{t("moderated")}</p>
           {wall.length === 0 ? (
             <p className="muted mt-6">{t("wallEmpty")}</p>

@@ -29,14 +29,14 @@ export default async function ContributePage({ params }: Props) {
   ];
   return (
     <div className="page-narrow py-12">
-      <header className="fade-up">
-        <h1 className="display text-4xl md:text-5xl">{t("conTitle")}</h1>
+      <header>
+        <h1 className="display text-4xl text-ink md:text-5xl">{t("conTitle")}</h1>
         <p className="lede mt-3">{t("conLede")}</p>
       </header>
       <ol className="mt-8 grid gap-4">
         {ways.map((w, i) => (
           <li key={w.title} className="card flex gap-4 p-5 md:p-6">
-            <span aria-hidden className="display flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold bg-gold-soft text-lg text-gold-ink">{i + 1}</span>
+            <span aria-hidden className="display flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-panel-2 text-lg text-flame-2">{i + 1}</span>
             <div>
               <h2 className="display text-2xl">{w.title}</h2>
               <p className="prose-quiet mt-1 text-base">{w.body}</p>
@@ -47,7 +47,7 @@ export default async function ContributePage({ params }: Props) {
           </li>
         ))}
       </ol>
-      <p className="mt-8 rounded-xl border border-line bg-night-2 p-5 text-ink">{t("conNoDonation")}</p>
+      <p className="mt-8 rounded-[2px] border border-line bg-panel-2 p-5 text-ink">{t("conNoDonation")}</p>
     </div>
   );
 }

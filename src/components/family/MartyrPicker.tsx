@@ -111,14 +111,14 @@ export function MartyrPicker({
         }}
       />
       <p id={`${uid}-h`} className="hint">{labels.hint}</p>
-      <ul id={`${uid}-list`} role="listbox" aria-label={labels.search} className={open && rows.length > 0 ? "card absolute inset-x-0 top-[4.7rem] z-20 max-h-80 overflow-auto p-1 shadow-2xl" : "hidden"}>
+      <ul id={`${uid}-list`} role="listbox" aria-label={labels.search} className={open && rows.length > 0 ? "card absolute inset-x-0 top-[4.7rem] z-20 max-h-80 overflow-auto p-1 shadow-lg" : "hidden"}>
         {rows.map((r, i) => (
           <li
             key={r.publicId}
             id={`${uid}-o${i}`}
             role="option"
             aria-selected={i === active}
-            className={`cursor-pointer rounded-lg px-3 py-2 ${i === active ? "bg-panel-2" : "hover:bg-panel-2"}`}
+            className={`cursor-pointer rounded-[2px] px-3 py-2 ${i === active ? "bg-panel-2" : "hover:bg-panel-2"}`}
             onMouseDown={(e) => { e.preventDefault(); choose(r); }}
           >
             <span className="display block text-lg">{r.label}</span>

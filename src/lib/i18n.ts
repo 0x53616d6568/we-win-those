@@ -5,6 +5,8 @@ export const DEFAULT_LOCALE: Locale = "ar";
 export const isLocale = (v: string | undefined): v is Locale => !!v && (LOCALES as readonly string[]).includes(v);
 export const dirOf = (l: Locale) => (l === "ar" ? "rtl" : "ltr");
 export const LOCALE_NAME: Record<Locale, string> = { ar: "العربية", fr: "Français", en: "English" };
+/** Full, honest language names shown in the switcher: never "Arabic" twice. */
+export const LOCALE_LABEL: Record<Locale, string> = { ar: "العربية الفصحى", fr: "Français", en: "English" };
 
 /** The revolution window the timeline replays. */
 export const REV_START = "2010-12-17";

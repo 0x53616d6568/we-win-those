@@ -50,6 +50,12 @@ function geoToPaths(geo: Geo): string[] {
   );
 }
 
+/**
+ * The 29-day map. It is the archive's one cartographic chapter, not a landing
+ * hero: a day strip, the event of that day, and the lights that belong to it.
+ * Sound is off until asked for. Everything is reachable by the day slider and
+ * the previous/next controls, so the map is never the only way in.
+ */
 export function NightMap({ lights, events, locale }: { lights: NightLight[]; events: NightEvent[]; locale: Locale }) {
   const t = tHome(locale);
   const tc = tCommon(locale);
@@ -78,9 +84,7 @@ export function NightMap({ lights, events, locale }: { lights: NightLight[]; eve
   const [geo, setGeo] = useState<string[] | null>(null);
   const [day, setDayState] = useState(LAST);
   const [playing, setPlaying] = useState(false);
-  const [played, setPlayed] = useState(false);
   const [sound, setSound] = useState(false);
-  const intro = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
 
   const dayRef = useRef(LAST);
@@ -98,11 +102,6 @@ export function NightMap({ lights, events, locale }: { lights: NightLight[]; eve
       .then((r) => r.json())
       .then((g: Geo) => alive && setGeo(geoToPaths(g)))
       .catch(() => {});
-    // Avoid a second render on repeat visits. CSS handles reduced motion.
-    try {
-      if (sessionStorage.getItem("athar_intro") === "1") intro.current?.setAttribute("data-seen", "");
-      sessionStorage.setItem("athar_intro", "1");
-    } catch {}
     return () => {
       alive = false;
     };
@@ -179,7 +178,6 @@ export function NightMap({ lights, events, locale }: { lights: NightLight[]; eve
 
   function togglePlay() {
     if (playing) return setPlaying(false);
-    setPlayed(true);
     if (dayRef.current >= LAST) {
       setSelected(null);
       setDay(0);
@@ -218,143 +216,140 @@ export function NightMap({ lights, events, locale }: { lights: NightLight[]; eve
 
   const nameOf = (p: NightLight) => (locale === "ar" ? p.nameAr : p.nameFr || p.nameAr);
   const placeOf = (p: NightLight) => (locale === "ar" ? p.placeAr : p.placeFr || p.placeAr);
-  const delay = (s: number) => (played ? "0s" : `${s}s`);
 
   return (
-    <section ref={intro} className="home-intro relative isolate overflow-hidden" aria-labelledby="night-title">
-      <div className="hero-stone" aria-hidden />
-      <div className="page grid grid-cols-[minmax(0,1fr)] items-center gap-x-14 gap-y-6 py-8 lg:min-h-[min(calc(100dvh-7.5rem),52rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:py-10">
-        {/* words and the 29 days */}
-        <div className="max-w-[38rem]">
-          <h1 id="night-title" className="hero-title display text-[2.2rem] leading-[1.4] text-ink sm:text-5xl lg:text-[3.4rem] lg:leading-[1.35]">
-            <span className="fade-in block" style={{ animationDelay: delay(0) }}>{t("line1")}</span>
-            <span className="fade-in block" style={{ animationDelay: delay(0.08), animationDuration: "0.45s" }}><span className="red-lacquer">{t("line2")}</span></span>
-          </h1>
-          <p className="hero-lede fade-in mt-4 text-[1.05rem] leading-[1.9] text-ink" style={{ animationDelay: delay(0.12) }}>{t("intro")}</p>
+    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:items-start">
+      {/* the day strip and its controls */}
+      <div className="card p-5 sm:p-6">
+        <p className="eyebrow">{t("daysTitle")} · {t("dayOf", { n: day + 1 })}</p>
+        <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <p className="display text-3xl text-ink">{formatDate(iso, locale)}</p>
+          <p className="text-end">
+            <span className="display block text-3xl text-flame-2">{formatNumber(visible.length, locale)}</span>
+            <span className="text-xs text-mute">{t("lightsSoFar", { n: "" }).trim()}</span>
+          </p>
+        </div>
+        <p className="mt-2 min-h-[1.9em] text-[0.95rem] text-ink-2" title={caption?.title}>
+          {caption && (
+            <>
+              <span className="text-mute">{formatDate(caption.date, locale, { day: "numeric", month: "long", timeZone: "UTC" })} · </span>
+              <span className={caption.date === iso ? "text-ink" : undefined}>{caption.title}</span>
+            </>
+          )}
+        </p>
 
-          <div className="card fade-in mt-6 p-5" style={{ animationDelay: delay(0.16) }}>
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <p className="eyebrow">{t("daysTitle")} · {t("dayOf", { n: day + 1 })}</p>
-                <p className="display mt-1 text-3xl text-ink" aria-live="off">{formatDate(iso, locale)}</p>
-              </div>
-              <p className="shrink-0 text-end"><span className="display block text-3xl text-flame">{formatNumber(visible.length, locale)}</span><span className="text-xs text-mute">{t("lightsSoFar", { n: "" }).trim()}</span></p>
-            </div>
-            <p className="mt-2 min-h-[1.9em] truncate text-[0.93rem] text-ink-2" title={caption?.title}>
-              {caption && (
-                <>
-                  <span className="text-mute">{formatDate(caption.date, locale, { day: "numeric", month: "long", timeZone: "UTC" })} · </span>
-                  <span className={caption.date === iso ? "text-ink" : undefined}>{caption.title}</span>
-                </>
-              )}
-            </p>
-            <label className="sr-only" htmlFor="night-day">{t("slider")}</label>
-            <input
-              id="night-day"
-              type="range"
-              min={0}
-              max={LAST}
-              step={1}
-              value={day}
-              onChange={(e) => {
-                setPlaying(false);
-                setPlayed(true);
-                setDay(Number(e.target.value));
-              }}
-              aria-valuetext={formatDate(iso, locale)}
-              className="mt-2 w-full accent-[var(--color-flame)]"
-            />
-            <div className="mt-3 flex flex-wrap items-center gap-2">
-              <button type="button" className="btn btn-primary" onClick={togglePlay}>
-                {playing ? t("pause") : day >= LAST && played ? t("replay") : t("play")}
-              </button>
-              <button type="button" className="btn btn-ghost min-h-10 text-sm" aria-pressed={sound} onClick={toggleSound}>
-                {sound ? t("soundOn") : t("soundOff")}
-              </button>
-            </div>
+        <label className="label mt-4 block" htmlFor="night-day">{t("slider")}</label>
+        <input
+          id="night-day"
+          type="range"
+          min={0}
+          max={LAST}
+          step={1}
+          value={day}
+          onChange={(e) => {
+            setPlaying(false);
+            setDay(Number(e.target.value));
+          }}
+          aria-valuetext={formatDate(iso, locale)}
+          className="mt-1 w-full accent-[var(--color-flame)]"
+        />
 
-            {/* the selected light */}
-            <div className="mt-4 flex items-center gap-3 border-t border-line pt-4" aria-live="polite">
-              {current ? (
-                <>
-                  <Seal id={current.id} size={48} className="shrink-0 text-flame" />
-                  <div className="min-w-0 flex-1">
-                    <p className="display truncate text-lg text-ink">{nameOf(current)}</p>
-                    <p className="truncate text-xs text-ink-2">{[placeOf(current), formatDate(current.date, locale)].filter(Boolean).join(" · ")}{current.glow > 0 ? ` · ${t("candleLit")}` : ""}</p>
-                  </div>
-                  <Link href={`/${locale}/m/${current.id}`} className="link shrink-0 text-sm">{tc("openRecord")}</Link>
-                </>
-              ) : (
-                <p className="flex-1 text-sm text-ink-2">{visible.length === 0 ? t("noLightYet") : t("pickLight")}</p>
-              )}
-              <div className="flex shrink-0 gap-1">
-                <button type="button" className="btn btn-ghost min-h-9 px-3 text-sm" onClick={() => step(-1)} aria-label={t("prev")}>{locale === "ar" ? <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={"M6 3l5 5-5 5"} /></svg> : <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={"M10 3L5 8l5 5"} /></svg>}</button>
-                <button type="button" className="btn btn-ghost min-h-9 px-3 text-sm" onClick={() => step(1)} aria-label={t("next")}>{locale === "ar" ? <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={"M10 3L5 8l5 5"} /></svg> : <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d={"M6 3l5 5-5 5"} /></svg>}</button>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <button type="button" className="btn btn-primary" onClick={togglePlay}>
+            {playing ? t("pause") : day >= LAST ? t("replay") : t("play")}
+          </button>
+          <button type="button" className="btn btn-ghost min-h-10 text-sm" aria-pressed={sound} onClick={toggleSound}>
+            {sound ? t("soundOn") : t("soundOff")}
+          </button>
+        </div>
+
+        {/* the selected light */}
+        <div className="mt-5 flex items-center gap-3 border-t border-line pt-4" aria-live="polite">
+          {current ? (
+            <>
+              <Seal id={current.id} size={48} className="shrink-0 text-flame-2" />
+              <div className="min-w-0 flex-1">
+                <p className="display truncate text-lg text-ink">{nameOf(current)}</p>
+                <p className="truncate text-xs text-ink-2">
+                  {[placeOf(current), formatDate(current.date, locale)].filter(Boolean).join(" · ")}
+                  {current.glow > 0 ? ` · ${t("candleLit")}` : ""}
+                </p>
               </div>
-            </div>
+              <Link href={`/${locale}/m/${current.id}`} className="link shrink-0 text-sm">{tc("openRecord")}</Link>
+            </>
+          ) : (
+            <p className="flex-1 text-sm text-ink-2">{visible.length === 0 ? t("noLightYet") : t("pickLight")}</p>
+          )}
+          <div className="flex shrink-0 gap-1">
+            <button type="button" className="btn btn-ghost min-h-10 px-3 text-sm" onClick={() => step(-1)} aria-label={t("prev")}>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d={locale === "ar" ? "M6 3l5 5-5 5" : "M10 3L5 8l5 5"} />
+              </svg>
+            </button>
+            <button type="button" className="btn btn-ghost min-h-10 px-3 text-sm" onClick={() => step(1)} aria-label={t("next")}>
+              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d={locale === "ar" ? "M10 3L5 8l5 5" : "M6 3l5 5-5 5"} />
+              </svg>
+            </button>
           </div>
         </div>
+      </div>
 
-        {/* the map */}
-        <div className="glass fade-in rounded-[28px] p-4 sm:p-5" style={{ animationDelay: delay(0.18), animationDuration: "0.55s" }}>
-          <svg
-            viewBox={`-12 -12 ${W + 24} ${H + 24}`}
-            className="mx-auto h-auto max-h-[calc(100dvh-12rem)] w-full max-w-[22rem] lg:max-w-none"
-            role="group"
-            aria-label={t("mapLabel")}
-          >
-            <defs>
-              <radialGradient id="athar-halo">
-                <stop offset="0%" style={{ stopColor: "var(--color-flame)" }} stopOpacity="0.55" />
-                <stop offset="35%" style={{ stopColor: "var(--color-flame)" }} stopOpacity="0.22" />
-                <stop offset="100%" style={{ stopColor: "var(--color-flame)" }} stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <g aria-hidden="true" style={{ filter: "drop-shadow(0 6px 14px color-mix(in srgb, var(--color-gold-ink) 22%, transparent))" }}>
-              {geo?.map((d, i) => (
-                <path key={i} d={d} style={{ fill: "var(--color-panel)", stroke: "var(--color-gold)" }} strokeWidth="0.7" strokeLinejoin="round" fillRule="evenodd" />
-              ))}
-            </g>
-            {(() => {
-              const [sx, sy] = project(9.4849, 35.0382);
+      {/* the map */}
+      <div className="card p-4 sm:p-5">
+        <svg
+          viewBox={`-12 -12 ${W + 24} ${H + 24}`}
+          className="mx-auto h-auto w-full max-w-[24rem] lg:max-w-none"
+          role="img"
+          aria-label={t("mapLabel")}
+        >
+          <defs>
+            <radialGradient id="athar-halo">
+              <stop offset="0%" style={{ stopColor: "var(--color-flame)" }} stopOpacity="0.55" />
+              <stop offset="35%" style={{ stopColor: "var(--color-flame)" }} stopOpacity="0.22" />
+              <stop offset="100%" style={{ stopColor: "var(--color-flame)" }} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <g aria-hidden="true">
+            {geo?.map((d, i) => (
+              <path key={i} d={d} style={{ fill: "var(--color-panel-2)", stroke: "var(--color-line)" }} strokeWidth="0.7" strokeLinejoin="round" fillRule="evenodd" />
+            ))}
+          </g>
+          {(() => {
+            const [sx, sy] = project(9.4849, 35.0382);
+            return (
+              <g transform={`translate(${sx.toFixed(1)} ${sy.toFixed(1)})`} aria-hidden="true">
+                <title>{t("spark")}</title>
+                <circle r="16" fill="none" style={{ stroke: "var(--color-gold)" }} strokeWidth="0.8" className="spark-ring" />
+                <circle r="9" fill="none" style={{ stroke: "var(--color-gold)" }} strokeWidth="1" opacity="0.8" />
+                <circle r="3" style={{ fill: "var(--color-gold)" }} className="flicker" />
+              </g>
+            );
+          })()}
+          <g>
+            {visible.map((p) => {
+              const lit = p.glow > 0;
+              const isSel = current?.id === p.id;
               return (
-                <g transform={`translate(${sx.toFixed(1)} ${sy.toFixed(1)})`} aria-hidden="true">
-                  <title>{t("spark")}</title>
-                  <circle r="16" fill="none" style={{ stroke: "var(--color-gold)" }} strokeWidth="0.8" className="spark-ring" />
-                  <circle r="9" fill="none" style={{ stroke: "var(--color-gold)" }} strokeWidth="1" opacity="0.8" />
-                  <circle r="3" style={{ fill: "var(--color-gold)" }} className="flicker" />
+                <g
+                  key={p.id}
+                  transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}
+                  className="cursor-pointer"
+                  onClick={() => setSelected(p.id)}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setSelected(p.id)}
+                >
+                  <title>{`${nameOf(p)} · ${placeOf(p)}`}</title>
+                  <circle r={lit ? 13 : 8.5} fill="url(#athar-halo)" className={lit ? "flicker" : undefined} />
+                  {lit && <circle r="5" fill="none" style={{ stroke: "var(--color-gold)" }} strokeWidth="1.3" className="flicker" />}
+                  <circle r={lit ? 2.6 : 2} style={{ fill: "var(--color-flame)" }} />
+                  {isSel && <circle r="8" fill="none" style={{ stroke: "var(--color-flame-2)" }} strokeWidth="1.2" />}
+                  <circle r="8" fill="transparent" />
                 </g>
               );
-            })()}
-            <g>
-              {visible.map((p, i) => {
-                const lit = p.glow > 0;
-                const isSel = current?.id === p.id;
-                const appear = played
-                  ? (p.order / Math.max(1, points.perDay.get(p.day) ?? 1)) * 0.8
-                  : 0.25 + Math.min(i * 0.01, 0.5);
-                return (
-                  <g
-                    key={p.id}
-                    transform={`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`}
-                    className="fade-in cursor-pointer"
-                    style={{ animationDelay: `${appear.toFixed(3)}s` }}
-                    onClick={() => setSelected(p.id)}
-                    onPointerEnter={(e) => e.pointerType === "mouse" && setSelected(p.id)}
-                  >
-                    <title>{`${nameOf(p)} · ${placeOf(p)}`}</title>
-                    <circle r={lit ? 13 : 8.5} fill="url(#athar-halo)" className={lit ? "flicker" : undefined} />
-                    {lit && <circle r="5" fill="none" style={{ stroke: "var(--color-gold)" }} strokeWidth="1.3" className="flicker" />}
-                    <circle r={lit ? 2.6 : 2} style={{ fill: "var(--color-flame)" }} />
-                    {isSel && <circle r="8" fill="none" style={{ stroke: "var(--color-flame-2)" }} strokeWidth="1.2" />}
-                    <circle r="8" fill="transparent" />
-                  </g>
-                );
-              })}
-            </g>
-          </svg>
-        </div>
+            })}
+          </g>
+        </svg>
       </div>
-    </section>
+    </div>
   );
 }

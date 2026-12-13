@@ -31,6 +31,12 @@ const dict = {
   visitor: { ar: "زائر", fr: "Visiteur", en: "Visitor" },
   moderated: { ar: "هذا السجلّ مراقَب: لا تُنشر أيّ رسالة قبل مراجعتها.", fr: "Ce registre est modéré : aucun message n'est publié avant relecture.", en: "This book is moderated: no message is published before review." },
   photoAlt: { ar: "شموع مضاءة في الليل", fr: "Bougies allumées dans la nuit", en: "Candles lit at night" },
+  totalNote: { ar: "هذا عدد الشموع المسجّلة على الموقع، وليس دليلاً على أثر تاريخي.", fr: "Ce nombre recense les bougies enregistrées sur le site ; il ne prouve rien d'historique.", en: "This counts the candles recorded on the site; it is not evidence of historical reach." },
+  beforeTitle: { ar: "قبل أن تبدأ", fr: "Avant de commencer", en: "Before you start" },
+  before1: { ar: "الشمعة تعبير رمزي عن التذكّر، ولا تُعدّ دليلاً تاريخياً ولا حصيلة.", fr: "La bougie est un geste symbolique de mémoire ; elle n'est ni une preuve historique ni un décompte.", en: "A candle is a symbolic act of remembrance; it is neither historical evidence nor a tally." },
+  before2: { ar: "الاسم والرسالة اختياريان: يمكنك إشعال الشمعة دون نشر أيّ معلومة عنك.", fr: "Le nom et le message sont facultatifs : vous pouvez allumer une bougie sans rien publier sur vous.", en: "Name and message are optional: you can light a candle without publishing anything about yourself." },
+  before3: { ar: "لا تُنشر أيّ رسالة قبل مراجعتها من مؤسسة فداء.", fr: "Aucun message n'est publié avant relecture par la Fondation Fidaa.", en: "No message is published before review by the Fidaa Foundation." },
+  before4: { ar: "الرسالة محدودة بـ280 حرفاً، ويمكنك سحبها لاحقاً عبر صفحة التتبّع.", fr: "Le message est limité à 280 caractères et peut être retiré plus tard via la page de suivi.", en: "Messages are limited to 280 characters and can be withdrawn later through the tracking page." },
 } satisfies Dict;
 
 export const tCandle = makeT(dict);

@@ -1,14 +1,17 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { dirOf, isLocale, LOCALES } from "@/lib/i18n";
+import { A11Y_BOOTSTRAP_SCRIPT } from "@/lib/a11y";
 import { tCommon } from "@/lib/messages/common";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { PwaRegister } from "@/components/PwaRegister";
 
 export const dynamic = "force-dynamic";
-export const viewport: Viewport = { themeColor: "#c8102e", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#f2eee4", width: "device-width", initialScale: 1 };
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -31,23 +34,30 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = tCommon(locale);
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html lang={locale} dir={dirOf(locale)}>
       <head>
-        <link rel="preload" as="image" href="/demo/stone-portrait.webp" media="(max-width: 639px)" fetchPriority="high" />
-        <link rel="preload" as="image" href="/demo/hero-stone.webp" media="(min-width: 640px)" fetchPriority="high" />
+        {/* Reading preferences are applied before paint; no account, no network, no flash. */}
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: A11Y_BOOTSTRAP_SCRIPT }} />
       </head>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="skip-link btn btn-primary">{t("skip")}</a>
-        <div className="mosaic-band no-print" aria-hidden />
+        <div className="flag-band no-print" aria-hidden />
         {IS_DEMO && (
-          <p role="note" className="no-print border-b border-white/60 bg-[rgb(244_233_207/0.7)] px-4 py-1.5 backdrop-blur text-center text-[0.8rem] text-gold-ink">
-            {t("demoBanner")}
+          <p role="note" className="no-print border-b border-line bg-panel-2 px-4 py-1.5 text-center text-[0.85rem] leading-relaxed text-ink-2">
+            <span className="me-2 inline-flex items-center rounded-[2px] border border-danger px-1.5 py-0.5 text-[0.72rem] font-semibold text-danger">
+              {t("fictional")}
+            </span>
+            {t("demoBanner")}{" "}
+            <Link href={`/${locale}/about#demo`} className="link font-semibold">
+              {t("navAbout")}
+            </Link>
           </p>
         )}
         <Header locale={locale} />
-        <main id="main" tabIndex={-1} className="relative isolate flex-1">
-          <div className="page-stone no-print" aria-hidden />
+        <main id="main" tabIndex={-1} className="relative flex-1">
           {children}
         </main>
         <Footer locale={locale} />

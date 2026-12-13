@@ -99,7 +99,7 @@ export function NameCombobox({ locale, defaultValue }: { locale: Locale; default
         role="listbox"
         aria-label={t("suggestions")}
         hidden={!open}
-        className="card absolute inset-x-0 top-full z-30 mt-1 max-h-80 overflow-auto p-1 shadow-2xl"
+        className="card absolute inset-x-0 top-full z-30 mt-1 max-h-80 overflow-auto p-1 shadow-lg"
       >
         {items.map((i, idx) => (
           <li
@@ -107,7 +107,7 @@ export function NameCombobox({ locale, defaultValue }: { locale: Locale; default
             id={`${uid}-o${idx}`}
             role="option"
             aria-selected={idx === active}
-            className={`cursor-pointer rounded-lg px-3 py-2 ${idx === active ? "bg-panel-2 text-ink" : "text-ink-2"}`}
+            className={`cursor-pointer rounded-[2px] px-3 py-2 ${idx === active ? "bg-panel-2 text-ink" : "text-ink-2"}`}
             onMouseDown={(e) => {
               e.preventDefault();
               go(i);

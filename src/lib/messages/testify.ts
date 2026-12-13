@@ -3,6 +3,11 @@ import { makeT, type Dict } from "./make";
 const dict = {
   title: { ar: "شارك شهادة", fr: "Partager un témoignage", en: "Share a testimony" },
   lede: { ar: "هذا الفضاء لعائلات الشهداء وأقاربهم: نصّ، صورة، تسجيل صوتي أو مصوَّر. كل شهادة تُراجعها مؤسسة فداء قبل نشرها.", fr: "Cet espace est destiné aux familles et aux proches des martyrs : texte, photo, enregistrement audio ou vidéo. Chaque témoignage est relu par la Fondation Fidaa avant publication.", en: "This space is for the families and relatives of the martyrs: text, photo, audio or video recording. Every testimony is reviewed by the Fidaa Foundation before publication." },
+  beforeTitle: { ar: "قبل أن تبدأ", fr: "Avant de commencer", en: "Before you start" },
+  beforePublic: { ar: "ما تُرسله قد يصبح عاماً إن اخترت «النشر للعموم»؛ أما رقم الاتصال فلا يُنشر أبداً.", fr: "Ce que vous envoyez peut devenir public si vous choisissez « Publication ouverte » ; votre contact, lui, n'est jamais publié.", en: "What you send may become public if you choose “Public on the site”; your contact details are never published." },
+  beforeReview: { ar: "تُراجع كل شهادة بشرياً قبل النشر، ولا يُنشر شيء تلقائياً.", fr: "Chaque témoignage est relu humainement avant publication ; rien n'est publié automatiquement.", en: "Every testimony is reviewed by a person before publication; nothing is published automatically." },
+  beforeWithdraw: { ar: "يمكنك سحب موافقتك لاحقاً عبر صفحة التتبّع، فتُرفع الشهادة من الصفحات العامة.", fr: "Vous pouvez retirer votre consentement plus tard via la page de suivi ; le témoignage est alors retiré des pages publiques.", en: "You can withdraw your consent later through the tracking page; the testimony is then removed from public pages." },
+  beforeMatch: { ar: "إن لم تجد اسم الشهيد، اكتبه يدوياً وستربط المؤسسة الشهادة بالملف المناسب.", fr: "Si vous ne trouvez pas le nom, écrivez-le : la fondation rattachera le témoignage au bon dossier.", en: "If you cannot find the name, write it: the foundation will link the testimony to the right record." },
   step: { ar: "الخطوة {n} من 3", fr: "Étape {n} sur 3", en: "Step {n} of 3" },
   step1: { ar: "عمّن تتحدث الشهادة؟", fr: "De qui parle le témoignage ?", en: "Who is the testimony about?" },
   step2: { ar: "الشهادة", fr: "Le témoignage", en: "The testimony" },

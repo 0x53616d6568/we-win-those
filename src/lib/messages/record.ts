@@ -32,6 +32,13 @@ const dict = {
   fingerprint: { ar: "بصمة الملف", fr: "Empreinte du dossier", en: "Record fingerprint" },
   fingerprintBody: { ar: "بصمة رقمية (SHA-256) للمحتوى المنشور: أيّ تعديل في الملف يغيّرها، فيمكن التثبّت من أنّ ما تقرؤه هو ما نُشر.", fr: "Empreinte numérique (SHA-256) du contenu publié : toute modification du dossier la change, ce qui permet de vérifier que ce que vous lisez est bien ce qui a été publié.", en: "A digital fingerprint (SHA-256) of the published content: any change to the record changes it, so you can check that what you read is what was published." },
   backToRegister: { ar: "العودة إلى السجل", fr: "Retour au registre", en: "Back to the register" },
+  breadcrumb: { ar: "مسار التنقّل", fr: "Fil d'Ariane", en: "Breadcrumb" },
+  demoNote: { ar: "هذا الملف نموذج تجريبي: الاسم والسيرة توضيحيان، ولا يمثّلان شخصاً حقيقياً. لا يُنشر هذا الملف كوثيقة تاريخية.", fr: "Ce dossier est une démonstration : le nom et la biographie sont illustratifs et ne désignent aucune personne réelle. Il ne doit pas être cité comme source historique.", en: "This record is a demonstration: the name and biography are illustrative and do not describe a real person. It must not be cited as a historical source." },
+  testimonyNote: { ar: "الشهادات منسوبة إلى أصحابها كما وردت، ولا تُعدّ وثائق رسمية. تُراجع قبل النشر.", fr: "Les témoignages sont attribués à leurs auteurs tels quels et ne constituent pas des documents officiels. Ils sont relus avant publication.", en: "Testimonies are attributed to their authors as given and are not official documents. They are reviewed before publication." },
+  sourcesTitle: { ar: "المصادر والمنهجية", fr: "Sources et méthode", en: "Sources and method" },
+  sourcesBody: { ar: "تشرح صفحة «عن أثر» كيف يُوثّق كل ملف، وما المصادر المعتمدة، وما يبقى خارج معرفتنا.", fr: "La page « À propos d'Athar » explique comment chaque dossier est documenté, quelles sources sont utilisées et ce qui reste hors de notre connaissance.", en: "The “About Athar” page explains how each record is documented, which sources are used, and what remains outside our knowledge." },
+  correctBody: { ar: "إن وجدت خطأً في اسم أو تاريخ أو مكان، أو كنت من العائلة وتريد تصحيح معلومة أو سحبها، فتواصل معنا.", fr: "Si vous relevez une erreur de nom, de date ou de lieu, ou si vous êtes de la famille et souhaitez corriger ou retirer une information, écrivez-nous.", en: "If you find an error in a name, date or place, or you are family and wish to correct or withdraw information, contact us." },
+  integrityTitle: { ar: "التحقق من سلامة الملف", fr: "Vérifier l'intégrité du dossier", en: "Verify the record's integrity" },
 } satisfies Dict;
 
 export const tRecord = makeT(dict);

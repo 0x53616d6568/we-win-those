@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NightMap } from "@/components/home/NightMap";
+import { NameCombobox } from "@/components/search/NameCombobox";
 import { getLights, getTotals, listEvents } from "@/lib/data";
 import { formatNumber, isLocale, pick } from "@/lib/i18n";
+import { tCommon } from "@/lib/messages/common";
 import { tHome } from "@/lib/messages/home";
 
 export const dynamic = "force-dynamic";
@@ -11,14 +13,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = tHome(locale);
+  const tc = tCommon(locale);
   const [lights, events, counts] = await Promise.all([getLights(), listEvents(), getTotals()]);
 
-  const entries: [string, string, string][] = [
-    ["/martyrs", t("entrySearch"), t("entrySearchBody")],
-    ["/map", t("entryMap"), t("entryMapBody")],
-    ["/candle", t("entryCandle"), t("entryCandleBody")],
-    ["/testify", t("entryTestify"), t("entryTestifyBody")],
+  const paths: { href: string; title: string; body: string; index: string }[] = [
+    { href: "/martyrs", title: t("pathSearchTitle"), body: t("pathSearchBody"), index: "01" },
+    { href: "/map", title: t("pathMapTitle"), body: t("pathMapBody"), index: "02" },
+    { href: "/timeline", title: t("pathJourneyTitle"), body: t("pathJourneyBody"), index: "03" },
   ];
+
   const totals: [number, string][] = [
     [counts.martyrs, t("totMartyrs")],
     [counts.monuments, t("totMonuments")],
@@ -26,61 +29,170 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     [counts.candles, t("totCandles")],
   ];
 
+  const holdings: [string, string][] = [
+    [t("archiveRecord"), t("archiveRecordBody")],
+    [t("archiveMemorial"), t("archiveMemorialBody")],
+    [t("archiveTestimony"), t("archiveTestimonyBody")],
+    [t("archiveCandle"), t("archiveCandleBody")],
+  ];
+
   return (
     <>
-      <NightMap
-        locale={locale}
-        lights={lights}
-        events={events.map((e) => ({ date: e.date, title: pick(e, "title", locale) }))}
-      />
+      {/* 1 — mission, then one obvious action */}
+      <section aria-labelledby="home-title">
+        <div className="page grid gap-10 py-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-14 lg:py-16">
+          <div>
+            <p className="eyebrow">{t("kicker")}</p>
+            <h1 id="home-title" className="hero-title display mt-3 text-[2.15rem] leading-[1.45] text-ink sm:text-5xl lg:text-[3.25rem] lg:leading-[1.35]">
+              <span className="block">{t("line1")}</span>
+              <span className="mt-1 block text-flame-2">{t("line2")}</span>
+            </h1>
+            <p className="lede mt-5 max-w-2xl">{t("mission")}</p>
 
-      <section className="page mt-6" aria-labelledby="totals-title">
-        <h2 id="totals-title" className="sr-only">{t("totalsTitle")}</h2>
-        <hr className="rule" />
-        <dl className="grid grid-cols-2 gap-y-6 py-7 text-center md:grid-cols-4">
-          {totals.map(([n, label]) => (
-            <div key={label} className="flex flex-col-reverse">
-              <dt className="text-sm text-mute">{label}</dt>
-              <dd className="display gold-foil text-4xl sm:text-5xl">{formatNumber(n, locale)}</dd>
+            <form action={`/${locale}/martyrs`} method="get" role="search" aria-labelledby="home-search" className="mt-7 border-y border-line py-5">
+              <label id="home-search" htmlFor="q" className="label text-lg">{t("searchLabel")}</label>
+              <div className="mt-2 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+                <div>
+                  <NameCombobox locale={locale} defaultValue="" />
+                  <p id="q-hint" className="hint mt-1">{t("searchHint")}</p>
+                </div>
+                <button type="submit" className="btn btn-primary w-full sm:w-auto sm:min-w-36">
+                  {t("searchBtn")}
+                </button>
+              </div>
+            </form>
+
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Link href={`/${locale}/map`} className="btn btn-ghost">{t("mapCta")}</Link>
+              <Link href={`/${locale}/timeline`} className="btn btn-ghost">{t("journeyCta")}</Link>
             </div>
-          ))}
-        </dl>
-        <hr className="rule" />
+          </div>
+
+          {/* 2 — the register's own index card, quietly visible */}
+          <aside className="self-start border-s-2 border-flame/40 ps-5 sm:ps-6" aria-label={t("archiveIndex")}>
+            <p className="index-mark text-sm text-mute">{t("archiveIndex")}</p>
+            <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-6">
+              {totals.map(([n, label]) => (
+                <div key={label} className="flex flex-col-reverse">
+                  <dt className="mt-1 text-sm leading-snug text-mute">{label}</dt>
+                  <dd className="display index-mark text-4xl text-ink">{formatNumber(n, locale)}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="hint mt-5">{t("archiveNote")}</p>
+            <Link href={`/${locale}/about#methodology`} className="link mt-3 inline-block text-sm font-semibold">
+              {t("trustMethodology")}
+            </Link>
+          </aside>
+        </div>
       </section>
 
-      <figure className="relative isolate mt-16 overflow-hidden" aria-labelledby="quote-by">
-        <div aria-hidden className="absolute inset-0 -z-10 quote-photo bg-cover bg-[center_35%]" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[rgb(18_9_5/0.5)]" />
-        <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-16 bg-gradient-to-b from-[var(--color-night)] to-transparent" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-16 bg-gradient-to-t from-[var(--color-night)] to-transparent" />
-        <div className="page-narrow py-24 text-center sm:py-32">
-          <div className="ornament mx-auto max-w-xs" aria-hidden><span className="text-xl">✦</span></div>
-          <blockquote lang="ar" dir="rtl" className="hand mt-6 text-3xl leading-[1.9] text-white drop-shadow-[0_3px_18px_rgb(0_0_0/0.8)] sm:text-[2.6rem] sm:leading-[1.8]">
-            <p>{tHome("ar")("quote1").split(" ... ").map((h, i) => <span key={i} className="block">{h}</span>)}</p>
-            <p className="mt-4">{tHome("ar")("quote2").split(" ... ").map((h, i) => <span key={i} className="gold-foil block">{h}</span>)}</p>
-          </blockquote>
-          {locale !== "ar" && (
-            <p className="mt-6 text-xl italic text-white/85" style={{ fontFamily: "Cormorant, Georgia, serif" }}>
-              {t("quote1")}. {t("quote2")}.
-            </p>
-          )}
-          <figcaption id="quote-by" className="eyebrow mt-8 !text-[#f3dc9a]">{t("quoteBy")}</figcaption>
-        </div>
-      </figure>
-
-      <section className="page mt-14" aria-labelledby="entry-title">
-        <h2 id="entry-title" className="display text-3xl">{t("entryTitle")}</h2>
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {entries.map(([href, title, body]) => (
-            <li key={href}>
-              <Link href={`/${locale}${href}`} className="card card-hover block h-full p-5">
-                <span className="mosaic-medallion mb-4 block" aria-hidden />
-                <span className="display block text-xl text-flame-2">{title}</span>
-                <span className="mt-2 block text-[0.95rem] text-ink-2">{body}</span>
+      {/* 3 — three understandable ways to explore */}
+      <section className="page mt-14" aria-labelledby="paths-title">
+        <h2 id="paths-title" className="display text-3xl">{t("pathsTitle")}</h2>
+        <ul className="mt-6 grid gap-4 md:grid-cols-3">
+          {paths.map((p) => (
+            <li key={p.href}>
+              <Link href={`/${locale}${p.href}`} className="group card card-hover flex h-full flex-col p-5 sm:p-6">
+                <span className="index-mark text-sm text-gold-ink" aria-hidden="true">{p.index}</span>
+                <span className="display mt-3 block text-2xl text-ink">{p.title}</span>
+                <span className="mt-2 block text-[1rem] leading-relaxed text-ink-2">{p.body}</span>
+                <span className="mt-auto pt-4 text-sm font-semibold text-flame-2 underline decoration-transparent underline-offset-4 group-hover:decoration-current">
+                  {t("openPath")}
+                </span>
               </Link>
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* 4 — the 29-day journey, now a chapter rather than the front door */}
+      <section className="page mt-20" aria-labelledby="journey-title">
+        <div className="max-w-3xl">
+          <h2 id="journey-title" className="display text-3xl">{t("journeyTitle")}</h2>
+          <p className="lede mt-2">{t("journeyLede")}</p>
+          <p className="mt-3">
+            <Link href={`/${locale}/timeline`} className="link font-semibold">{t("journeyCta")}</Link>
+          </p>
+        </div>
+        <div className="mt-6">
+          <NightMap
+            locale={locale}
+            lights={lights}
+            events={events.map((e) => ({ date: e.date, title: pick(e, "title", locale) }))}
+          />
+        </div>
+      </section>
+
+      {/* 5 — what the archive actually contains, without flattening everything into one counter */}
+      <section className="page mt-20" aria-labelledby="archive-title">
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14">
+          <div>
+            <h2 id="archive-title" className="display text-3xl">{t("archiveTitle")}</h2>
+            <p className="lede mt-3">{t("archiveLede")}</p>
+            <p className="mt-4">
+              <Link href={`/${locale}/martyrs`} className="btn btn-primary">{t("searchBtn")}</Link>
+            </p>
+          </div>
+          <dl className="divide-y divide-line border-y border-line">
+            {holdings.map(([title, body]) => (
+              <div key={title} className="grid gap-1 py-4 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6">
+                <dt className="font-semibold text-ink">{title}</dt>
+                <dd className="text-[0.98rem] leading-relaxed text-ink-2">{body}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      {/* 6 — a quiet epigraph, no stock photograph pretending to be the revolution */}
+      <figure className="page-narrow my-20 border-y border-line py-10 text-center" aria-labelledby="quote-by">
+        <blockquote lang="ar" dir="rtl" className="hand text-[1.75rem] leading-[2] text-ink sm:text-4xl sm:leading-[1.9]">
+          <p>{t("quote1").split(" ... ").map((half, i) => <span key={i} className="block">{half}</span>)}</p>
+          <p className="mt-3 text-ink-2">{t("quote2").split(" ... ").map((half, i) => <span key={i} className="block">{half}</span>)}</p>
+        </blockquote>
+        {locale !== "ar" && (
+          <p className="mt-4 text-lg italic text-ink-2" style={{ fontFamily: "Cormorant, Georgia, serif" }}>
+            {t("quote1")}. {t("quote2")}.
+          </p>
+        )}
+        <figcaption id="quote-by" className="eyebrow mt-5">{t("quoteBy")}</figcaption>
+      </figure>
+
+      {/* 7 — participation, stated calmly */}
+      <section className="page" aria-labelledby="participate-title">
+        <h2 id="participate-title" className="sr-only">{tc("footerParticipate")}</h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="card flex flex-col p-6 sm:p-7">
+            <h3 className="display text-2xl text-ink">{t("candleTitle")}</h3>
+            <p className="mt-2 text-[1rem] leading-relaxed text-ink-2">{t("candleBody")}</p>
+            <p className="mt-auto pt-5">
+              <Link href={`/${locale}/candle`} className="btn btn-ghost">{t("candleCta")}</Link>
+            </p>
+          </div>
+          <div className="card flex flex-col p-6 sm:p-7">
+            <h3 className="display text-2xl text-ink">{t("testimonyTitle")}</h3>
+            <p className="mt-2 text-[1rem] leading-relaxed text-ink-2">{t("testimonyBody")}</p>
+            <p className="mt-auto pt-5">
+              <Link href={`/${locale}/testify`} className="btn btn-ghost">{t("testimonyCta")}</Link>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* 8 — institutional trust */}
+      <section className="page mt-20 border-t border-line pt-10" aria-labelledby="trust-title">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-14">
+          <div className="max-w-2xl">
+            <h2 id="trust-title" className="display text-2xl">{t("trustTitle")}</h2>
+            <p className="mt-2 text-[1rem] leading-relaxed text-ink-2">{t("trustBody")}</p>
+          </div>
+          <ul className="grid gap-2 text-[0.98rem]">
+            <li><Link href={`/${locale}/about#methodology`} className="link">{t("trustMethodology")}</Link></li>
+            <li><Link href={`/${locale}/about#sources`} className="link">{t("trustSources")}</Link></li>
+            <li><Link href={`/${locale}/about#corrections`} className="link">{t("trustCorrections")}</Link></li>
+          </ul>
+        </div>
       </section>
     </>
   );

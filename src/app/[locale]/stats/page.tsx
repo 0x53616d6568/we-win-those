@@ -48,8 +48,8 @@ export default async function StatsPage({ params }: Props) {
 
   return (
     <div className="page py-12">
-      <header className="fade-up max-w-2xl">
-        <h1 className="display text-4xl md:text-5xl">{t("title")}</h1>
+      <header className="max-w-2xl">
+        <h1 className="display text-4xl text-ink md:text-5xl">{t("title")}</h1>
         <p className="lede mt-3">{t("lede")}</p>
       </header>
 

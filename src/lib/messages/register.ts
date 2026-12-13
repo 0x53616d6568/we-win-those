@@ -29,6 +29,12 @@ const dict = {
   next: { ar: "التالية", fr: "Suivante", en: "Next" },
   suggestions: { ar: "اقتراحات", fr: "Suggestions", en: "Suggestions" },
   suggestCount: { ar: "{n} اقتراحات متاحة", fr: "{n} suggestions disponibles", en: "{n} suggestions available" },
+  advLabel: { ar: "تصفية متقدّمة", fr: "Filtres avancés", en: "Advanced filters" },
+  advHint: { ar: "اختياري. ضيّق النتائج بالجهة أو مكان الاستشهاد أو المدى الزمني، أو غيّر الترتيب.", fr: "Facultatif. Restreignez par gouvernorat, lieu du martyre ou période, ou changez l'ordre.", en: "Optional. Narrow by governorate, place of martyrdom or date range, or change the order." },
+  apply: { ar: "تطبيق التصفية", fr: "Appliquer les filtres", en: "Apply filters" },
+  listLabel: { ar: "قائمة الشهداء", fr: "Liste des martyrs", en: "List of martyrs" },
+  rowOpen: { ar: "عرض الملف", fr: "Ouvrir le dossier", en: "Open the record" },
+  pageOf: { ar: "الصفحة {n} من {total}", fr: "Page {n} sur {total}", en: "Page {n} of {total}" },
 } satisfies Dict;
 
 export const tRegister = makeT(dict);

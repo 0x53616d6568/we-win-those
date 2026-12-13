@@ -44,6 +44,7 @@ const dict = {
     en: "No audio recording has been published yet. Families can record their testimony aloud; it is only published with their consent.",
   },
   noneOther: { ar: "لا توجد عناصر في هذا الصنف بعد.", fr: "Rien dans cette catégorie pour le moment.", en: "Nothing in this category yet." },
+  emptyTitle: { ar: "لا شيء هنا بعد", fr: "Rien ici pour l'instant", en: "Nothing here yet" },
   share: { ar: "شارك شهادة", fr: "Partager un témoignage", en: "Share a testimony" },
   untitled: { ar: "دون عنوان", fr: "Sans titre", en: "Untitled" },
   demoPhoto: { ar: "صورة توضيحية لأغراض العرض", fr: "Image d'illustration, pour la démonstration", en: "Illustrative image, for demonstration only" },

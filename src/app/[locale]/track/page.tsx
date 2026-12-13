@@ -28,8 +28,8 @@ export default async function TrackPage({ params, searchParams }: Props) {
 
   return (
     <div className="page-narrow py-12">
-      <header className="fade-up">
-        <h1 className="display text-4xl md:text-5xl">{t("trackTitle")}</h1>
+      <header>
+        <h1 className="display text-4xl text-ink md:text-5xl">{t("trackTitle")}</h1>
         <p className="lede mt-3">{t("trackLede")}</p>
       </header>
 
@@ -58,7 +58,7 @@ export default async function TrackPage({ params, searchParams }: Props) {
                   <li
                     key={s}
                     aria-current={isCurrent ? "step" : undefined}
-                    className={`rounded-xl border p-4 ${isCurrent ? (s === "rejected" ? "border-danger bg-panel-2" : "border-flame bg-panel-2") : isDone ? "border-gold bg-gold-soft/50" : "border-line text-mute"}`}
+                    className={`rounded-[2px] border p-4 ${isCurrent ? (s === "rejected" ? "border-danger bg-panel-2" : "border-flame bg-panel-2") : isDone ? "border-line bg-panel-2" : "border-line text-mute"}`}
                   >
                     <span className="block text-sm text-mute" dir="ltr">{i + 1} / 3</span>
                     <span className={`display block text-xl ${isCurrent ? (s === "rejected" ? "text-danger" : "text-flame-2") : ""}`}>{label}</span>
@@ -73,7 +73,7 @@ export default async function TrackPage({ params, searchParams }: Props) {
               {res.reviewNote && (<><dt className="muted">{t("reviewNote")}</dt><dd dir="auto">{res.reviewNote}</dd></>)}
             </dl>
             {res.withdrawnAt && (
-              <p className="mt-5 rounded-xl border border-line bg-night-2 p-4 text-ink-2">
+              <p className="mt-5 rounded-[2px] border border-line bg-panel-2 p-4 text-ink-2">
                 {t("withdrawn", { date: formatDate(res.withdrawnAt, locale) })}
               </p>
             )}

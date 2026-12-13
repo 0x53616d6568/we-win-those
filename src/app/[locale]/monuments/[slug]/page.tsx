@@ -34,9 +34,9 @@ export default async function MonumentPage({ params, searchParams }: Props) {
 
   return (
     <article className="page-narrow py-8 md:py-12">
-      <header className="fade-up">
+      <header>
         <p className="eyebrow">{src === "qr" ? t("youAreHere") : t("eyebrow")}</p>
-        <h1 className="display mt-2 text-4xl leading-snug md:text-5xl">{name}</h1>
+        <h1 className="display mt-1 text-4xl leading-snug text-ink md:text-5xl">{name}</h1>
         <p className="mt-3 flex flex-wrap gap-2">
           {mo.region && <span className="chip">{pick(mo.region, "name", locale)}</span>}
           <span className="chip chip-flame">{t("martyrCount", { n: mo.martyrs.length })}</span>
@@ -60,7 +60,7 @@ export default async function MonumentPage({ params, searchParams }: Props) {
       {mo.photo && (
         <figure className="mt-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={mo.photo} alt={t("photoAlt", { name })} loading="lazy" width={1400} height={1050} className="w-full rounded-2xl border border-line object-cover" />
+          <img src={mo.photo} alt={t("photoAlt", { name })} loading="lazy" width={1400} height={1050} className="w-full rounded-[2px] border border-line object-cover" />
           {mo.isDemo && <figcaption className="hint mt-2">{t("demoPhoto")}</figcaption>}
         </figure>
       )}

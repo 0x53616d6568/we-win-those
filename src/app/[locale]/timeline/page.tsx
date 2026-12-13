@@ -38,11 +38,12 @@ export default async function TimelinePage({ params }: { params: Promise<{ local
   return (
     <div className="page-narrow py-12">
       <header>
-        <h1 className="display text-4xl sm:text-5xl">{t("title")}</h1>
+        <p className="eyebrow">{t("kicker")}</p>
+        <h1 className="display mt-1 text-4xl text-ink sm:text-5xl">{t("title")}</h1>
         <p className="lede mt-3">{t("lede")}</p>
         {anyDemo && (
-          <p className="mt-4 flex flex-wrap items-center gap-2 text-sm text-mute">
-            <span className="chip chip-flame">{tc("fictional")}</span>
+          <p role="note" className="mt-4 border-s-4 border-danger bg-[color-mix(in_srgb,var(--color-danger)_7%,var(--color-panel))] px-4 py-2 text-sm leading-relaxed text-ink-2">
+            <span className="chip chip-flame me-2">{tc("fictional")}</span>
             {t("demoNote")}
           </p>
         )}
@@ -79,7 +80,7 @@ export default async function TimelinePage({ params }: { params: Promise<{ local
             <li key={d.iso} id={`d-${d.iso}`} className="relative scroll-mt-24 pb-10 last:pb-0">
               <span
                 aria-hidden="true"
-                className={`absolute top-2 -ms-[calc(1.5rem+5px)] h-2.5 w-2.5 rounded-full sm:-ms-[calc(2rem+5px)] ${d.events.length ? "bg-flame" : "bg-gold"}`}
+                className="absolute top-2 -ms-[calc(1.5rem+5px)] h-2.5 w-2.5 rounded-full bg-flame sm:-ms-[calc(2rem+5px)]"
                 style={{ insetInlineStart: 0 }}
               />
               <p className="eyebrow">{t("dayN", { n: d.i + 1 })}</p>

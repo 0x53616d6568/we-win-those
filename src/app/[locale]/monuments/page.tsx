@@ -29,9 +29,9 @@ export default async function MonumentsPage({ params, searchParams }: Props) {
 
   return (
     <div className="page py-12">
-      <header className="fade-up max-w-2xl">
+      <header className="max-w-2xl">
         <p className="eyebrow">{tc("site")}</p>
-        <h1 className="display mt-2 text-4xl md:text-5xl">{t("title")}</h1>
+        <h1 className="display mt-1 text-4xl text-ink md:text-5xl">{t("title")}</h1>
         <p className="lede mt-3">{t("lede")}</p>
       </header>
 

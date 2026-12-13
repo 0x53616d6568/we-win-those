@@ -28,6 +28,11 @@ type LWithCluster = typeof Leaflet & {
   markerClusterGroup(opts: Record<string, unknown>): ClusterGroup;
 };
 
+/**
+ * The memory map. The list is the primary route — it works with the keyboard
+ * alone and comes first on small screens — and the map is an optional, honest
+ * view of the same records, with approximate coordinates clearly stated.
+ */
 export function AtlasMap({
   locale, lights, monuments, regions,
 }: { locale: Locale; lights: AtlasLight[]; monuments: AtlasMonument[]; regions: AtlasRegion[] }) {
@@ -35,12 +40,17 @@ export function AtlasMap({
   const [region, setRegion] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const [place, setPlace] = useState("");
   const [showMartyrs, setShowMartyrs] = useState(true);
   const [showMonuments, setShowMonuments] = useState(true);
+  const [view, setView] = useState<"list" | "map">("list");
   const [ready, setReady] = useState(false);
 
   const el = useRef<HTMLDivElement>(null);
   const api = useRef<{ L: LWithCluster; map: Leaflet.Map; cluster: ClusterGroup; memorials: Leaflet.LayerGroup } | null>(null);
+
+  const needle = place.trim().toLowerCase();
+  const hasNeedle = (s: string) => !needle || s.toLowerCase().includes(needle);
 
   const shownLights = useMemo(
     () =>
@@ -49,11 +59,17 @@ export function AtlasMap({
           l.lat != null && l.lng != null &&
           (!region || l.region === region) &&
           (!from || (l.date ?? "") >= from) &&
-          (!to || (l.date ?? "9999") <= to),
+          (!to || (l.date ?? "9999") <= to) &&
+          (!needle || hasNeedle(`${l.placeAr} ${l.placeFr} ${l.nameAr} ${l.nameFr}`)),
       ),
-    [lights, region, from, to],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lights, region, from, to, needle],
   );
-  const shownMonuments = useMemo(() => monuments.filter((m) => !region || m.region === region), [monuments, region]);
+  const shownMonuments = useMemo(
+    () => monuments.filter((m) => (!region || m.region === region) && (!needle || hasNeedle(m.name))),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [monuments, region, needle],
+  );
 
   const nameOf = (l: AtlasLight) => (locale === "ar" ? l.nameAr : l.nameFr || l.nameAr);
   const placeOf = (l: AtlasLight) => (locale === "ar" ? l.placeAr : l.placeFr || l.placeAr);
@@ -95,6 +111,14 @@ export function AtlasMap({
     };
   }, []);
 
+  /* a map created inside a hidden panel needs its size recomputed when shown */
+  useEffect(() => {
+    const map = api.current?.map;
+    if (!map) return;
+    const id = window.setTimeout(() => map.invalidateSize(), 120);
+    return () => window.clearTimeout(id);
+  }, [ready, view]);
+
   /* martyr layer follows the filters */
   useEffect(() => {
     const a = api.current;
@@ -109,14 +133,14 @@ export function AtlasMap({
     cluster.addLayers(
       shownLights.map((l) => {
         const name = locale === "ar" ? l.nameAr : l.nameFr || l.nameAr;
-        const place = locale === "ar" ? l.placeAr : l.placeFr || l.placeAr;
+        const plc = locale === "ar" ? l.placeAr : l.placeFr || l.placeAr;
         const icon = L.divIcon({
           html: `<span class="atlas-light${l.glow > 0 ? " lit" : ""}"></span>`,
           className: "atlas-icon", iconSize: [14, 14], iconAnchor: [7, 7], popupAnchor: [0, -8],
         });
         return L.marker([l.lat as number, l.lng as number], { icon, title: name, alt: name, keyboard: true }).bindPopup(
           `<div dir="${dir}"><span class="atlas-name">${esc(name)}</span>` +
-            `<span class="atlas-meta">${esc([place, formatDate(l.date, locale)].filter(Boolean).join(" · "))}</span>` +
+            `<span class="atlas-meta">${esc([plc, formatDate(l.date, locale)].filter(Boolean).join(" · "))}</span>` +
             `<a href="/${locale}/m/${encodeURIComponent(l.id)}">${esc(tMap(locale)("openRecord"))}</a></div>`,
         );
       }),
@@ -149,12 +173,20 @@ export function AtlasMap({
     if (!map.hasLayer(memorials)) map.addLayer(memorials);
   }, [ready, shownMonuments, showMonuments, locale]);
 
-  const filtered = !!(region || from || to);
+  const filtered = !!(region || from || to || place);
+  const reset = () => { setRegion(""); setFrom(""); setTo(""); setPlace(""); };
+  const countLabel = [showMartyrs && t("martyrsCount", { n: formatNumber(shownLights.length, locale) }), showMonuments && t("monumentsCount", { n: formatNumber(shownMonuments.length, locale) })]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div>
-      <form className="card grid gap-4 p-5 md:grid-cols-[1.2fr_1fr_1fr_auto] md:items-end" onSubmit={(e) => e.preventDefault()}>
-        <div className="field">
+      <form className="card grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-6 lg:items-end" onSubmit={(e) => e.preventDefault()}>
+        <div className="field sm:col-span-2 lg:col-span-2">
+          <label className="label" htmlFor="atlas-place">{t("placeFilter")}</label>
+          <input id="atlas-place" type="search" className="input" placeholder={t("placeFilterPh")} value={place} onChange={(e) => setPlace(e.target.value)} />
+        </div>
+        <div className="field lg:col-span-1">
           <label className="label" htmlFor="atlas-region">{t("region")}</label>
           <select id="atlas-region" className="input" value={region} onChange={(e) => setRegion(e.target.value)}>
             <option value="">{t("allRegions")}</option>
@@ -163,18 +195,20 @@ export function AtlasMap({
             ))}
           </select>
         </div>
-        <div className="field">
+        <div className="field lg:col-span-1">
           <label className="label" htmlFor="atlas-from">{t("from")}</label>
           <input id="atlas-from" type="date" className="input" min={REV_START} max={REV_END} value={from} onChange={(e) => setFrom(e.target.value)} />
         </div>
-        <div className="field">
+        <div className="field lg:col-span-1">
           <label className="label" htmlFor="atlas-to">{t("to")}</label>
           <input id="atlas-to" type="date" className="input" min={REV_START} max={REV_END} value={to} onChange={(e) => setTo(e.target.value)} />
         </div>
-        <button type="button" className="btn btn-ghost" disabled={!filtered} onClick={() => { setRegion(""); setFrom(""); setTo(""); }}>
-          {t("reset")}
-        </button>
-        <fieldset className="flex flex-wrap gap-x-6 gap-y-2 md:col-span-4">
+        <div className="flex items-end lg:col-span-1">
+          <button type="button" className="btn btn-ghost w-full" disabled={!filtered} onClick={reset}>
+            {t("reset")}
+          </button>
+        </div>
+        <fieldset className="flex flex-wrap gap-x-6 gap-y-2 sm:col-span-2 lg:col-span-6">
           <legend className="label mb-1">{t("layers")}</legend>
           <label className="flex min-h-11 cursor-pointer items-center gap-2">
             <input type="checkbox" className="h-5 w-5 accent-[var(--color-flame)]" checked={showMartyrs} onChange={(e) => setShowMartyrs(e.target.checked)} />
@@ -189,56 +223,79 @@ export function AtlasMap({
         </fieldset>
       </form>
 
-      <div className="relative mt-4 overflow-hidden rounded-2xl border border-line">
-        <div ref={el} dir="ltr" className="atlas h-[62dvh] min-h-[22rem] w-full" role="application" aria-label={t("mapLabel")} />
-        {!ready && <p className="absolute inset-0 grid place-items-center text-mute">{t("loading")}</p>}
+      {/* list is the default on small screens; the switch is explicit and labelled */}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 lg:hidden">
+        <div role="group" aria-label={t("viewLabel")} className="inline-flex rounded-[2px] border border-line p-0.5">
+          {(["list", "map"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => setView(v)}
+              className={`btn min-h-10 px-4 text-sm ${view === v ? "btn-primary" : "btn-ghost border-transparent"}`}
+            >
+              {v === "list" ? t("viewList") : t("viewMap")}
+            </button>
+          ))}
+        </div>
+        <p className="text-sm text-ink-2" role="status">{countLabel || t("none")}</p>
       </div>
 
-      <section className="mt-10" aria-labelledby="atlas-list-title">
-        <h2 id="atlas-list-title" className="display text-2xl">{t("shown")}</h2>
-        <p className="mt-1 text-ink-2" role="status">
-          {[showMartyrs && t("martyrsCount", { n: formatNumber(shownLights.length, locale) }), showMonuments && t("monumentsCount", { n: formatNumber(shownMonuments.length, locale) })]
-            .filter(Boolean)
-            .join(" · ") || t("none")}
-        </p>
+      <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-6">
+        <div className={view === "map" ? "block" : "hidden lg:block"}>
+          <div className="relative overflow-hidden rounded-[2px] border border-line">
+            <div ref={el} dir="ltr" className="atlas h-[58dvh] min-h-[22rem] w-full" role="region" aria-label={t("mapLabel")} />
+            {!ready && <p className="absolute inset-0 grid place-items-center bg-panel/90 text-mute">{t("loading")}</p>}
+          </div>
+          <p className="hint mt-2">{t("coordsNote")}</p>
+        </div>
 
-        {showMonuments && shownMonuments.length > 0 && (
-          <>
-            <h3 className="eyebrow mt-6">{t("layerMonuments")}</h3>
-            <ul className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
-              {shownMonuments.map((m) => (
-                <li key={m.slug}>
-                  <Link href={`/${locale}/monuments/${m.slug}`} className="link">{m.name}</Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        <section className={view === "list" ? "mt-2 block lg:mt-0" : "hidden lg:mt-0 lg:block"} aria-labelledby="atlas-list-title">
+          <h2 id="atlas-list-title" className="display text-2xl text-ink">{t("shown")}</h2>
+          <p className="mt-1 text-ink-2" role="status">{countLabel || t("none")}</p>
+          <p className="hint mt-1">{t("listHint")}</p>
 
-        {showMartyrs && shownLights.length > 0 && (
-          <>
-            <h3 className="eyebrow mt-6">{t("layerMartyrs")}</h3>
-            <ul className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
-              {shownLights.slice(0, LIST_MAX).map((l) => (
-                <li key={l.id} className="truncate">
-                  <Link href={`/${locale}/m/${l.id}`} className="link">{nameOf(l)}</Link>
-                  <span className="text-sm text-mute"> · {[placeOf(l), formatDate(l.date, locale, { day: "numeric", month: "short", timeZone: "UTC" })].filter(Boolean).join(" · ")}</span>
-                </li>
-              ))}
-            </ul>
-            {shownLights.length > LIST_MAX && (
-              <p className="hint mt-3">
-                {t("first", { n: LIST_MAX })}{" "}
-                <Link className="link" href={`/${locale}/martyrs?${new URLSearchParams({ ...(region && { region }), ...(from && { from }), ...(to && { to }) }).toString()}`}>
-                  {t("register")}
-                </Link>
-              </p>
-            )}
-          </>
-        )}
+          {showMonuments && shownMonuments.length > 0 && (
+            <>
+              <h3 className="eyebrow mt-5">{t("layerMonuments")}</h3>
+              <ul className="mt-1 divide-y divide-line border-y border-line">
+                {shownMonuments.map((m) => (
+                  <li key={m.slug} className="py-2">
+                    <Link href={`/${locale}/monuments/${m.slug}`} className="link">{m.name}</Link>
+                    <span className="block text-sm text-mute">{t("linked", { n: m.martyrCount })}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
-        {((showMartyrs && shownLights.length === 0) || (!showMartyrs && !showMonuments)) && <p className="muted mt-4">{t("none")}</p>}
-      </section>
+          {showMartyrs && shownLights.length > 0 && (
+            <>
+              <h3 className="eyebrow mt-5">{t("layerMartyrs")}</h3>
+              <ul className="mt-1 divide-y divide-line border-y border-line">
+                {shownLights.slice(0, LIST_MAX).map((l) => (
+                  <li key={l.id} className="py-2">
+                    <Link href={`/${locale}/m/${l.id}`} className="link">{nameOf(l)}</Link>
+                    <span className="block text-sm text-mute">
+                      {[placeOf(l), formatDate(l.date, locale, { day: "numeric", month: "short", timeZone: "UTC" })].filter(Boolean).join(" · ")}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {shownLights.length > LIST_MAX && (
+                <p className="hint mt-3">
+                  {t("first", { n: LIST_MAX })}{" "}
+                  <Link className="link" href={`/${locale}/martyrs?${new URLSearchParams({ ...(region && { region }), ...(from && { from }), ...(to && { to }), ...(place && { place }) }).toString()}`}>
+                    {t("register")}
+                  </Link>
+                </p>
+              )}
+            </>
+          )}
+
+          {((showMartyrs && shownLights.length === 0) || (!showMartyrs && !showMonuments)) && <p className="muted mt-4">{t("none")}</p>}
+        </section>
+      </div>
     </div>
   );
 }

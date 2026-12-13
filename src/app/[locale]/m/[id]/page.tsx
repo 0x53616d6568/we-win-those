@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-0.5 border-b border-line/70 py-3 last:border-0 sm:grid-cols-[13rem_1fr] sm:gap-4">
+    <div className="grid gap-0.5 py-3 sm:grid-cols-[13rem_1fr] sm:gap-4">
       <dt className="text-sm text-mute">{label}</dt>
       <dd className="text-ink">{children}</dd>
     </div>
@@ -66,7 +66,8 @@ export default async function RecordPage({ params }: Props) {
   const age = ageAt(m.birthDate, m.deathDate);
   const bio = pick(m, "bio", locale);
   const photos = m.gallery.filter((g) => g.kind === "photo");
-  const documents = m.gallery.filter((g) => g.kind !== "photo");
+  const portrait = m.gallery.find((g) => g.kind === "portrait");
+  const documents = m.gallery.filter((g) => g.kind !== "photo" && g.kind !== "portrait");
   const origin = await siteOrigin();
   const permalink = `${origin}/m/${m.publicId}`;
   const citation = t("citation", { name, url: permalink, date: formatDate(new Date().toISOString(), locale) });
@@ -93,34 +94,41 @@ export default async function RecordPage({ params }: Props) {
   };
 
   return (
-    <article className="record page-narrow py-12" lang={locale}>
+    <article className="record page-narrow py-10" lang={locale}>
       <script nonce={(await headers()).get("x-nonce") ?? undefined} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
-      <p className="no-print">
-        <Link href={`/${locale}/martyrs`} className="link text-sm">{t("backToRegister")}</Link>
-      </p>
+      <nav aria-label={t("breadcrumb")} className="no-print flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-mute">
+        <Link href={`/${locale}`} className="link">{tc("navHome")}</Link>
+        <span aria-hidden="true">/</span>
+        <Link href={`/${locale}/martyrs`} className="link">{tc("navRegister")}</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" className="text-ink-2">{name}</span>
+      </nav>
 
-      <header className="glass mt-6 flex flex-col items-center gap-6 rounded-[28px] p-6 text-center sm:flex-row sm:items-center sm:gap-8 sm:p-8 sm:text-start">
-        {/* only a photo the family marked as a portrait replaces the seal; keepsakes stay in the gallery */}
-        {photos.find((p) => p.kind === "portrait") ? (
+      <header className="mt-6 grid gap-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start sm:gap-7">
+        {portrait ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={`/media/${photos.find((p) => p.kind === "portrait")!.path}`}
+            src={`/media/${portrait.path}`}
             alt={t("photoOf", { name })}
-            width={176}
-            height={176}
-            className="h-44 w-44 shrink-0 rounded-full border border-line object-cover"
+            width={160}
+            height={160}
+            className="h-40 w-40 shrink-0 rounded-[2px] border border-line object-cover"
           />
         ) : (
-          <Seal id={m.publicId} size={176} className="record-seal shrink-0" />
+          <Seal id={m.publicId} size={148} className="record-seal shrink-0" />
         )}
         <div className="min-w-0">
-          <p className="eyebrow">{t("record")} · <span dir="ltr">{m.publicId}</span></p>
-          <h1 className="display mt-2 text-4xl text-ink sm:text-5xl">{name}</h1>
+          <p className="eyebrow index-mark">
+            {t("record")} · <bdi dir="ltr">{m.publicId}</bdi>
+          </p>
+          <h1 className="display mt-1 text-4xl leading-tight text-ink sm:text-5xl">{name}</h1>
           {otherName && otherName !== name && (
-            <p className="mt-1 text-xl text-ink-2" lang={locale === "ar" ? "fr" : "ar"} dir="auto">{otherName}</p>
+            <p className="mt-1 text-lg text-ink-2" lang={locale === "ar" ? "fr" : "ar"} dir="auto">
+              <bdi>{otherName}</bdi>
+            </p>
           )}
-          <p className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+          <p className="mt-3 flex flex-wrap gap-2">
             {deathPlace && <span className="chip">{deathPlace}</span>}
             {m.deathDate && <span className="chip">{formatDate(m.deathDate, locale)}</span>}
             {m.isDemo && <span className="chip chip-flame">{tc("fictional")}</span>}
@@ -128,11 +136,15 @@ export default async function RecordPage({ params }: Props) {
         </div>
       </header>
 
-      <hr className="rule my-10" />
+      {m.isDemo && (
+        <p role="note" className="mt-6 border-s-4 border-danger bg-[color-mix(in_srgb,var(--color-danger)_7%,var(--color-panel))] px-4 py-3 text-[0.98rem] leading-relaxed text-ink-2">
+          {t("demoNote")}
+        </p>
+      )}
 
-      <section aria-labelledby="facts-title">
+      <section className="mt-8" aria-labelledby="facts-title">
         <h2 id="facts-title" className="sr-only">{t("facts")}</h2>
-        <dl className="card px-5 py-2">
+        <dl className="divide-y divide-line border-y border-line">
           {(m.birthDate || birthPlace) && (
             <Fact label={t("birth")}>{[formatDate(m.birthDate, locale), birthPlace].filter(Boolean).join(" · ")}</Fact>
           )}
@@ -149,7 +161,7 @@ export default async function RecordPage({ params }: Props) {
       </section>
 
       <section className="mt-12" aria-labelledby="bio-title">
-        <h2 id="bio-title" className="display text-2xl text-flame-2">{t("bio")}</h2>
+        <h2 id="bio-title" className="display text-2xl text-ink">{t("bio")}</h2>
         {bio ? (
           <div className="prose-quiet mt-4">
             {bio.split(/\n{2,}/).map((p, i) => (
@@ -163,7 +175,7 @@ export default async function RecordPage({ params }: Props) {
 
       {(photos.length > 0 || documents.length > 0) && (
         <section className="mt-12" aria-labelledby="gallery-title">
-          <h2 id="gallery-title" className="display text-2xl text-flame-2">{t("gallery")}</h2>
+          <h2 id="gallery-title" className="display text-2xl text-ink">{t("gallery")}</h2>
           {photos.length > 0 && (
             <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {photos.map((g) => (
@@ -175,7 +187,7 @@ export default async function RecordPage({ params }: Props) {
                         src={`/media/${g.path}`}
                         alt={g.captionAr || t("photoOf", { name })}
                         loading="lazy"
-                        className="aspect-square w-full rounded-xl border border-line object-cover"
+                        className="aspect-square w-full rounded-[2px] border border-line object-cover"
                       />
                     </a>
                     {g.captionAr && <figcaption className="mt-1 text-sm text-mute" lang="ar" dir="rtl">{g.captionAr}</figcaption>}
@@ -199,7 +211,8 @@ export default async function RecordPage({ params }: Props) {
       )}
 
       <section className="mt-12" aria-labelledby="testimonies-title">
-        <h2 id="testimonies-title" className="display text-2xl text-flame-2">{t("testimonies")}</h2>
+        <h2 id="testimonies-title" className="display text-2xl text-ink">{t("testimonies")}</h2>
+        <p className="mt-2 text-sm leading-relaxed text-mute">{t("testimonyNote")}</p>
         {m.testimonies.length === 0 ? (
           <p className="muted mt-4">{t("noTestimonies")}</p>
         ) : (
@@ -218,16 +231,16 @@ export default async function RecordPage({ params }: Props) {
 
       {m.monuments.length > 0 && (
         <section className="mt-12" aria-labelledby="memorials-title">
-          <h2 id="memorials-title" className="display text-2xl text-flame-2">{t("memorials")}</h2>
+          <h2 id="memorials-title" className="display text-2xl text-ink">{t("memorials")}</h2>
           <ul className="mt-4 grid gap-4 sm:grid-cols-2">
             {m.monuments.map((mo) => (
               <li key={mo.slug}>
                 <Link href={`/${locale}/monuments/${mo.slug}`} className="card card-hover flex items-center gap-4 overflow-hidden p-3">
                   {mo.photo && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={mo.photo} alt="" loading="lazy" className="h-16 w-20 shrink-0 rounded-lg object-cover" />
+                    <img src={mo.photo} alt="" loading="lazy" className="h-16 w-20 shrink-0 rounded-[2px] object-cover" />
                   )}
-                  <span className="display text-lg">{pick(mo, "name", locale)}</span>
+                  <span className="display text-lg text-ink">{pick(mo, "name", locale)}</span>
                 </Link>
               </li>
             ))}
@@ -237,24 +250,41 @@ export default async function RecordPage({ params }: Props) {
 
       <section className="no-print card mt-12 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="candle-title">
         <div>
-          <h2 id="candle-title" className="display text-2xl text-flame-2">{t("candle")}</h2>
+          <h2 id="candle-title" className="display text-2xl text-ink">{t("candle")}</h2>
           <p className="mt-1 text-ink-2">{t("candleBody")}</p>
         </div>
         <CandleButton publicId={m.publicId} locale={locale} count={m.candleCount} />
       </section>
 
+      <section className="mt-12 border-t border-line pt-8" aria-labelledby="sources-title">
+        <h2 id="sources-title" className="display text-2xl text-ink">{t("sourcesTitle")}</h2>
+        <p className="mt-2 text-[1rem] leading-relaxed text-ink-2">{t("sourcesBody")}</p>
+        <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[0.98rem]">
+          <li><Link href={`/${locale}/about#methodology`} className="link">{tc("navMethodology")}</Link></li>
+          <li><Link href={`/${locale}/about#sources`} className="link">{tc("navSources")}</Link></li>
+          <li><Link href={`/${locale}/contribute`} className="link">{tc("navCorrections")}</Link></li>
+        </ul>
+        <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-2">{t("correctBody")}</p>
+      </section>
+
       <section className="mt-12" aria-labelledby="permalink-title">
-        <h2 id="permalink-title" className="display text-2xl text-flame-2">{t("permalink")}</h2>
+        <h2 id="permalink-title" className="display text-2xl text-ink">{t("permalink")}</h2>
         <p className="mt-2 text-ink-2">{t("permalinkBody")}</p>
         <div className="card mt-4 p-5">
           <PermalinkBlock locale={locale} url={permalink} citation={citation} name={name} />
           {m.recordHash && (
-            <div className="mt-5 border-t border-line pt-4">
-              <p className="text-sm text-mute">
-                {t("fingerprint")} : <code className="font-mono text-ink-2" dir="ltr" title={m.recordHash}>{m.recordHash.slice(0, 16)}</code>
-              </p>
-              <p className="hint mt-1">{t("fingerprintBody")}</p>
-            </div>
+            <details className="mt-5 border-t border-line pt-4">
+              <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 font-semibold text-flame-2">
+                {t("integrityTitle")}
+              </summary>
+              <div className="mt-2">
+                <p className="text-sm text-mute">
+                  {t("fingerprint")} :{" "}
+                  <code className="break-all font-mono text-ink-2" dir="ltr" title={m.recordHash}>{m.recordHash}</code>
+                </p>
+                <p className="hint mt-1">{t("fingerprintBody")}</p>
+              </div>
+            </details>
           )}
         </div>
       </section>
@@ -273,20 +303,20 @@ function Testimony({ te, locale, transcriptLabel, byline }: { te: TestimonyRow; 
   const hasMedia = !!src && (isAudio || isVideo);
   return (
     <figure>
-      {te.title && <h3 className="display text-xl" lang="ar" dir="auto">{te.title}</h3>}
+      {te.title && <h3 className="display text-xl text-ink" lang="ar" dir="auto">{te.title}</h3>}
       {src && isAudio && (
         <audio controls preload="none" className="mt-3 w-full" aria-label={te.title || byline}>
           <source src={src} type={mime} />
         </audio>
       )}
       {src && isVideo && (
-        <video controls preload="metadata" playsInline className="mt-3 w-full rounded-xl border border-line bg-night" aria-label={te.title || byline}>
+        <video controls preload="metadata" playsInline className="mt-3 w-full rounded-[2px] border border-line bg-night-2" aria-label={te.title || byline}>
           <source src={src} type={mime} />
         </video>
       )}
       {src && isImage && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={te.title || byline} loading="lazy" className="mt-3 max-h-[32rem] w-full rounded-xl border border-line object-contain" />
+        <img src={src} alt={te.title || byline} loading="lazy" className="mt-3 max-h-[32rem] w-full rounded-[2px] border border-line object-contain" />
       )}
       {src && !isAudio && !isVideo && !isImage && (
         <p className="mt-3"><a href={src} className="link">{te.title || byline}</a></p>

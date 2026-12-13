@@ -78,7 +78,7 @@ export function GalleryClient({ locale, items, initial }: { locale: Locale; item
               type="button"
               aria-pressed={active}
               onClick={() => choose(f.id)}
-              className={`chip min-h-10 cursor-pointer px-4 text-[0.9rem] transition-colors ${active ? "chip-flame font-semibold" : "bg-[rgb(255_255_255/0.55)] hover:border-gold hover:text-ink"}`}
+              className={`chip min-h-10 cursor-pointer px-4 text-[0.9rem] transition-colors ${active ? "chip-flame font-semibold" : "bg-panel hover:border-flame hover:text-ink"}`}
             >
               {t(f.label)}
               <span className="tabular-nums text-mute" aria-hidden>{counts[f.id]}</span>
@@ -104,7 +104,7 @@ export function GalleryClient({ locale, items, initial }: { locale: Locale; item
                       type="button"
                       onClick={(e) => show(i.key, e.currentTarget)}
                       aria-label={t("open", { caption })}
-                      className="group relative block w-full cursor-zoom-in overflow-hidden bg-night-2"
+                      className="group relative block w-full cursor-zoom-in overflow-hidden bg-panel-2"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -121,11 +121,10 @@ export function GalleryClient({ locale, items, initial }: { locale: Locale; item
                       type="button"
                       onClick={(e) => show(i.key, e.currentTarget)}
                       aria-label={t("play", { caption })}
-                      className={`group relative flex w-full items-center justify-center overflow-hidden bg-[linear-gradient(160deg,#2a1d17,#4a2a22_60%,#6b1a24)] text-white ${i.type === "video" ? "aspect-video" : "aspect-[3/1]"}`}
+                      className={`group relative flex w-full items-center justify-center overflow-hidden bg-panel-2 text-ink ${i.type === "video" ? "aspect-video" : "aspect-[3/1]"}`}
                     >
-                      <span className="absolute inset-0 bg-[url('/demo/mosaic-small.webp')] bg-[length:240px] opacity-[0.08]" aria-hidden />
-                      {i.type === "audio" && <Wave className="absolute inset-x-6 top-1/2 h-10 -translate-y-1/2 text-gold opacity-40" />}
-                      <span className="relative grid h-16 w-16 place-items-center rounded-full border border-[rgb(201_162_74/0.7)] bg-[rgb(255_255_255/0.14)] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.6)] backdrop-blur-md transition-transform group-hover:scale-105">
+                      {i.type === "audio" && <Wave className="absolute inset-x-6 top-1/2 h-10 -translate-y-1/2 text-flame opacity-30" />}
+                      <span className="relative grid h-16 w-16 place-items-center rounded-full border border-line bg-panel text-flame-2 transition-transform group-hover:scale-105">
                         <PlayGlyph className="h-6 w-6 translate-x-[2px]" />
                       </span>
                     </button>
@@ -135,7 +134,7 @@ export function GalleryClient({ locale, items, initial }: { locale: Locale; item
                       href={i.src}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 bg-[linear-gradient(160deg,#fffdf9,#f4e9cf)] text-gold-ink"
+                      className="group flex aspect-[4/3] w-full flex-col items-center justify-center gap-3 border-b border-line bg-panel-2 text-ink-2"
                     >
                       <DocGlyph className="h-16 w-16 transition-transform group-hover:-translate-y-0.5" />
                       <span className="text-sm font-semibold">{t("openDoc")}</span>
@@ -188,9 +187,9 @@ function EmptyState({ locale, filter }: { locale: Locale; filter: GalleryFilter 
   const t = tGallery(locale);
   const message = filter === "video" ? t("noVideo") : filter === "audio" ? t("noAudio") : t("noneOther");
   return (
-    <div className="glass mt-8 rounded-[20px] p-8 text-center md:p-12">
-      <span className="mosaic-medallion mx-auto block" aria-hidden />
-      <p className="lede mx-auto mt-5 max-w-xl" role="status">{message}</p>
+    <div className="card mt-8 p-8 text-center md:p-12">
+      <p className="display text-2xl text-ink">{t("emptyTitle")}</p>
+      <p className="lede mx-auto mt-3 max-w-xl" role="status">{message}</p>
       {(filter === "video" || filter === "audio") && (
         <Link href={`/${locale}/testify`} className="btn btn-primary mt-6">{t("share")}</Link>
       )}
