@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import { announceMenuOpen, onOtherMenuOpen } from "@/lib/menus";
 import type { Locale } from "@/lib/i18n";
 import { tCommon } from "@/lib/messages/common";
 import {
@@ -35,6 +36,11 @@ export function AccessibilityMenu({ locale }: { locale: Locale }) {
     applyA11y(settings);
     saveA11y(settings);
   }, [settings]);
+
+  useEffect(() => onOtherMenuOpen(uid, () => setOpen(false)), [uid]);
+  useEffect(() => {
+    if (open) announceMenuOpen(uid);
+  }, [open, uid]);
 
   useEffect(() => {
     if (!open) return;

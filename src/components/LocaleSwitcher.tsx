@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LOCALES, LOCALE_LABEL, type Locale } from "@/lib/i18n";
 import { tCommon } from "@/lib/messages/common";
+import { NavDisclosure } from "./NavDisclosure";
 
 /**
  * Language is a usability feature, so the switcher shows full, honest names.
@@ -16,7 +17,7 @@ export function LocaleSwitcher({ locale, label }: { locale: Locale; label: strin
   const rest = pathname.replace(/^\/(ar|fr|en)(?=\/|$)/, "");
 
   return (
-    <details className="group relative">
+    <NavDisclosure className="group relative">
       <summary className="btn btn-ghost min-h-11 cursor-pointer list-none gap-2 px-3 text-[0.9rem]">
         <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
           <circle cx="12" cy="12" r="8.5" />
@@ -53,6 +54,6 @@ export function LocaleSwitcher({ locale, label }: { locale: Locale; label: strin
           <p className="mt-0.5 text-xs text-mute">{t("langDarijaSoon")}</p>
         </div>
       </div>
-    </details>
+    </NavDisclosure>
   );
 }

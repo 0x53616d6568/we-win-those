@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NightMap } from "@/components/home/NightMap";
 import { NameCombobox } from "@/components/search/NameCombobox";
+import { WovenBand } from "@/components/weave/WovenBand";
 import { getLights, getTotals, listEvents } from "@/lib/data";
 import { formatNumber, isLocale, pick } from "@/lib/i18n";
 import { tCommon } from "@/lib/messages/common";
@@ -69,7 +70,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
 
           {/* 2 — the register's own index card, quietly visible */}
-          <aside className="self-start border-s-2 border-flame/40 ps-5 sm:ps-6" aria-label={t("archiveIndex")}>
+          <aside className="card self-start p-6 sm:p-7" aria-label={t("archiveIndex")}>
             <p className="index-mark text-sm text-mute">{t("archiveIndex")}</p>
             <dl className="mt-5 grid grid-cols-2 gap-x-5 gap-y-6">
               {totals.map(([n, label]) => (
@@ -146,7 +147,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>
 
       {/* 6 — a quiet epigraph, no stock photograph pretending to be the revolution */}
-      <figure className="page-narrow my-20 border-y border-line py-10 text-center" aria-labelledby="quote-by">
+      <figure className="page-narrow my-20 text-center" aria-labelledby="quote-by">
+        <WovenBand className="mb-10 opacity-80" />
         <blockquote lang="ar" dir="rtl" className="hand text-[1.75rem] leading-[2] text-ink sm:text-4xl sm:leading-[1.9]">
           <p>{t("quote1").split(" ... ").map((half, i) => <span key={i} className="block">{half}</span>)}</p>
           <p className="mt-3 text-ink-2">{t("quote2").split(" ... ").map((half, i) => <span key={i} className="block">{half}</span>)}</p>
@@ -157,6 +159,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </p>
         )}
         <figcaption id="quote-by" className="eyebrow mt-5">{t("quoteBy")}</figcaption>
+        <WovenBand className="mt-10 opacity-80" />
       </figure>
 
       {/* 7 — participation, stated calmly */}
