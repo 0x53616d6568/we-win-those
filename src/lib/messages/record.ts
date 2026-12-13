@@ -1,0 +1,37 @@
+import { makeT, type Dict } from "./make";
+
+const dict = {
+  record: { ar: "ملف توثيقي", fr: "Dossier documentaire", en: "Documentary record" },
+  facts: { ar: "المعطيات", fr: "Repères", en: "Facts" },
+  birth: { ar: "تاريخ ومكان الميلاد", fr: "Date et lieu de naissance", en: "Date and place of birth" },
+  death: { ar: "تاريخ ومكان الاستشهاد", fr: "Date et lieu du martyre", en: "Date and place of martyrdom" },
+  region: { ar: "الجهة", fr: "Gouvernorat", en: "Governorate" },
+  age: { ar: "السنّ", fr: "Âge", en: "Age" },
+  ageValue: { ar: "{n} سنة", fr: "{n} ans", en: "{n} years" },
+  bio: { ar: "السيرة", fr: "Biographie", en: "Biography" },
+  noBio: { ar: "لم تُنشر السيرة بعد.", fr: "La biographie n'est pas encore publiée.", en: "The biography has not been published yet." },
+  gallery: { ar: "صور ووثائق", fr: "Photos et documents", en: "Photographs and documents" },
+  document: { ar: "وثيقة", fr: "Document", en: "Document" },
+  photoOf: { ar: "صورة من ملف {name}", fr: "Photographie du dossier de {name}", en: "Photograph from the record of {name}" },
+  testimonies: { ar: "شهادات العائلة", fr: "Témoignages de la famille", en: "Family testimonies" },
+  noTestimonies: { ar: "لا توجد شهادات منشورة بعد.", fr: "Aucun témoignage publié pour l'instant.", en: "No testimony has been published yet." },
+  transcript: { ar: "النصّ المرافق", fr: "Texte d'accompagnement", en: "Accompanying text" },
+  by: { ar: "{name}، {relation}", fr: "{name}, {relation}", en: "{name}, {relation}" },
+  shareTestimony: { ar: "شارك شهادة عنه", fr: "Partager un témoignage à son sujet", en: "Share a testimony about this person" },
+  memorials: { ar: "النصب التذكارية المرتبطة", fr: "Mémoriaux associés", en: "Related memorials" },
+  candle: { ar: "شمعة ذكرى", fr: "Bougie du souvenir", en: "Memorial candle" },
+  candleBody: { ar: "أشعل شمعة: يزداد نوره سطوعاً على الخريطة ليوم كامل.", fr: "Allumez une bougie : sa lumière brillera davantage sur la carte pendant un jour.", en: "Light a candle: this light will shine brighter on the map for a day." },
+  permalink: { ar: "الرابط الدائم والاستشهاد المرجعي", fr: "Lien permanent et citation", en: "Permanent link and citation" },
+  permalinkBody: { ar: "هذا الرابط لا يتغيّر، ويمكن اعتماده في البحوث والمقالات.", fr: "Ce lien ne change pas et peut être cité dans les travaux de recherche.", en: "This link never changes and can be cited in research." },
+  copy: { ar: "نسخ الرابط", fr: "Copier le lien", en: "Copy the link" },
+  copyCitation: { ar: "نسخ الاستشهاد", fr: "Copier la citation", en: "Copy the citation" },
+  copied: { ar: "تمّ النسخ", fr: "Copié", en: "Copied" },
+  share: { ar: "مشاركة", fr: "Partager", en: "Share" },
+  print: { ar: "طباعة الملف", fr: "Imprimer le dossier", en: "Print the record" },
+  citation: { ar: "«{name}»، أثر: السجل الرقمي لذاكرة الثورة، مؤسسة فداء. {url} (اطُّلع عليه يوم {date}).", fr: "« {name} », Athar : registre numérique de la mémoire de la révolution, Fondation Fidaa. {url} (consulté le {date}).", en: "“{name}”, Athar: digital register of the memory of the revolution, Fidaa Foundation. {url} (accessed {date})." },
+  fingerprint: { ar: "بصمة الملف", fr: "Empreinte du dossier", en: "Record fingerprint" },
+  fingerprintBody: { ar: "بصمة رقمية (SHA-256) للمحتوى المنشور: أيّ تعديل في الملف يغيّرها، فيمكن التثبّت من أنّ ما تقرؤه هو ما نُشر.", fr: "Empreinte numérique (SHA-256) du contenu publié : toute modification du dossier la change, ce qui permet de vérifier que ce que vous lisez est bien ce qui a été publié.", en: "A digital fingerprint (SHA-256) of the published content: any change to the record changes it, so you can check that what you read is what was published." },
+  backToRegister: { ar: "العودة إلى السجل", fr: "Retour au registre", en: "Back to the register" },
+} satisfies Dict;
+
+export const tRecord = makeT(dict);

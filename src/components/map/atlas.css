@@ -1,0 +1,35 @@
+/* Leaflet dressed in the Athar tokens: quiet desaturated tiles, red lights, gold memorials. */
+.atlas { background: var(--color-night-2); font-family: var(--font-sans); z-index: 0; }
+.atlas .leaflet-tile-pane { filter: grayscale(0.6) brightness(1.03); }
+.atlas .leaflet-control-attribution { background: color-mix(in srgb, var(--color-panel) 85%, transparent); color: var(--color-mute); font-size: 0.7rem; }
+.atlas .leaflet-control-attribution a { color: var(--color-ink-2); }
+.atlas .leaflet-bar a { background: var(--color-panel); color: var(--color-ink); border-color: var(--color-line); }
+.atlas .leaflet-bar a:hover { background: var(--color-panel-2); color: var(--color-flame-2); }
+
+.atlas .atlas-icon { background: none; border: 0; }
+.atlas .atlas-light {
+  display: block; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--color-flame); border: 2px solid var(--color-panel);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-flame) 22%, transparent);
+}
+.atlas .atlas-light.lit { box-shadow: 0 0 0 3px var(--color-gold), 0 0 0 8px color-mix(in srgb, var(--color-flame) 20%, transparent); }
+.atlas .atlas-cluster {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%;
+  background: var(--color-flame); color: #fff; font-weight: 600; font-size: 0.85rem; line-height: 1;
+  border: 2px solid var(--color-panel);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-flame) 20%, transparent);
+}
+.atlas .atlas-memorial {
+  display: block; width: 16px; height: 16px; transform: rotate(45deg);
+  background: var(--color-gold); border: 2px solid var(--color-panel);
+  box-shadow: 0 0 0 2px var(--color-gold-ink);
+}
+.atlas .leaflet-marker-icon:focus-visible { outline: 2px solid var(--color-flame-2); outline-offset: 4px; border-radius: 50%; }
+
+.atlas .leaflet-popup-content-wrapper { background: var(--color-panel); color: var(--color-ink); border: 1px solid var(--color-line); border-radius: 12px; box-shadow: 0 8px 28px rgb(60 30 20 / 0.16); }
+.atlas .leaflet-popup-tip { background: var(--color-panel); }
+.atlas .leaflet-popup-content { margin: 0.8rem 1rem; font-size: 0.92rem; line-height: 1.6; min-width: 11rem; }
+.atlas .leaflet-popup-content .atlas-name { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; color: var(--color-ink); display: block; }
+.atlas .leaflet-popup-content .atlas-meta { color: var(--color-ink-2); display: block; }
+.atlas .leaflet-popup-content a { color: var(--color-flame-2); text-decoration: underline; text-underline-offset: 3px; display: inline-block; margin-top: 0.35rem; font-weight: 600; }
+.atlas a.leaflet-popup-close-button { color: var(--color-mute); }

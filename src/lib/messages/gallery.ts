@@ -1,0 +1,58 @@
+import { makeT, type Dict } from "./make";
+
+const dict = {
+  eyebrow: { ar: "ذاكرة مصوّرة", fr: "Mémoire en images", en: "Memory in images" },
+  title: { ar: "المعرض", fr: "Galerie", en: "Gallery" },
+  lede: {
+    ar: "صور ووثائق وتسجيلات حفظتها مؤسسة فداء والعائلات: كل عنصر يعود إلى ملف شهيد أو إلى نصب تذكاري، ولا يُعرض إلا ما وافقت العائلة على نشره.",
+    fr: "Photos, documents et enregistrements conservés par la Fondation Fidaa et les familles : chaque pièce renvoie au dossier d'un martyr ou à un mémorial, et seul ce que la famille a accepté de rendre public est montré.",
+    en: "Photos, documents and recordings kept by the Fidaa Foundation and the families: each piece belongs to a martyr's record or to a memorial, and only what the family agreed to make public is shown.",
+  },
+  filters: { ar: "تصفية المعرض", fr: "Filtrer la galerie", en: "Filter the gallery" },
+  fAll: { ar: "الكل", fr: "Tout", en: "All" },
+  fPhotos: { ar: "صور", fr: "Photos", en: "Photos" },
+  fVideos: { ar: "فيديو", fr: "Vidéos", en: "Videos" },
+  fAudio: { ar: "تسجيلات صوتية", fr: "Audio", en: "Audio" },
+  fDocuments: { ar: "وثائق", fr: "Documents", en: "Documents" },
+  fMemorials: { ar: "النصب التذكارية", fr: "Mémoriaux", en: "Memorials" },
+  count: { ar: "{n} عنصراً", fr: "{n} éléments", en: "{n} items" },
+  typePhoto: { ar: "صورة", fr: "Photo", en: "Photo" },
+  typeVideo: { ar: "فيديو", fr: "Vidéo", en: "Video" },
+  typeAudio: { ar: "تسجيل صوتي", fr: "Enregistrement audio", en: "Audio recording" },
+  typeDocument: { ar: "وثيقة", fr: "Document", en: "Document" },
+  typeMemorial: { ar: "نصب تذكاري", fr: "Mémorial", en: "Memorial" },
+  open: { ar: "عرض: {caption}", fr: "Afficher : {caption}", en: "View: {caption}" },
+  play: { ar: "تشغيل: {caption}", fr: "Lire : {caption}", en: "Play: {caption}" },
+  openDoc: { ar: "فتح الوثيقة (PDF)", fr: "Ouvrir le document (PDF)", en: "Open the document (PDF)" },
+  openRecord: { ar: "فتح الملف", fr: "Ouvrir le dossier", en: "Open the record" },
+  openMemorial: { ar: "صفحة النصب", fr: "Page du mémorial", en: "Memorial page" },
+  close: { ar: "إغلاق", fr: "Fermer", en: "Close" },
+  prev: { ar: "العنصر السابق", fr: "Élément précédent", en: "Previous item" },
+  next: { ar: "العنصر التالي", fr: "Élément suivant", en: "Next item" },
+  position: { ar: "{i} من {n}", fr: "{i} sur {n}", en: "{i} of {n}" },
+  viewer: { ar: "عارض المعرض", fr: "Visionneuse", en: "Gallery viewer" },
+  keys: { ar: "الأسهم للتنقّل، Esc للإغلاق", fr: "Flèches pour naviguer, Échap pour fermer", en: "Arrow keys to browse, Esc to close" },
+  transcript: { ar: "النصّ المرافق", fr: "Texte d'accompagnement", en: "Companion text" },
+  noVideo: {
+    ar: "لم يُنشر أيّ فيديو بعد. يمكن للعائلات مشاركة تسجيل مصوّر مع شهادتها، ولا يُنشر إلا بموافقتها.",
+    fr: "Aucune vidéo publiée pour le moment. Les familles peuvent en partager une avec leur témoignage ; elle n'est publiée qu'avec leur accord.",
+    en: "No video has been published yet. Families can share one with their testimony; it is only published with their consent.",
+  },
+  noAudio: {
+    ar: "لم يُنشر أيّ تسجيل صوتي بعد. يمكن للعائلات تسجيل شهادتها بالصوت، ولا تُنشر إلا بموافقتها.",
+    fr: "Aucun enregistrement audio publié pour le moment. Les familles peuvent enregistrer leur témoignage de vive voix ; il n'est publié qu'avec leur accord.",
+    en: "No audio recording has been published yet. Families can record their testimony aloud; it is only published with their consent.",
+  },
+  noneOther: { ar: "لا توجد عناصر في هذا الصنف بعد.", fr: "Rien dans cette catégorie pour le moment.", en: "Nothing in this category yet." },
+  share: { ar: "شارك شهادة", fr: "Partager un témoignage", en: "Share a testimony" },
+  untitled: { ar: "دون عنوان", fr: "Sans titre", en: "Untitled" },
+  demoPhoto: { ar: "صورة توضيحية لأغراض العرض", fr: "Image d'illustration, pour la démonstration", en: "Illustrative image, for demonstration only" },
+  consentNote: {
+    ar: "إن رأيت عنصراً يخصّ عائلتك وترغب في سحبه، يمكنك سحب الموافقة في أيّ وقت برمز المتابعة.",
+    fr: "Si une pièce concerne votre famille et que vous souhaitez la retirer, vous pouvez retirer votre accord à tout moment avec votre code de suivi.",
+    en: "If an item concerns your family and you wish to remove it, you can withdraw consent at any time with your tracking code.",
+  },
+  track: { ar: "متابعة شهادة", fr: "Suivre un témoignage", en: "Track a testimony" },
+} satisfies Dict;
+
+export const tGallery = makeT(dict);

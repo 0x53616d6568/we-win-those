@@ -1,0 +1,32 @@
+[
+  {
+    "public_id": "",
+    "first_name_ar": "سليم",
+    "last_name_ar": "الوهمي",
+    "first_name_fr": "Slim",
+    "last_name_fr": "Elwahmi",
+    "birth_date": "1988-03-14",
+    "birth_place_ar": "القصرين",
+    "birth_place_fr": "Kasserine",
+    "death_date": "2011-01-09",
+    "death_place_ar": "القصرين",
+    "death_place_fr": "Kasserine",
+    "death_lat": 35.1702,
+    "death_lng": 8.8311,
+    "region": "kasserine",
+    "bio_ar": "سيرة وهميّة لأغراض الاختبار.",
+    "bio_fr": "Biographie fictive, à des fins de test.",
+    "bio_en": "Fictional biography, for testing only.",
+    "status": "draft"
+  },
+  {
+    "first_name_ar": "نادية",
+    "last_name_ar": "المثال",
+    "first_name_fr": "Nadia",
+    "last_name_fr": "Elmithel",
+    "death_date": "08/01/2011",
+    "death_place_ar": "تالة",
+    "death_place_fr": "Thala",
+    "region": "Kasserine"
+  }
+]

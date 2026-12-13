@@ -1,0 +1,11 @@
+/* A clean, one-page printed record: black on white, no navigation, no controls. */
+@media print {
+  @page { margin: 16mm; }
+  .record, .record * { color: #000 !important; background: transparent !important; border-color: #bbb !important; box-shadow: none !important; animation: none !important; }
+  .record { padding: 0 !important; max-width: none !important; }
+  .record .card { border: 1px solid #bbb; break-inside: avoid; }
+  .record a { text-decoration: none !important; }
+  .record audio, .record video { display: none !important; }
+  .record .record-seal { color: #7a5a1e !important; }
+  .record .record-seal * { color: inherit !important; }
+}

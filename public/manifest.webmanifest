@@ -1,0 +1,26 @@
+{
+  "name": "أثر — السجل الرقمي لذاكرة الثورة",
+  "short_name": "أثر",
+  "description": "ذاكرة رقمية وطنية لشهداء الثورة: ملفات توثيقية، شهادات العائلات، خريطة ونصب تذكارية.",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/ar",
+  "start_url": "/ar",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#c8102e",
+  "background_color": "#fffdf9",
+  "categories": ["education", "reference"],
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "السير في الذاكرة", "url": "/ar/walk" },
+    { "name": "السجل", "url": "/ar/martyrs" },
+    { "name": "شمعة ذكرى", "url": "/ar/candle" }
+  ]
+}

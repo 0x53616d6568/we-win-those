@@ -1,0 +1,13 @@
+# what the Vercel CLI uploads (this file replaces .gitignore for deployments)
+node_modules
+.next
+.env
+.env.*
+!.env.example
+tsconfig.tsbuildinfo
+data/*
+!data/uploads
+data/uploads/*
+!data/uploads/m
+data/uploads/m/*
+!data/uploads/m/demo

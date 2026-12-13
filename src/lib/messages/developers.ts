@@ -1,0 +1,105 @@
+import { makeT, type Dict } from "./make";
+
+const dict = {
+  title: { ar: "البيانات المفتوحة والواجهة البرمجية", fr: "Données ouvertes et API", en: "Open data and API" },
+  eyebrow: { ar: "للباحثين والمطوّرين", fr: "Pour les chercheurs et les développeurs", en: "For researchers and developers" },
+  lede: {
+    ar: "كل ما يُنشر في السجل متاح للقراءة عبر واجهة برمجية مفتوحة وموثّقة، دون حساب ودون مفتاح. الهدف: أن تبقى الذاكرة في متناول الباحثين والأجيال.",
+    fr: "Tout ce qui est publié dans le registre est consultable par une API ouverte et documentée, sans compte ni clé. L'objectif : que cette mémoire reste accessible aux chercheurs et aux générations futures.",
+    en: "Everything published in the register can be read through an open, documented API, with no account and no key, so that this memory stays within reach of researchers and future generations.",
+  },
+  demoNote: {
+    ar: "تنبيه: البيانات المعروضة حالياً وهميّة لأغراض العرض، وكل سجلّ وهميّ يحمل الحقل is_demo = true.",
+    fr: "Attention : les données actuellement affichées sont fictives, à des fins de démonstration. Chaque enregistrement fictif porte le champ is_demo = true.",
+    en: "Note: the data currently shown is fictional, for demonstration. Every fictional record carries is_demo = true.",
+  },
+  whatTitle: { ar: "ما الذي تتضمّنه البيانات المفتوحة؟", fr: "Que contiennent les données ouvertes ?", en: "What does the open data contain?" },
+  what1: {
+    ar: "الملفات التوثيقية المنشورة فقط: الاسم، تاريخ ومكان الميلاد والاستشهاد، الجهة، السيرة، والنصب التذكارية المرتبطة.",
+    fr: "Uniquement les dossiers publiés : nom, date et lieu de naissance et de martyre, gouvernorat, biographie et mémoriaux associés.",
+    en: "Published records only: name, date and place of birth and martyrdom, governorate, biography and linked memorials.",
+  },
+  what2: {
+    ar: "الشهادات المنشورة التي وافقت العائلة صراحةً على عرضها للعموم، دون اسم صاحب الشهادة ودون أيّ وسيلة اتصال.",
+    fr: "Les témoignages publiés pour lesquels la famille a expressément accepté l'affichage public, sans le nom du témoin ni aucun moyen de contact.",
+    en: "Published testimonies for which the family expressly agreed to public display, without the witness's name or any contact detail.",
+  },
+  what3: {
+    ar: "التصدير الجماعي غير شخصي: بلا أسماء، والإحداثيات مقرَّبة إلى نحو كيلومتر واحد. إدراج الأسماء فيه قرار يعود لمؤسسة فداء.",
+    fr: "L'export en masse est non personnel : sans noms, coordonnées arrondies à environ un kilomètre. Y inclure les noms est une décision de la Fondation Fidaa.",
+    en: "The bulk export is non-personal: no names, coordinates rounded to about one kilometre. Including names in it is a decision for the Fidaa Foundation.",
+  },
+  what4: {
+    ar: "الإحصائيات مجمَّعة، والفئات العمرية التي تضمّ أقلّ من {k} أشخاص تُحجب حتى لا يُعرف أحد بعينه.",
+    fr: "Les statistiques sont agrégées ; les tranches d'âge de moins de {k} personnes sont masquées pour que nul ne puisse être identifié.",
+    en: "Statistics are aggregated; age bands with fewer than {k} people are masked so that nobody can be singled out.",
+  },
+  namesOn: { ar: "الأسماء مُدرجة حالياً في التصدير الجماعي.", fr: "Les noms sont actuellement inclus dans l'export en masse.", en: "Names are currently included in the bulk export." },
+  downloadTitle: { ar: "تنزيل البيانات", fr: "Télécharger les données", en: "Download the data" },
+  dlMartyrsCsv: { ar: "السجل — CSV", fr: "Registre — CSV", en: "Register — CSV" },
+  dlMartyrsJson: { ar: "السجل — JSON", fr: "Registre — JSON", en: "Register — JSON" },
+  dlMartyrsGeo: { ar: "السجل — GeoJSON", fr: "Registre — GeoJSON", en: "Register — GeoJSON" },
+  dlMonuments: { ar: "النصب التذكارية — CSV", fr: "Mémoriaux — CSV", en: "Memorials — CSV" },
+  dlOpenApi: { ar: "وصف الواجهة — OpenAPI 3.1", fr: "Description de l'API — OpenAPI 3.1", en: "API description — OpenAPI 3.1" },
+  csvHint: {
+    ar: "ملفات CSV بترميز UTF-8 وتُفتح مباشرة في برامج الجداول مع الحفاظ على النص العربي.",
+    fr: "Les fichiers CSV sont en UTF-8 et s'ouvrent directement dans un tableur en conservant le texte arabe.",
+    en: "CSV files are UTF-8 and open directly in spreadsheet software with the Arabic text intact.",
+  },
+  apiTitle: { ar: "الواجهة البرمجية", fr: "L'API", en: "The API" },
+  apiIntro: {
+    ar: "للقراءة فقط، بصيغة JSON. العنوان الأساسي:",
+    fr: "En lecture seule, au format JSON. Adresse de base :",
+    en: "Read-only, JSON. Base address:",
+  },
+  apiRules: {
+    ar: "الحدّ الأقصى {n} طلباً في الدقيقة لكل مستعمل؛ عند تجاوزه يُعاد الرمز 429 مع الترويسة Retry-After. الأخطاء تأتي دائماً بالشكل نفسه: { error: { code, message } }.",
+    fr: "Limite de {n} requêtes par minute et par client ; au-delà, le code 429 est renvoyé avec l'en-tête Retry-After. Les erreurs ont toujours la même forme : { error: { code, message } }.",
+    en: "Limit of {n} requests per minute per client; beyond it, status 429 is returned with a Retry-After header. Errors always have the same shape: { error: { code, message } }.",
+  },
+  examplesTitle: { ar: "أمثلة", fr: "Exemples", en: "Examples" },
+  ex1: { ar: "البحث عن اسم بأيّ كتابة", fr: "Chercher un nom, quelle que soit la graphie", en: "Search a name in any spelling" },
+  ex2: { ar: "شهداء جهة في مدى زمني", fr: "Martyrs d'un gouvernorat sur une période", en: "Martyrs of a governorate over a period" },
+  ex3: { ar: "ملف توثيقي واحد", fr: "Un dossier", en: "One record" },
+  ex4: { ar: "الإحصائيات", fr: "Statistiques", en: "Statistics" },
+  endpointsTitle: { ar: "نقاط الوصول", fr: "Points d'accès", en: "Endpoints" },
+  params: { ar: "المعاملات", fr: "Paramètres", en: "Parameters" },
+  param: { ar: "المعامل", fr: "Paramètre", en: "Parameter" },
+  type: { ar: "النوع", fr: "Type", en: "Type" },
+  description: { ar: "الوصف", fr: "Description", en: "Description" },
+  example: { ar: "مثال", fr: "Exemple", en: "Example" },
+  noParams: { ar: "دون معاملات.", fr: "Aucun paramètre.", en: "No parameters." },
+  technicalNote: {
+    ar: "أوصاف الحقول أدناه بالإنجليزية لأنها مأخوذة مباشرة من وثيقة OpenAPI.",
+    fr: "Les descriptions ci-dessous sont en anglais : elles proviennent directement du document OpenAPI.",
+    en: "The descriptions below come straight from the OpenAPI document.",
+  },
+  schemasTitle: { ar: "بنية الإجابات", fr: "Structure des réponses", en: "Response structures" },
+  field: { ar: "الحقل", fr: "Champ", en: "Field" },
+  licenceTitle: { ar: "شروط إعادة الاستعمال", fr: "Conditions de réutilisation", en: "Terms of reuse" },
+  licenceBody: {
+    ar: "رخصة إعادة الاستعمال تحدّدها مؤسسة فداء. المقترح (غير نهائي): رخصة المشاع الإبداعي «نَسب المصنَّف 4.0» (CC BY 4.0) للبيانات غير الشخصية، مع واجب ذكر المصدر واحترام كرامة الشهداء وعائلاتهم ومنع أيّ توظيف دعائي أو تجاري.",
+    fr: "La licence de réutilisation est fixée par la Fondation Fidaa. Proposition (non définitive) : Creative Commons Attribution 4.0 (CC BY 4.0) pour les données non personnelles, avec obligation de citer la source, de respecter la dignité des martyrs et de leurs familles, et sans aucun usage de propagande ou commercial.",
+    en: "The reuse licence is set by the Fidaa Foundation. Proposal (not final): Creative Commons Attribution 4.0 (CC BY 4.0) for the non-personal data, with the duty to cite the source and to respect the dignity of the martyrs and their families, and no propaganda or commercial use.",
+  },
+  proposal: { ar: "مقترح", fr: "Proposition", en: "Proposal" },
+  citeTitle: { ar: "كيف تستشهد بالسجل؟", fr: "Comment citer le registre ?", en: "How to cite the register" },
+  citeBody: {
+    ar: "لكل ملف رابط دائم لا يتغيّر (permalink) وبصمة رقمية (record_hash) تثبت أن النص لم يتغيّر منذ الاستشهاد به. اذكر الرابط وتاريخ الاطّلاع:",
+    fr: "Chaque dossier possède un lien permanent (permalink) et une empreinte (record_hash) qui atteste que le texte n'a pas changé depuis la citation. Indiquez le lien et la date de consultation :",
+    en: "Every record has a permanent link (permalink) and a fingerprint (record_hash) proving the text has not changed since it was cited. Give the link and the date you consulted it:",
+  },
+  citeExample: {
+    ar: "مؤسسة فداء، «أثر — السجل الرقمي لذاكرة الثورة»، الملف ATH-0017، {url}/m/ATH-0017 (تاريخ الاطّلاع: …).",
+    fr: "Fondation Fidaa, « Athar — Registre numérique de la mémoire de la révolution », dossier ATH-0017, {url}/m/ATH-0017 (consulté le …).",
+    en: "Fidaa Foundation, “Athar — Digital register of the memory of the revolution”, record ATH-0017, {url}/m/ATH-0017 (accessed …).",
+  },
+  sourceTitle: { ar: "مصدر المعطيات", fr: "Origine des données", en: "Where the data comes from" },
+  sourceBody: {
+    ar: "كل المعطيات صادرة عن مؤسسة فداء أو عن العائلات، وتُراجَع قبل النشر. لا يُنشر أيّ محتوى مولَّد آلياً في السير والشهادات.",
+    fr: "Toutes les données proviennent de la Fondation Fidaa ou des familles et sont vérifiées avant publication. Aucun contenu généré automatiquement n'est publié dans les biographies et les témoignages.",
+    en: "All data comes from the Fidaa Foundation or from families and is reviewed before publication. No machine-generated content is published in biographies or testimonies.",
+  },
+} satisfies Dict;
+
+export const tDevelopers = makeT(dict);

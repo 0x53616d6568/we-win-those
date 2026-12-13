@@ -1,0 +1,5 @@
+public_id,first_name_ar,last_name_ar,first_name_fr,last_name_fr,birth_date,birth_place_ar,birth_place_fr,death_date,death_place_ar,death_place_fr,death_lat,death_lng,region,bio_ar,bio_fr,bio_en,status
+,سليم,الوهمي,Slim,Elwahmi,1988-03-14,القصرين,Kasserine,2011-01-09,القصرين,Kasserine,35.1702,8.8311,kasserine,"سيرة وهميّة لأغراض الاختبار: سطر أول.
+سطر ثانٍ داخل الخانة نفسها، مع ""علامات تنصيص"" وفاصلة, داخل النص.","Biographie fictive, à des fins de test.","Fictional biography, for testing only.",draft
+,نادية,المثال,Nadia,Elmithel,1990-11-02,تالة,Thala,2011-01-08,تالة,Thala,35.5731,8.6712,القصرين,سيرة وهميّة لأغراض الاختبار.,,,draft
+,كريم,التجريبي,Karim,Tajribi,,,,2011-01-13,تونس العاصمة,Tunis,,,Tunis,,,,draft

@@ -1,0 +1,36 @@
+import { makeT, type Dict } from "./make";
+
+const dict = {
+  title: { ar: "اسأل الأثر", fr: "Interroger Athar", en: "Ask Athar" },
+  lede: { ar: "اكتب سؤالك بكلماتك، بالعربية أو الفرنسية أو الإنجليزية. الجواب ملفات من السجل، لا أكثر.", fr: "Écrivez votre question avec vos mots, en arabe, en français ou en anglais. La réponse : des dossiers du registre, rien d'autre.", en: "Write your question in your own words, in Arabic, French or English. The answer is records from the register, nothing more." },
+  statement: { ar: "الأجوبة ملفات موثّقة من السجل كما هي. لا تكتب الآلة أيّ كلمة عن الشهداء.", fr: "Les réponses sont des dossiers vérifiés du registre, tels quels. Aucune phrase sur les martyrs n'est écrite par une machine.", en: "Answers are verified records from the register, exactly as they are. No sentence about the martyrs is written by a machine." },
+  label: { ar: "سؤالك", fr: "Votre question", en: "Your question" },
+  placeholder: { ar: "مثال: شهداء القصرين في جانفي", fr: "Exemple : martyrs de Kasserine en janvier", en: "Example: martyrs of Kasserine in January" },
+  submit: { ar: "ابحث في السجل", fr: "Chercher dans le registre", en: "Search the register" },
+  understood: { ar: "ما فهمناه من سؤالك", fr: "Ce que nous avons compris", en: "What we understood" },
+  fRegion: { ar: "الجهة", fr: "Gouvernorat", en: "Governorate" },
+  fPlace: { ar: "المكان", fr: "Lieu", en: "Place" },
+  fDate: { ar: "التاريخ", fr: "Date", en: "Date" },
+  fFrom: { ar: "من", fr: "Du", en: "From" },
+  fTo: { ar: "إلى", fr: "Au", en: "To" },
+  fMonth: { ar: "الشهر", fr: "Mois", en: "Month" },
+  fAgeMax: { ar: "السنّ أقل من", fr: "Âge inférieur à", en: "Age under" },
+  fAgeMin: { ar: "السنّ أكثر من", fr: "Âge supérieur à", en: "Age over" },
+  fAge: { ar: "السنّ", fr: "Âge", en: "Age" },
+  fName: { ar: "الاسم", fr: "Nom", en: "Name" },
+  fMonuments: { ar: "النصب التذكارية", fr: "Mémoriaux", en: "Memorials" },
+  found: { ar: "{n} ملفاً مطابقاً في السجل", fr: "{n} dossiers correspondants dans le registre", en: "{n} matching records in the register" },
+  foundMonuments: { ar: "{n} نصباً تذكارياً مطابقاً", fr: "{n} mémoriaux correspondants", en: "{n} matching memorials" },
+  showing: { ar: "يُعرض أول {n}.", fr: "Les {n} premiers sont affichés.", en: "Showing the first {n}." },
+  nothing: { ar: "لم نجد هذه المعلومة في السجل الموثّق.", fr: "Nous n'avons pas trouvé cette information dans le registre vérifié.", en: "We could not find this information in the verified register." },
+  notUnderstood: { ar: "لم نفهم السؤال. جرّب اسماً، جهةً، تاريخاً أو سنّاً.", fr: "Nous n'avons pas compris la question. Essayez un nom, un gouvernorat, une date ou un âge.", en: "We did not understand the question. Try a name, a governorate, a date or an age." },
+  examples: { ar: "أمثلة", fr: "Exemples", en: "Examples" },
+  ex1: { ar: "شهداء القصرين في جانفي", fr: "martyrs de Kasserine en janvier", en: "martyrs of Kasserine in January" },
+  ex2: { ar: "شهداء أقل من 20 سنة في تالة", fr: "martyrs de moins de 20 ans à Thala", en: "martyrs under 20 in Thala" },
+  ex3: { ar: "من استشهد يوم 9 جانفي", fr: "qui est tombé le 9 janvier", en: "who fell on 9 January" },
+  ex4: { ar: "النصب التذكارية في سيدي بوزيد", fr: "mémoriaux à Sidi Bouzid", en: "memorials in Sidi Bouzid" },
+  monumentMartyrs: { ar: "{n} من الشهداء", fr: "{n} martyrs", en: "{n} martyrs" },
+  rate: { ar: "أسئلة كثيرة في وقت قصير. حاول بعد قليل.", fr: "Trop de questions en peu de temps. Réessayez dans un instant.", en: "Too many questions in a short time. Please try again shortly." },
+} satisfies Dict;
+
+export const tAsk = makeT(dict);

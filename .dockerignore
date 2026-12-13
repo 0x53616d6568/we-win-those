@@ -1,0 +1,17 @@
+node_modules
+.next
+.git
+.github
+.env
+.env.*
+!.env.example
+data
+backups
+coverage
+tests
+vitest.config.ts
+*.tsbuildinfo
+npm-debug.log*
+.DS_Store
+docker-compose*.yml
+Dockerfile
