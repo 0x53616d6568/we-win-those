@@ -1,0 +1,141 @@
+# أثر — Athar
+
+**السجل الرقمي لذاكرة الثورة · Registre numérique de la mémoire de la révolution**
+
+> «لكلّ نورٍ هنا اسم… ولكلّ شهيدٍ أثر»
+
+<div dir="rtl">
+
+**ملخّص.** «أثر» منصّة وطنية لحفظ ذاكرة شهداء الثورة لفائدة مؤسسة فداء: ملف توثيقي لكل شهيد، محرّك بحث يفهم اختلاف كتابة الأسماء بين العربية والفرنسية، خريطة تفاعلية، نصب تذكارية برموز QR، فضاء لجمع شهادات العائلات بموافقتها الصريحة ومراجعتها قبل النشر، وفضاء إدارة بصلاحيات متعدّدة وسجلّ تدقيق لا يمكن التلاعب به. الواجهة بثلاث لغات (العربية، الفرنسية، الإنجليزية). تُثبَّت المنظومة كاملة بأمر واحد عبر Docker. **كل البيانات المرفقة وهميّة لأغراض العرض.**
+
+</div>
+
+---
+
+## Ce que fait Athar
+
+| Pour | Fonctions |
+|---|---|
+| **Visiteurs et chercheurs** (sans compte) | Registre et recherche avancée, dossier de chaque martyr avec lien permanent, carte interactive, chronologie des 29 jours, mémoriaux, « marche de la mémoire » sur le terrain, bougie du souvenir, statistiques, données ouvertes et API |
+| **Familles** | Dépôt d'un témoignage (texte, photo, document, audio, vidéo) avec consentement explicite, code de suivi, retrait du consentement |
+| **Fondation Fidaa** (back-office) | Gestion des dossiers, des mémoriaux et de leurs QR codes, file de relecture des témoignages, modération des bougies, comptes et rôles, journal d'audit, import des données réelles |
+
+Trois langues (arabe par défaut, français, anglais), écriture de droite à gauche complète, application installable (PWA) utilisable hors connexion pour les pages déjà consultées.
+
+Identité visuelle : fond blanc ivoire, rouge profond comme seul accent fort, une touche d'or pour l'ornement — les couleurs du drapeau tunisien, employées avec retenue.
+
+> **Données de démonstration.** Tous les noms, biographies et témoignages fournis sont **fictifs** et marqués comme tels (`is_demo = true`, bandeau sur chaque page). Aucun contenu des biographies et témoignages réels ne doit être généré automatiquement : il provient de la Fondation Fidaa ou des familles.
+
+## Installation en une commande
+
+Prérequis : Docker et Docker Compose.
+
+```bash
+cp .env.example .env      # puis remplacer les trois valeurs CHANGE_ME
+docker compose up -d --build
+```
+
+Le premier démarrage applique les migrations, crée le compte administrateur et, si `DEMO_MODE=true`, charge le jeu de données fictif. Le site répond ensuite sur **https://localhost** (certificat local : le navigateur affiche un avertissement, c'est attendu) ou sur le domaine indiqué dans `SITE_DOMAIN`.
+
+- Site public : `https://localhost/`
+- Back-office : `https://localhost/admin`
+- API : `https://localhost/api/v1/openapi.json`
+
+### Comptes de démonstration
+
+| Rôle | Adresse | Mot de passe |
+|---|---|---|
+| Administrateur | `admin@athar.tn` (ou `SEED_ADMIN_EMAIL`) | la valeur de `SEED_ADMIN_PASSWORD` dans `.env` |
+| Éditeur des dossiers | `editor@athar.tn` | la même (mode démonstration uniquement) |
+| Relecteur des témoignages | `reviewer@athar.tn` | la même (mode démonstration uniquement) |
+
+Aucun mot de passe n'est écrit dans le code : ils viennent tous de `.env`.
+
+## Passer des données fictives aux données réelles
+
+```bash
+docker compose exec app npm run db:clear-demo            # montre ce qui serait supprimé
+docker compose exec app npm run db:clear-demo -- --yes   # supprime les lignes fictives
+# import CSV / JSON : d'abord un essai à blanc, puis l'import réel
+docker compose cp martyrs.csv app:/tmp/martyrs.csv
+docker compose exec app npm run import -- --kind martyrs --file /tmp/martyrs.csv --dry-run
+docker compose exec app npm run import -- --kind martyrs --file /tmp/martyrs.csv
+```
+
+Puis mettre `DEMO_MODE=false` dans `.env` et relancer (`docker compose up -d`). Le format des fichiers, l'essai à blanc et l'écran d'import du back-office sont décrits dans **[docs/data-import.md](docs/data-import.md)**.
+
+## Développement
+
+Prérequis : Node.js 22 (20.9 au minimum) avec **npm 11** (`package-lock.json` est écrit par npm 11 ; `npm install -g npm@11` si besoin) et Docker pour la base de données.
+
+```bash
+npm install
+docker compose -f docker-compose.dev.yml up -d     # PostgreSQL sur le port 5439
+npm run db:migrate
+SEED_ADMIN_PASSWORD='un-mot-de-passe-long' npm run db:seed -- --demo
+npm run dev                                        # http://localhost:3000
+```
+
+| Commande | Rôle |
+|---|---|
+| `npm run dev` / `build` / `start` | serveur de développement, construction, production |
+| `npm run typecheck` | vérification TypeScript |
+| `npm test` | tests automatisés (voir ci-dessous) |
+| `npm run db:generate` | génère une migration SQL à partir de `src/db/schema.ts` |
+| `npm run db:migrate` | applique les migrations du dossier `drizzle/` |
+| `npm run db:seed [-- --demo]` | gouvernorats et compte administrateur ; `--demo` ajoute les données fictives |
+| `npm run db:clear-demo [-- --yes]` | retire les données fictives |
+| `npm run db:reindex` | recalcule les colonnes de recherche après une modification des règles de noms |
+| `npm run import -- …` | importe les données réelles (CSV ou JSON) |
+
+### Tests
+
+```bash
+npm test
+```
+
+Les tests couvrent les parcours critiques demandés par le cahier des charges — **recherche, connexion, permissions** — ainsi que l'intégrité du journal d'audit, la validation des fichiers envoyés et l'API publique. Ils créent leur propre base `athar_test` à côté de la base de travail (qu'ils ne touchent jamais) et y chargent quelques dossiers fictifs. Si PostgreSQL est injoignable, les suites qui en dépendent sont ignorées et les autres s'exécutent.
+
+L'intégration continue (`.github/workflows/ci.yml`) enchaîne : vérification des types, migrations, données fictives, tests, construction.
+
+## Structure du projet
+
+```
+src/
+  app/
+    [locale]/        pages publiques (ar, fr, en)
+    admin/           back-office (connexion, dossiers, relecture, comptes, journal, import)
+    api/v1/          API publique en lecture seule + exports
+    api/…            santé, suggestions de recherche, dépôt des témoignages
+    m/, q/           liens permanents des dossiers et adresses courtes des QR codes
+    media/           fichiers envoyés, servis selon leur statut de publication
+  components/        composants partagés
+  db/                schéma (Drizzle) et connexion PostgreSQL
+  lib/               recherche et règles de noms, authentification, rôles, audit, fichiers, import, API
+  proxy.ts           choix de la langue
+drizzle/             migrations SQL
+scripts/             migration, données, import, sauvegarde, restauration, démarrage du conteneur
+tests/               tests automatisés
+docs/                documentation
+Dockerfile · docker-compose.yml · Caddyfile · .env.example
+```
+
+## Documentation
+
+| Document | Contenu |
+|---|---|
+| [docs/user-guide.md](docs/user-guide.md) | دليل المستخدم — visiteurs, familles, personnel de la fondation |
+| [docs/architecture.md](docs/architecture.md) | composants, modèle de données, recherche, circuit des témoignages, journal d'audit |
+| [docs/tech-choices.md](docs/tech-choices.md) | justification des choix techniques et déroulé du développement |
+| [docs/api.md](docs/api.md) | API publique et exports |
+| [docs/security.md](docs/security.md) | mesures de sécurité, point par point (OWASP Top 10), et limites connues |
+| [docs/data-protection.md](docs/data-protection.md) | protection des données personnelles (loi organique n° 2004-63) |
+| [docs/deployment.md](docs/deployment.md) | mise en production, HTTPS, sauvegardes, mises à jour |
+| [docs/data-import.md](docs/data-import.md) | import des données réelles |
+| [CREDITS.md](CREDITS.md) | bibliothèques, polices, données et outils utilisés, avec leurs licences |
+
+## Droits
+
+Conformément au cahier des charges, les droits d'exploitation de la solution reviennent à la Fondation Fidaa. Les composants tiers restent soumis à leurs licences respectives, toutes libres (voir [CREDITS.md](CREDITS.md)).
+#   w e - w i n - t h o s e  
+ 
