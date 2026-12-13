@@ -225,7 +225,7 @@ export function AtlasMap({
 
       {/* list is the default on small screens; the switch is explicit and labelled */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 lg:hidden">
-        <div role="group" aria-label={t("viewLabel")} className="inline-flex rounded-[2px] border border-line p-0.5">
+        <div role="group" aria-label={t("viewLabel")} className="inline-flex rounded-lg border border-line p-0.5">
           {(["list", "map"] as const).map((v) => (
             <button
               key={v}
@@ -243,7 +243,7 @@ export function AtlasMap({
 
       <div className="mt-4 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:items-start lg:gap-6">
         <div className={view === "map" ? "block" : "hidden lg:block"}>
-          <div className="relative overflow-hidden rounded-[2px] border border-line">
+          <div className="relative overflow-hidden rounded-lg border border-line">
             <div ref={el} dir="ltr" className="atlas h-[58dvh] min-h-[22rem] w-full" role="region" aria-label={t("mapLabel")} />
             {!ready && <p className="absolute inset-0 grid place-items-center bg-panel/90 text-mute">{t("loading")}</p>}
           </div>

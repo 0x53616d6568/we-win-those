@@ -138,7 +138,7 @@ export function WalkClient({
             <li key={s.slug} className="card flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
               {s.photo && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={s.photo} alt="" loading="lazy" width={320} height={240} className="aspect-[4/3] w-full rounded-[2px] border border-line object-cover sm:w-40" />
+                <img src={s.photo} alt="" loading="lazy" width={320} height={240} className="aspect-[4/3] w-full rounded-lg border border-line object-cover sm:w-40" />
               )}
               <div className="min-w-0 flex-1">
                 <p className="eyebrow">{t("stop", { n: i + 1 })} · {t("away", { d: fmtDist(s.leg) })}</p>
@@ -163,7 +163,7 @@ export function WalkClient({
 
       <section aria-labelledby="near">
         <h2 id="near" className="display text-2xl">{t("nearbyTitle")}</h2>
-        <ul className="mt-4 divide-y divide-line rounded-[2px] border border-line bg-panel">
+        <ul className="mt-4 divide-y divide-line rounded-lg border border-line bg-panel">
           {sorted.map((s) => (
             <li key={s.slug}>
               <Link href={`/${locale}/monuments/${s.slug}`} className="flex items-center justify-between gap-4 px-4 py-3 hover:bg-panel-2">

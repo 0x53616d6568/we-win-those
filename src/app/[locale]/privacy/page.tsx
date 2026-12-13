@@ -44,7 +44,7 @@ export default async function PrivacyPage({ params }: Props) {
       <header>
         <h1 className="display text-4xl text-ink md:text-5xl">{t("prTitle")}</h1>
         <p className="lede mt-3">{t("prLede")}</p>
-        <p role="note" className="mt-4 border-s-4 border-danger bg-[color-mix(in_srgb,var(--color-danger)_7%,var(--color-panel))] px-4 py-3 text-sm leading-relaxed text-ink-2">{t("prDraft")}</p>
+        <p role="note" className="mt-4 note note-warn px-4 py-3 text-sm leading-relaxed text-ink-2">{t("prDraft")}</p>
       </header>
       {sections.map((s) => (
         <section key={s.id} aria-labelledby={s.id} className="mt-10">

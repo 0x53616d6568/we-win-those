@@ -18,7 +18,7 @@ export function CandleForm({ locale, total }: { locale: Locale; total: number })
         <legend className="display text-xl">{t("forWhom")}</legend>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {(["all", "one"] as const).map((m) => (
-            <label key={m} className={`flex cursor-pointer items-center gap-3 rounded-[2px] border p-3 ${mode === m ? "border-flame bg-panel-2" : "border-line"}`}>
+            <label key={m} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 ${mode === m ? "border-flame bg-panel-2" : "border-line"}`}>
               <input type="radio" name="candle-for" value={m} checked={mode === m} onChange={() => setMode(m)} className="h-4 w-4 accent-flame" />
               <span>{m === "all" ? t("forAll") : t("forOne")}</span>
             </label>

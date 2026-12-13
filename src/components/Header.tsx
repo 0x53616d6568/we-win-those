@@ -17,6 +17,7 @@ export function Header({ locale }: { locale: Locale }) {
     ["/timeline", t("navTimeline")],
     ["/map", t("navMap")],
     ["/walk", t("navWalk")],
+    ["/ask", t("navAsk")],
   ];
   const about: [string, string][] = [
     ["/about", t("navAbout")],
@@ -31,7 +32,7 @@ export function Header({ locale }: { locale: Locale }) {
     ["/monuments", t("navMonuments")],
     ["/gallery", t("navGallery")],
   ];
-  const linkClass = "rounded-[2px] px-3 py-2 text-[0.95rem] text-ink-2 hover:bg-panel-2 hover:text-ink";
+  const linkClass = "rounded-lg px-3 py-2 text-[0.95rem] text-ink-2 hover:bg-panel-2 hover:text-ink";
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-line bg-night">
@@ -47,9 +48,9 @@ export function Header({ locale }: { locale: Locale }) {
               {t("navMemory")}
               <span aria-hidden="true" className="text-[0.7rem] text-mute transition-transform group-open:rotate-180">▾</span>
             </summary>
-            <div className="card absolute start-0 top-full mt-1 grid w-60 gap-0.5 p-1.5 shadow-[0_18px_40px_-24px_rgb(37_40_34/0.45)]">
+            <div className="card absolute start-0 top-full mt-1 grid w-60 gap-0.5 p-1.5 shadow-[var(--shadow-lift)]">
               {memory.map(([href, label]) => (
-                <Link key={href} href={`/${locale}${href}`} className="flex min-h-11 items-center rounded-[2px] px-3 py-2 text-[0.94rem] text-ink-2 hover:bg-panel-2 hover:text-ink">
+                <Link key={href} href={`/${locale}${href}`} className="flex min-h-11 items-center rounded-lg px-3 py-2 text-[0.94rem] text-ink-2 hover:bg-panel-2 hover:text-ink">
                   {label}
                 </Link>
               ))}
@@ -62,9 +63,9 @@ export function Header({ locale }: { locale: Locale }) {
               {t("navAbout")}
               <span aria-hidden="true" className="text-[0.7rem] text-mute transition-transform group-open:rotate-180">▾</span>
             </summary>
-            <div className="card absolute start-0 top-full mt-1 grid w-64 gap-0.5 p-1.5 shadow-[0_18px_40px_-24px_rgb(37_40_34/0.45)]">
+            <div className="card absolute start-0 top-full mt-1 grid w-64 gap-0.5 p-1.5 shadow-[var(--shadow-lift)]">
               {about.map(([href, label]) => (
-                <Link key={href} href={`/${locale}${href}`} className="flex min-h-11 items-center rounded-[2px] px-3 py-2 text-[0.94rem] text-ink-2 hover:bg-panel-2 hover:text-ink">
+                <Link key={href} href={`/${locale}${href}`} className="flex min-h-11 items-center rounded-lg px-3 py-2 text-[0.94rem] text-ink-2 hover:bg-panel-2 hover:text-ink">
                   {label}
                 </Link>
               ))}
@@ -88,7 +89,7 @@ export function Header({ locale }: { locale: Locale }) {
               <span aria-hidden="true">☰</span>
               <span className="sr-only">{t("menu")}</span>
             </summary>
-            <nav aria-label={t("menu")} className="card absolute end-0 top-full mt-2 grid max-h-[70dvh] w-[min(88vw,19rem)] gap-0.5 overflow-y-auto p-2 shadow-[0_18px_40px_-24px_rgb(37_40_34/0.45)]">
+            <nav aria-label={t("menu")} className="card absolute end-0 top-full mt-2 grid max-h-[70dvh] w-[min(88vw,19rem)] gap-0.5 overflow-y-auto p-2 shadow-[var(--shadow-lift)]">
               <Link href={`/${locale}`} className={`${linkClass} flex min-h-11 items-center`}>{t("navHome")}</Link>
               {primary.map(([href, label]) => (
                 <Link key={href} href={`/${locale}${href}`} className={`${linkClass} flex min-h-11 items-center`}>{label}</Link>
@@ -102,7 +103,7 @@ export function Header({ locale }: { locale: Locale }) {
                 <Link key={href} href={`/${locale}${href}`} className={`${linkClass} flex min-h-11 items-center ps-5`}>{label}</Link>
               ))}
               <p className="mt-2 px-3 pb-1 text-xs font-semibold text-mute">{t("footerParticipate")}</p>
-              <Link href={`/${locale}/candle`} className="flex min-h-11 items-center rounded-[2px] px-3 py-2 font-semibold text-flame-2 hover:bg-panel-2">{t("navCandle")}</Link>
+              <Link href={`/${locale}/candle`} className="flex min-h-11 items-center rounded-lg px-3 py-2 font-semibold text-flame-2 hover:bg-panel-2">{t("navCandle")}</Link>
               <Link href={`/${locale}/testify`} className={`${linkClass} flex min-h-11 items-center`}>{t("navTestify")}</Link>
               <Link href={`/${locale}/track`} className={`${linkClass} flex min-h-11 items-center`}>{t("navTrack")}</Link>
             </nav>

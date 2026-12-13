@@ -170,7 +170,7 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
       <section className="card p-6 md:p-8" aria-labelledby={`${uid}-done`}>
         <h2 id={`${uid}-done`} ref={heading} tabIndex={-1} className="display text-3xl text-ok outline-none">{t("doneTitle")}</h2>
         <p className="prose-quiet mt-3">{t("doneBody")}</p>
-        <div className="mt-6 rounded-[2px] border border-line bg-panel-2 p-5 text-center">
+        <div className="mt-6 rounded-lg border border-line bg-panel-2 p-5 text-center">
           <p className="label text-ink-2">{t("trackingCode")}</p>
           <p className="mt-1 font-mono text-xl font-semibold tracking-wider text-ink sm:text-4xl sm:tracking-[0.2em]" dir="ltr">{done.code}</p>
         </div>
@@ -253,7 +253,7 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
               />
               <p id={`${uid}-file-h`} className="hint">{t(`fileHelp_${kind}` as TestifyKey)}</p>
               {kind === "audio" && (
-                <div className="mt-2 rounded-[2px] border border-line bg-panel-2 p-4">
+                <div className="mt-2 rounded-lg border border-line bg-panel-2 p-4">
                   <p className="label">{t("recordNow")}</p>
                   <div className="mt-2 flex flex-wrap items-center gap-3">
                     {recState !== "rec" && !recorded && (
@@ -323,7 +323,7 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
             {err("contact")}
           </div>
 
-          <fieldset className="rounded-[2px] border border-line bg-panel-2 p-5">
+          <fieldset className="rounded-lg border border-line bg-panel-2 p-5">
             <legend className="display px-2 text-xl">{t("consentTitle")}</legend>
             <label className="flex cursor-pointer items-start gap-3">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-2 h-5 w-5 shrink-0 accent-flame" aria-required aria-describedby={describedBy("consent")} aria-invalid={!!errors.consent} />

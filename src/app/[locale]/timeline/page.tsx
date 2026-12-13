@@ -42,7 +42,7 @@ export default async function TimelinePage({ params }: { params: Promise<{ local
         <h1 className="display mt-1 text-4xl text-ink sm:text-5xl">{t("title")}</h1>
         <p className="lede mt-3">{t("lede")}</p>
         {anyDemo && (
-          <p role="note" className="mt-4 border-s-4 border-danger bg-[color-mix(in_srgb,var(--color-danger)_7%,var(--color-panel))] px-4 py-2 text-sm leading-relaxed text-ink-2">
+          <p role="note" className="mt-4 note note-warn px-4 py-2 text-sm leading-relaxed text-ink-2">
             <span className="chip chip-flame me-2">{tc("fictional")}</span>
             {t("demoNote")}
           </p>

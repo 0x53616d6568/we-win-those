@@ -118,7 +118,7 @@ export function MartyrPicker({
             id={`${uid}-o${i}`}
             role="option"
             aria-selected={i === active}
-            className={`cursor-pointer rounded-[2px] px-3 py-2 ${i === active ? "bg-panel-2" : "hover:bg-panel-2"}`}
+            className={`cursor-pointer rounded-lg px-3 py-2 ${i === active ? "bg-panel-2" : "hover:bg-panel-2"}`}
             onMouseDown={(e) => { e.preventDefault(); choose(r); }}
           >
             <span className="display block text-lg">{r.label}</span>

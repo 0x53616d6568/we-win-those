@@ -12,7 +12,7 @@ export function Logo({ locale, size = "md" }: { locale: Locale; size?: "md" | "l
       {locale === "ar" ? (
         <span
           className={`font-bold text-ink ${big ? "text-6xl" : "text-[2.35rem]"}`}
-          style={{ fontFamily: "Amiri", lineHeight: 1.45, paddingTop: "0.12em", marginTop: "-0.3em" }}
+          style={{ fontFamily: "'Athar Wordmark', Amiri", lineHeight: 1.45, paddingTop: "0.12em", marginTop: "-0.3em" }}
         >
           أثر
         </span>

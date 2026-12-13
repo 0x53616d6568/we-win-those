@@ -80,7 +80,7 @@ export function AccessibilityMenu({ locale }: { locale: Locale }) {
     largest: t("a11ySizeLargest"),
   };
 
-  const radioRow = "flex min-h-11 cursor-pointer items-center gap-2 rounded-[2px] border border-line px-3 py-2 text-[0.95rem]";
+  const radioRow = "flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line px-3 py-2 text-[0.95rem]";
   const checkRow = "flex min-h-11 cursor-pointer items-center gap-3";
 
   return (
@@ -106,7 +106,7 @@ export function AccessibilityMenu({ locale }: { locale: Locale }) {
           id={`${uid}-panel`}
           role="dialog"
           aria-labelledby={titleId}
-          className="card absolute end-0 top-full z-50 mt-2 w-[min(94vw,24rem)] p-4 shadow-[0_18px_40px_-24px_rgb(37_40_34/0.45)]"
+          className="card absolute end-0 top-full z-50 mt-2 w-[min(94vw,24rem)] p-4 shadow-[var(--shadow-lift)]"
         >
           <div className="flex items-start justify-between gap-3">
             <div>

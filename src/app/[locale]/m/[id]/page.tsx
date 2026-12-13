@@ -113,7 +113,7 @@ export default async function RecordPage({ params }: Props) {
             alt={t("photoOf", { name })}
             width={160}
             height={160}
-            className="h-40 w-40 shrink-0 rounded-[2px] border border-line object-cover"
+            className="h-40 w-40 shrink-0 rounded-lg border border-line object-cover"
           />
         ) : (
           <Seal id={m.publicId} size={148} className="record-seal shrink-0" />
@@ -137,7 +137,7 @@ export default async function RecordPage({ params }: Props) {
       </header>
 
       {m.isDemo && (
-        <p role="note" className="mt-6 border-s-4 border-danger bg-[color-mix(in_srgb,var(--color-danger)_7%,var(--color-panel))] px-4 py-3 text-[0.98rem] leading-relaxed text-ink-2">
+        <p role="note" className="mt-6 note note-warn px-4 py-3 text-[0.98rem] leading-relaxed text-ink-2">
           {t("demoNote")}
         </p>
       )}
@@ -187,7 +187,7 @@ export default async function RecordPage({ params }: Props) {
                         src={`/media/${g.path}`}
                         alt={g.captionAr || t("photoOf", { name })}
                         loading="lazy"
-                        className="aspect-square w-full rounded-[2px] border border-line object-cover"
+                        className="aspect-square w-full rounded-lg border border-line object-cover"
                       />
                     </a>
                     {g.captionAr && <figcaption className="mt-1 text-sm text-mute" lang="ar" dir="rtl">{g.captionAr}</figcaption>}
@@ -238,7 +238,7 @@ export default async function RecordPage({ params }: Props) {
                 <Link href={`/${locale}/monuments/${mo.slug}`} className="card card-hover flex items-center gap-4 overflow-hidden p-3">
                   {mo.photo && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={mo.photo} alt="" loading="lazy" className="h-16 w-20 shrink-0 rounded-[2px] object-cover" />
+                    <img src={mo.photo} alt="" loading="lazy" className="h-16 w-20 shrink-0 rounded-lg object-cover" />
                   )}
                   <span className="display text-lg text-ink">{pick(mo, "name", locale)}</span>
                 </Link>
@@ -310,13 +310,13 @@ function Testimony({ te, locale, transcriptLabel, byline }: { te: TestimonyRow; 
         </audio>
       )}
       {src && isVideo && (
-        <video controls preload="metadata" playsInline className="mt-3 w-full rounded-[2px] border border-line bg-night-2" aria-label={te.title || byline}>
+        <video controls preload="metadata" playsInline className="mt-3 w-full rounded-lg border border-line bg-night-2" aria-label={te.title || byline}>
           <source src={src} type={mime} />
         </video>
       )}
       {src && isImage && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={src} alt={te.title || byline} loading="lazy" className="mt-3 max-h-[32rem] w-full rounded-[2px] border border-line object-contain" />
+        <img src={src} alt={te.title || byline} loading="lazy" className="mt-3 max-h-[32rem] w-full rounded-lg border border-line object-contain" />
       )}
       {src && !isAudio && !isVideo && !isImage && (
         <p className="mt-3"><a href={src} className="link">{te.title || byline}</a></p>

@@ -82,7 +82,7 @@ export function Lightbox({ locale, items, index, onIndex, onClose }: {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-[2px] border border-line bg-panel"
+        className="relative flex max-h-full w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-line bg-panel"
       >
         <div className="flex items-center gap-3 border-b border-line px-4 py-2.5">
           <p className="text-sm text-mute" aria-live="polite">
@@ -122,7 +122,7 @@ export function Lightbox({ locale, items, index, onIndex, onClose }: {
                 type="button"
                 onClick={() => go(-1)}
                 aria-label={t("prev")}
-                className="absolute start-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-[2px] border border-line bg-panel text-ink shadow hover:bg-panel-2"
+                className="absolute start-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-lg border border-line bg-panel text-ink shadow hover:bg-panel-2"
               >
                 <Chevron className="h-5 w-5 rtl:-scale-x-100" />
               </button>
@@ -130,7 +130,7 @@ export function Lightbox({ locale, items, index, onIndex, onClose }: {
                 type="button"
                 onClick={() => go(1)}
                 aria-label={t("next")}
-                className="absolute end-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-[2px] border border-line bg-panel text-ink shadow hover:bg-panel-2"
+                className="absolute end-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-lg border border-line bg-panel text-ink shadow hover:bg-panel-2"
               >
                 <Chevron className="h-5 w-5 -scale-x-100 rtl:scale-x-100" />
               </button>

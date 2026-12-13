@@ -26,7 +26,7 @@ export function LocaleSwitcher({ locale, label }: { locale: Locale; label: strin
         <span aria-hidden="true" className="text-mute transition-transform group-open:rotate-180">▾</span>
         <span className="sr-only"> — {label}</span>
       </summary>
-      <div className="card absolute end-0 top-full z-50 mt-2 w-64 p-1.5 shadow-[0_18px_40px_-24px_rgb(37_40_34/0.45)]">
+      <div className="card absolute end-0 top-full z-50 mt-2 w-64 p-1.5 shadow-[var(--shadow-lift)]">
         <p className="px-3 pb-1 pt-2 text-xs font-semibold text-mute">{label}</p>
         <nav aria-label={label}>
           {LOCALES.map((l) => (
@@ -39,7 +39,7 @@ export function LocaleSwitcher({ locale, label }: { locale: Locale; label: strin
               onClick={() => {
                 document.cookie = `athar_locale=${l}; path=/; max-age=31536000; samesite=lax`;
               }}
-              className={`flex min-h-11 items-center justify-between gap-3 rounded-[2px] px-3 py-2 text-[0.95rem] ${
+              className={`flex min-h-11 items-center justify-between gap-3 rounded-lg px-3 py-2 text-[0.95rem] ${
                 l === locale ? "bg-panel-2 font-semibold text-ink" : "text-ink-2 hover:bg-panel-2 hover:text-ink"
               }`}
             >

@@ -55,7 +55,7 @@ export default async function AskPage({ params, searchParams }: Props) {
       <header>
         <h1 className="display text-4xl text-ink md:text-5xl">{t("title")}</h1>
         <p className="lede mt-3">{t("lede")}</p>
-        <p className="mt-4 border-s-4 border-line bg-panel-2 px-4 py-3 text-sm leading-relaxed text-ink-2">{t("statement")}</p>
+        <p className="mt-4 note px-4 py-3 text-sm leading-relaxed text-ink-2">{t("statement")}</p>
       </header>
 
       <form method="get" role="search" className="mt-8 grid gap-3">
@@ -96,7 +96,7 @@ export default async function AskPage({ params, searchParams }: Props) {
                     <Link href={`/${locale}/monuments/${m.slug}`} className="card card-hover flex items-center gap-4 p-3">
                       {m.photo && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={m.photo} alt="" loading="lazy" width={160} height={120} className="aspect-[4/3] w-28 shrink-0 rounded-[2px] border border-line object-cover" />
+                        <img src={m.photo} alt="" loading="lazy" width={160} height={120} className="aspect-[4/3] w-28 shrink-0 rounded-lg border border-line object-cover" />
                       )}
                       <span className="min-w-0">
                         <span className="display block text-xl">{pick(m, "name", locale)}</span>

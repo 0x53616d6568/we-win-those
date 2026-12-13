@@ -107,7 +107,7 @@ export function NameCombobox({ locale, defaultValue }: { locale: Locale; default
             id={`${uid}-o${idx}`}
             role="option"
             aria-selected={idx === active}
-            className={`cursor-pointer rounded-[2px] px-3 py-2 ${idx === active ? "bg-panel-2 text-ink" : "text-ink-2"}`}
+            className={`cursor-pointer rounded-lg px-3 py-2 ${idx === active ? "bg-panel-2 text-ink" : "text-ink-2"}`}
             onMouseDown={(e) => {
               e.preventDefault();
               go(i);

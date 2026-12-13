@@ -47,7 +47,7 @@ export default async function ContributePage({ params }: Props) {
           </li>
         ))}
       </ol>
-      <p className="mt-8 rounded-[2px] border border-line bg-panel-2 p-5 text-ink">{t("conNoDonation")}</p>
+      <p className="mt-8 rounded-lg border border-line bg-panel-2 p-5 text-ink">{t("conNoDonation")}</p>
     </div>
   );
 }

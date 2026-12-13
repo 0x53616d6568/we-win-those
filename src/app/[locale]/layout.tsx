@@ -47,7 +47,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <div className="flag-band no-print" aria-hidden />
         {IS_DEMO && (
           <p role="note" className="no-print border-b border-line bg-panel-2 px-4 py-1.5 text-center text-[0.85rem] leading-relaxed text-ink-2">
-            <span className="me-2 inline-flex items-center rounded-[2px] border border-danger px-1.5 py-0.5 text-[0.72rem] font-semibold text-danger">
+            <span className="me-2 inline-flex items-center rounded-lg border border-danger px-1.5 py-0.5 text-[0.72rem] font-semibold text-danger">
               {t("fictional")}
             </span>
             {t("demoBanner")}{" "}

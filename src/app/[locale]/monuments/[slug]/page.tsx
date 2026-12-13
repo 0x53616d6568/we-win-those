@@ -60,7 +60,7 @@ export default async function MonumentPage({ params, searchParams }: Props) {
       {mo.photo && (
         <figure className="mt-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={mo.photo} alt={t("photoAlt", { name })} loading="lazy" width={1400} height={1050} className="w-full rounded-[2px] border border-line object-cover" />
+          <img src={mo.photo} alt={t("photoAlt", { name })} loading="lazy" width={1400} height={1050} className="w-full rounded-lg border border-line object-cover" />
           {mo.isDemo && <figcaption className="hint mt-2">{t("demoPhoto")}</figcaption>}
         </figure>
       )}

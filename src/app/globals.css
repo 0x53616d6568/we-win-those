@@ -1,7 +1,8 @@
 @import "tailwindcss";
 
 /* Fonts are self-hosted (SIL Open Font License): no request ever leaves the server.
- *   Reem Kufi  — display face, drawn from the Kufic inscriptions of Kairouan
+ *   Amiri      — display face: a gentle Naskh, soft enough for a place of consolation
+ *   Reem Kufi  — kept for the wordmark fallback only
  *   Readex Pro — Arabic + Latin text face, designed for long reading
  *   Aref Ruqaa — Ruqaa hand, reserved for the families' words and the epigraph
  *   Cinzel     — Latin inscriptional capitals, for Latin display only
@@ -22,7 +23,11 @@
 @font-face { font-family: "Readex"; src: url("/fonts/readex-latin-600.woff2") format("woff2"); font-weight: 600 700; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20A0-20CF; }
 @font-face { font-family: "Aref Ruqaa"; src: url("/fonts/arefruqaa-arabic-700.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
 @font-face { font-family: "Aref Ruqaa"; src: url("/fonts/arefruqaa-arabic-400.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
-@font-face { font-family: "Amiri"; src: url("/fonts/athar-wordmark.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Athar Wordmark"; src: url("/fonts/athar-wordmark.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Amiri"; src: url("/fonts/amiri-arabic-400.woff2") format("woff2"); font-weight: 400 500; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Amiri"; src: url("/fonts/amiri-arabic-700.woff2") format("woff2"); font-weight: 600 800; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Amiri"; src: url("/fonts/amiri-latin-400.woff2") format("woff2"); font-weight: 400 500; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20A0-20CF; }
+@font-face { font-family: "Amiri"; src: url("/fonts/amiri-latin-700.woff2") format("woff2"); font-weight: 600 800; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20A0-20CF; }
 @font-face { font-family: "Cormorant"; src: url("/fonts/cormorant-latin-400i.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 
 /*
@@ -36,29 +41,39 @@
  *   flame* = primary action (olive), gold* = archival accent (ember),
  *   danger = correction / demonstration notices.
  *
- * Measured contrast on the paper ground (#f2eee4):
- *   ink 13.6:1 · ink-2 9.6:1 · mute 5.4:1 · flame 5.3:1 · flame-2 8.2:1
- *   gold-ink 6.5:1 · danger 5.2:1 — all pass WCAG 2.1/2.2 AA for normal text.
+ * Measured contrast on the paper ground (#f6f1e8):
+ *   ink 12.5:1 · ink-2 8.3:1 · mute 5.3:1 · flame 5.1:1 · flame-2 7.6:1
+ *   gold-ink 5.9:1 · danger 5.3:1 · white on flame 5.7:1 — all pass AA.
+ *   line-strong (form-field borders) 3.3:1 on panel — passes non-text contrast.
  */
 @theme {
-  --color-night: #f2eee4;
-  --color-night-2: #e9e3d5;
-  --color-panel: #fbf8f1;
-  --color-panel-2: #f0ebdf;
-  --color-line: #d9d2c6;
-  --color-ink: #252822;
-  --color-ink-2: #3d4239;
-  --color-mute: #5c6357;
-  --color-flame: #59664e;
-  --color-flame-2: #3f4a37;
+  --color-night: #f6f1e8;
+  --color-night-2: #efe7da;
+  --color-panel: #fdfaf5;
+  --color-panel-2: #f5eee3;
+  --color-line: #e4dacb;
+  --color-line-strong: #938878;
+  --color-ink: #2e2b26;
+  --color-ink-2: #4a463e;
+  --color-mute: #6a6358;
+  --color-flame: #5d6b51;
+  --color-flame-2: #45503b;
+  --color-flame-soft: #e7eadf;
   --color-ember: #8a5a3b;
-  --color-gold: #b58a61;
-  --color-gold-ink: #6f4c2e;
-  --color-gold-soft: #efe2d2;
+  --color-gold: #c39a72;
+  --color-gold-ink: #7a5535;
+  --color-gold-soft: #f3e7d8;
   --color-danger: #a2473e;
   --color-ok: #3f6b4f;
   --font-sans: "Readex", "Plex Arabic", system-ui, "Segoe UI", Tahoma, sans-serif;
-  --font-display: "Reem Kufi", "Cinzel", "Readex", Georgia, serif;
+  --font-display: "Amiri", "Readex", Georgia, serif;
+
+  /* Softness: rounded but never pill-shaped, shadows diffuse and warm. */
+  --radius-soft: 0.75rem;
+  --radius-card: 1.125rem;
+  --shadow-soft: 0 1px 2px rgb(74 56 36 / 0.04), 0 10px 30px -18px rgb(74 56 36 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(74 56 36 / 0.05), 0 18px 40px -20px rgb(74 56 36 / 0.3);
+  --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
   --font-hand: "Aref Ruqaa", "Cormorant", "Reem Kufi", Georgia, serif;
 }
 
@@ -90,7 +105,6 @@ html[dir="ltr"] body { line-height: 1.7; }
 :focus-visible {
   outline: 3px solid var(--color-flame-2);
   outline-offset: 3px;
-  border-radius: 2px;
 }
 @media (forced-colors: active) {
   :focus-visible, label:has(input.sr-only:focus-visible) { outline: 3px solid Highlight !important; }
@@ -100,42 +114,43 @@ html[dir="ltr"] body { line-height: 1.7; }
   .page { width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: 1.25rem; }
   .page-narrow { width: 100%; max-width: 47rem; margin-inline: auto; padding-inline: 1.25rem; }
 
-  .display { font-family: var(--font-display); font-weight: 700; line-height: 1.4; letter-spacing: 0; }
-  html[dir="ltr"] .display { letter-spacing: 0.02em; line-height: 1.25; }
+  .display { font-family: var(--font-display); font-weight: 700; line-height: 1.5; letter-spacing: 0; color: var(--color-ink); }
+  html[dir="ltr"] .display { letter-spacing: 0; line-height: 1.25; }
   .eyebrow { color: var(--color-gold-ink); font-size: 0.86rem; font-weight: 600; letter-spacing: 0.01em; }
   html[dir="ltr"] .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem; }
   .lede { color: var(--color-ink-2); font-size: 1.15rem; line-height: 1.85; }
   .muted { color: var(--color-mute); }
 
-  /* Flat archival surfaces: a sheet of paper on a desk, not a floating card. */
+  /* Soft paper: a sheet resting gently on the page, rounded and warm. */
   .card {
     background: var(--color-panel);
     border: 1px solid var(--color-line);
-    border-radius: 3px;
-    box-shadow: none;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-soft);
   }
-  .card-hover { transition: border-color 0.15s ease, background-color 0.15s ease; }
-  .card-hover:hover { border-color: var(--color-flame); background: var(--color-panel-2); }
+  .card-hover { transition: border-color 0.3s var(--ease-soft), box-shadow 0.3s var(--ease-soft), transform 0.3s var(--ease-soft); }
+  .card-hover:hover { border-color: color-mix(in srgb, var(--color-flame) 45%, var(--color-line)); box-shadow: var(--shadow-lift); transform: translateY(-2px); }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-    min-height: 2.9rem; padding: 0.55rem 1.15rem; border-radius: 3px;
-    font-weight: 600; font-size: 1rem; line-height: 1.3;
+    min-height: 2.9rem; padding: 0.55rem 1.3rem; border-radius: var(--radius-soft);
+    font-weight: 500; font-size: 1rem; line-height: 1.3;
     border: 1px solid transparent; cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    transition: background-color 0.25s var(--ease-soft), border-color 0.25s var(--ease-soft), color 0.25s var(--ease-soft), box-shadow 0.25s var(--ease-soft);
   }
-  .btn-primary { background: var(--color-flame); border-color: var(--color-flame); color: #fff; }
-  .btn-primary:hover { background: var(--color-flame-2); border-color: var(--color-flame-2); color: #fff; }
-  .btn-ghost { border-color: #8b8578; color: var(--color-ink); background: transparent; }
-  .btn-ghost:hover { border-color: var(--color-flame-2); color: var(--color-flame-2); background: var(--color-panel); }
+  .btn-primary { background: var(--color-flame); border-color: var(--color-flame); color: #fff; box-shadow: 0 6px 16px -10px rgb(69 80 59 / 0.6); }
+  .btn-primary:hover { background: var(--color-flame-2); border-color: var(--color-flame-2); color: #fff; box-shadow: 0 10px 22px -12px rgb(69 80 59 / 0.7); }
+  .btn-ghost { border-color: var(--color-line); color: var(--color-ink); background: var(--color-panel); }
+  .btn-ghost:hover { border-color: color-mix(in srgb, var(--color-flame) 50%, var(--color-line)); color: var(--color-flame-2); background: var(--color-flame-soft); }
   .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 
   .field { display: grid; gap: 0.4rem; }
-  .label { font-size: 1rem; font-weight: 600; color: var(--color-ink); }
+  .label { font-size: 1rem; font-weight: 500; color: var(--color-ink); }
   .input {
-    width: 100%; min-height: 2.9rem; padding: 0.55rem 0.85rem; border-radius: 3px;
+    width: 100%; min-height: 2.9rem; padding: 0.55rem 0.95rem; border-radius: var(--radius-soft);
     background: var(--color-panel); color: var(--color-ink);
-    border: 1px solid #8b8578; font-size: 1rem; line-height: 1.5;
+    border: 1px solid var(--color-line-strong); font-size: 1rem; line-height: 1.5;
+    transition: border-color 0.25s var(--ease-soft), box-shadow 0.25s var(--ease-soft);
   }
   .input::placeholder { color: var(--color-mute); opacity: 1; }
   .input:focus { border-color: var(--color-flame-2); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-flame) 22%, transparent); }
@@ -145,11 +160,15 @@ html[dir="ltr"] body { line-height: 1.7; }
   .error { font-size: 0.95rem; color: var(--color-danger); font-weight: 600; }
 
   .chip {
-    display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.1rem 0.55rem; border-radius: 2px;
+    display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.7rem; border-radius: 0.5rem;
     border: 1px solid var(--color-line); color: var(--color-ink-2); font-size: 0.84rem; white-space: nowrap;
     background: var(--color-panel);
   }
   .chip-flame { border-color: var(--color-danger); color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 7%, var(--color-panel)); }
+
+  /* Gentle notices: a tinted, rounded sheet instead of a hard warning bar. */
+  .note { border: 1px solid var(--color-line); border-radius: var(--radius-soft); background: var(--color-panel-2); }
+  .note-warn { border-color: color-mix(in srgb, var(--color-danger) 35%, var(--color-line)); background: color-mix(in srgb, var(--color-danger) 6%, var(--color-panel)); }
 
   .rule { height: 1px; background: var(--color-line); border: 0; opacity: 1; }
   .prose-quiet { color: var(--color-ink-2); font-size: 1.06rem; line-height: 2; }
@@ -165,7 +184,7 @@ html[dir="ltr"] body { line-height: 1.7; }
   .glow { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-gold) 55%, transparent)); }
 
   /* A hairline of olive and ember: the only place the two meet at full strength. */
-  .flag-band { height: 3px; background: var(--color-flame-2); border-bottom: 1px solid var(--color-gold); }
+  .flag-band { height: 3px; background: var(--color-gold); opacity: 0.7; }
 
   .hand { font-family: var(--font-hand); }
   html[dir="ltr"] .hand { font-style: italic; }
@@ -213,6 +232,10 @@ html[data-a11y-links="always"] .link {
 
 /* High contrast: the same layout, drawn in ink on white. */
 html[data-a11y-contrast="high"] {
+  --color-line-strong: #000000;
+  --color-flame-soft: #ffffff;
+  --shadow-soft: none;
+  --shadow-lift: none;
   --color-night: #ffffff;
   --color-night-2: #ffffff;
   --color-panel: #ffffff;

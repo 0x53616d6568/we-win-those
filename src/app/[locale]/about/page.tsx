@@ -59,7 +59,7 @@ export default async function AboutPage({ params }: Props) {
 
       <section id="demo" className="mt-12 scroll-mt-28" aria-labelledby="demo-title">
         <h2 id="demo-title" className="display text-2xl text-ink">{t("statusTitle")}</h2>
-        <div className="mt-4 border-s-4 border-danger bg-[color-mix(in_srgb,var(--color-danger)_7%,var(--color-panel))] px-4 py-3">
+        <div className="mt-4 note note-warn px-4 py-3">
           <p className="leading-relaxed text-ink-2">{t("statusBody")}</p>
           <p className="mt-2 font-semibold leading-relaxed text-ink">{t("statusRule")}</p>
         </div>
