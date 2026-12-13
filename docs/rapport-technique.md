@@ -34,7 +34,7 @@ Les coordonnées sont chiffrées avec AES-256-GCM. Le journal d’audit permet d
 
 ## Livraison sans VPS
 
-GitHub Actions utilise PostgreSQL éphémère, vérifie les deux fichiers Compose, contrôle TypeScript, applique les migrations, charge les données fictives, exécute Vitest et construit l’image Linux. Après un push réussi sur `main`, le dépôt privé conserve l’image compressée pendant cinq jours.
+GitHub Actions utilise PostgreSQL éphémère, vérifie les deux fichiers Compose, contrôle TypeScript, applique les migrations, charge les données fictives, exécute Vitest et construit l’image Linux. Après un push ou une exécution manuelle réussie sur `main`, le dépôt privé conserve l’image compressée pendant cinq jours.
 
 Pour la démo, récupérer le code du même commit, préparer le fichier local comme indiqué dans le [README](../README.md) et décompresser le ZIP de l’artefact. Dans Bash, depuis la racine du dépôt :
 

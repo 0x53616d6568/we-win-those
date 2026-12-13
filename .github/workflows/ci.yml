@@ -4,7 +4,9 @@ permissions:
   contents: read
 
 on:
+  workflow_dispatch:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -22,7 +24,6 @@ jobs:
           --health-cmd "pg_isready -U athar" --health-interval 5s --health-timeout 5s --health-retries 20
     env:
       DATABASE_URL: postgres://athar:athar@localhost:5432/athar
-      APP_SECRET: ci-only-secret
       SEED_ADMIN_PASSWORD: ci-only-password
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
@@ -41,8 +42,12 @@ jobs:
           rm .env
       - name: Type check
         run: npm run typecheck
+      - name: Generate ephemeral test keys
+        run: |
+          echo "CONTACT_ENCRYPTION_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          echo "APP_SECRET=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - name: Migrations
-        run: CONTACT_ENCRYPTION_KEY=$(openssl rand -hex 32) npm run db:migrate
+        run: npm run db:migrate
       - name: Fictional demonstration data
         run: npm run db:seed -- --demo
       - name: Tests (search, login, permissions, audit journal, uploads, API)
@@ -50,10 +55,10 @@ jobs:
       - name: Build production image
         run: docker build -t athar-app:${{ github.sha }} .
       - name: Package tested revision
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: docker save athar-app:${{ github.sha }} | gzip -1 > athar.tar.gz
       - uses: actions/upload-artifact@v4
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:
           name: athar-linux-amd64-${{ github.sha }}
           path: athar.tar.gz
