@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/lib/i18n";
 import { tCommon } from "@/lib/messages/common";
 import { LocaleSwitcher } from "./LocaleSwitcher";
+import { NavDisclosure } from "./NavDisclosure";
 import { Logo } from "./Logo";
 
 export function Header({ locale }: { locale: Locale }) {
@@ -33,7 +34,7 @@ export function Header({ locale }: { locale: Locale }) {
               {label}
             </Link>
           ))}
-          <details className="group relative">
+          <NavDisclosure className="group relative">
             <summary className="cursor-pointer list-none rounded-full px-3 py-1.5 text-[0.93rem] text-ink-2 hover:bg-panel hover:text-ink">
               <span aria-hidden>⋯</span> <span className="sr-only">{t("menu")}</span>
             </summary>
@@ -44,20 +45,20 @@ export function Header({ locale }: { locale: Locale }) {
                 </Link>
               ))}
             </div>
-          </details>
+          </NavDisclosure>
         </nav>
         <div className="ms-auto flex items-center gap-2 lg:ms-0">
           <LocaleSwitcher locale={locale} label={t("language")} />
-          <details className="relative lg:hidden">
+          <NavDisclosure className="relative lg:hidden">
             <summary className="btn btn-ghost cursor-pointer list-none px-4">{t("menu")}</summary>
-            <nav aria-label={t("menu")} className="card absolute end-0 top-12 grid w-64 gap-1 p-2 shadow-2xl">
+            <nav aria-label={t("menu")} className="card absolute end-0 top-12 grid max-h-[65dvh] w-64 gap-1 overflow-y-auto p-2 shadow-2xl">
               {[...nav, ...more].map(([href, label]) => (
                 <Link key={href} href={`/${locale}${href}`} className="rounded-lg px-3 py-2.5 text-ink-2 hover:bg-panel-2 hover:text-ink">
                   {label}
                 </Link>
               ))}
             </nav>
-          </details>
+          </NavDisclosure>
         </div>
       </div>
     </header>

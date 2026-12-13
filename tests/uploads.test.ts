@@ -2,12 +2,13 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 
 // the module reads UPLOAD_DIR when it is first imported
 const dir = mkdtempSync(path.join(tmpdir(), "athar-uploads-"));
 process.env.UPLOAD_DIR = dir;
-delete process.env.CLAMAV_HOST;
+vi.mock("@/lib/clamav", () => ({ scanUpload: vi.fn(async () => "clean") }));
+const { scanUpload } = await import("@/lib/clamav");
 const { saveUpload, resolveUpload, UploadError, UPLOAD_DIR, LIMITS } = await import("@/lib/uploads");
 
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -18,6 +19,13 @@ const codeOf = async (p: Promise<unknown>) => {
 };
 
 describe("upload validation", () => {
+  it.each(["infected", "scanner_unavailable"] as const)("blocks %s before image decoding", async verdict => {
+    const bytes = Buffer.from("89504e470d0a1a0a0000000d4948445200000001000000010802", "hex");
+    vi.mocked(scanUpload).mockResolvedValueOnce(verdict);
+    expect(await codeOf(saveUpload(file(bytes, "x.png", "image/png"), { allow: ["image"], prefix: "t" }))).toBe(verdict);
+    expect(scanUpload).toHaveBeenCalledWith(bytes);
+  });
+
   it("uses the temporary directory of this test run", () => {
     expect(UPLOAD_DIR).toBe(path.resolve(dir));
   });

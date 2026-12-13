@@ -29,5 +29,7 @@
 
 	# Caddy replaces any client-supplied X-Forwarded-For, so the address the application
 	# hashes for rate limiting cannot be forged.
-	reverse_proxy app:3000
+	reverse_proxy app:3000 {
+		header_up X-Athar-Client-IP {remote_host}
+	}
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NightMap } from "@/components/home/NightMap";
-import { getLights, getStats, listEvents } from "@/lib/data";
+import { getLights, getTotals, listEvents } from "@/lib/data";
 import { formatNumber, isLocale, pick } from "@/lib/i18n";
 import { tHome } from "@/lib/messages/home";
 
@@ -11,7 +11,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = tHome(locale);
-  const [lights, events, stats] = await Promise.all([getLights(), listEvents(), getStats()]);
+  const [lights, events, counts] = await Promise.all([getLights(), listEvents(), getTotals()]);
 
   const entries: [string, string, string][] = [
     ["/martyrs", t("entrySearch"), t("entrySearchBody")],
@@ -20,10 +20,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     ["/testify", t("entryTestify"), t("entryTestifyBody")],
   ];
   const totals: [number, string][] = [
-    [stats.totals.martyrs, t("totMartyrs")],
-    [stats.totals.monuments, t("totMonuments")],
-    [stats.totals.testimonies, t("totTestimonies")],
-    [stats.totals.candles, t("totCandles")],
+    [counts.martyrs, t("totMartyrs")],
+    [counts.monuments, t("totMonuments")],
+    [counts.testimonies, t("totTestimonies")],
+    [counts.candles, t("totCandles")],
   ];
 
   return (
@@ -49,7 +49,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>
 
       <figure className="relative isolate mt-16 overflow-hidden" aria-labelledby="quote-by">
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[url('/demo/flag-crowd.webp')] bg-cover bg-[center_35%]" />
+        <div aria-hidden className="absolute inset-0 -z-10 quote-photo bg-cover bg-[center_35%]" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-[rgb(18_9_5/0.5)]" />
         <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-16 bg-gradient-to-b from-[var(--color-night)] to-transparent" />
         <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-16 bg-gradient-to-t from-[var(--color-night)] to-transparent" />

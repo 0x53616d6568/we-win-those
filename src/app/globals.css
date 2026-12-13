@@ -20,7 +20,7 @@
 @font-face { font-family: "Readex"; src: url("/fonts/readex-latin-600.woff2") format("woff2"); font-weight: 600 700; font-display: swap; unicode-range: U+0000-024F, U+2000-206F, U+20A0-20CF; }
 @font-face { font-family: "Aref Ruqaa"; src: url("/fonts/arefruqaa-arabic-700.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
 @font-face { font-family: "Aref Ruqaa"; src: url("/fonts/arefruqaa-arabic-400.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
-@font-face { font-family: "Amiri"; src: url("/fonts/amiri-arabic-700.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: "Amiri"; src: url("/fonts/athar-wordmark.woff2") format("woff2"); font-weight: 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
 @font-face { font-family: "Cormorant"; src: url("/fonts/cormorant-latin-400i.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 
 /*
@@ -43,7 +43,7 @@
   --color-flame-2: #9d0c23;
   --color-ember: #8a6416;
   --color-gold: #c9a24a;
-  --color-gold-ink: #8a6416;
+  --color-gold-ink: #78550e;
   --color-gold-soft: #f4e9cf;
   --color-danger: #b3261e;
   --color-ok: #2e7d4f;
@@ -110,12 +110,12 @@ html[dir="ltr"] body { line-height: 1.65; }
   .label { font-size: 0.9rem; font-weight: 600; color: var(--color-ink-2); }
   .input {
     width: 100%; min-height: 2.75rem; padding: 0.55rem 0.9rem; border-radius: 12px;
-    background: rgb(255 255 255 / 0.7); color: var(--color-ink); border: 1px solid #dccbb3;
+    background: rgb(255 255 255 / 0.7); color: var(--color-ink); border: 1px solid #89796c;
   }
   .input::placeholder { color: var(--color-mute); }
   .input:focus { border-color: var(--color-flame); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-flame) 18%, transparent); }
   textarea.input { min-height: 8rem; line-height: 1.8; }
-  select.input { appearance: none; }
+  select.input { appearance: auto; }
   .hint { font-size: 0.85rem; color: var(--color-mute); }
   .error { font-size: 0.9rem; color: var(--color-danger); }
 
@@ -159,10 +159,10 @@ html[dir="ltr"] body { line-height: 1.65; }
     -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   /* a strip of the Roman floor mosaic: the ancient band that frames the site */
-  .mosaic-band { height: 10px; background: url("/demo/mosaic.webp") center / 220px repeat-x; box-shadow: 0 1px 0 rgb(138 100 22 / 0.5); }
+  .mosaic-band { height: 10px; background: url("/demo/mosaic-strip.webp") center / 220px repeat-x; box-shadow: 0 1px 0 rgb(138 100 22 / 0.5); }
   .mosaic-medallion {
     width: 3rem; height: 3rem; border-radius: 999px; flex: none;
-    background: url("/demo/mosaic.webp") center / 260%;
+    background: url("/demo/mosaic-small.webp") center / 260%;
     box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9), 0 0 0 3px rgb(201 162 74 / 0.6), 0 8px 18px -8px rgb(90 40 10 / 0.5);
   }
   .hand { font-family: var(--font-hand); }
@@ -171,12 +171,18 @@ html[dir="ltr"] body { line-height: 1.65; }
   .ornament::before, .ornament::after { content: ""; height: 1px; flex: 1; background: linear-gradient(to var(--orn-dir, right), transparent, currentColor); }
   .ornament::after { --orn-dir: left; }
 
+  :root { --stone-image: url("/demo/hero-stone.webp"); }
+  .quote-photo { background-image: url("/demo/flag-crowd.webp"); }
+  @media (max-width: 639px) {
+    :root { --stone-image: url("/demo/stone-portrait.webp"); }
+    .quote-photo { background-image: url("/demo/flag-small.webp"); }
+  }
   .hero-stone {
     position: absolute; inset: 0; z-index: -1; pointer-events: none;
     background:
       linear-gradient(to left, rgb(255 253 249 / 0.9) 0%, rgb(255 253 249 / 0.72) 40%, rgb(255 253 249 / 0.35) 75%, rgb(255 253 249 / 0.2) 100%),
       linear-gradient(to bottom, transparent 70%, var(--color-night) 100%),
-      url("/demo/hero-stone.webp") center 30% / cover no-repeat;
+      var(--stone-image) center 30% / cover no-repeat;
   }
   html[dir="ltr"] .hero-stone { transform: scaleX(-1); }
   /* the same carved stone at the top of every inner page, fading into the ivory */
@@ -184,7 +190,7 @@ html[dir="ltr"] body { line-height: 1.65; }
     position: absolute; inset-inline: 0; top: 0; height: 30rem; z-index: -1; pointer-events: none;
     background:
       linear-gradient(rgb(255 253 249 / 0.45), rgb(255 253 249 / 0.45)),
-      url("/demo/hero-stone.webp") center 35% / cover no-repeat;
+      var(--stone-image) center 35% / cover no-repeat;
     -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
     mask-image: linear-gradient(to bottom, #000 35%, transparent 100%);
   }
@@ -196,6 +202,21 @@ html[dir="ltr"] body { line-height: 1.65; }
 html[dir="ltr"] .hero-title { font-size: clamp(1.6rem, 2.4vw, 2.3rem); line-height: 1.22; letter-spacing: 0.02em; }
 html[dir="ltr"] .hero-lede { font-size: 0.98rem; line-height: 1.7; }
 html, body { overflow-x: clip; }
+html { scroll-padding-block-start: 5.5rem; }
+.input:focus-visible, .admin .a-input:focus-visible,
+label:has(input.sr-only:focus-visible) {
+  outline: 3px solid var(--color-flame-2);
+  outline-offset: 3px;
+}
+@media (forced-colors: active) {
+  :focus-visible, label:has(input.sr-only:focus-visible) { outline: 3px solid Highlight !important; }
+}
+@media (max-width: 420px) {
+  header > .page { padding-inline: 0.6rem; gap: 0.25rem; }
+  header summary.btn { padding-inline: 0.55rem; }
+  header nav[aria-label] a[hreflang] { padding-inline: 0.42rem; }
+  header [dir="ltr"] .red-lacquer { font-size: 1.06rem; letter-spacing: 0.1em !important; }
+}
 
 @keyframes spark { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.6); opacity: 0; } }
 .spark-ring { animation: spark 2.6s ease-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -203,11 +224,14 @@ html, body { overflow-x: clip; }
 @keyframes flicker { 0%, 100% { opacity: 1; } 45% { opacity: 0.82; } 60% { opacity: 0.95; } }
 .fade-up { animation: fade-up 0.9s ease both; }
 .fade-in { animation: fade-in 1.6s ease both; }
+.home-intro .fade-in { animation-duration: 0.4s; }
+.home-intro[data-seen] .fade-in:not(g) { animation: none; }
+.home-intro[data-seen] g.fade-in { animation-delay: 0s !important; }
 .flicker { animation: flicker 3.2s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-delay: 0s !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
 @media print {

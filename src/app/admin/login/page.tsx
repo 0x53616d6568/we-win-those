@@ -22,7 +22,7 @@ export default async function LoginPage() {
             <Submit>دخول</Submit>
           </ActionForm>
         </div>
-        <p className="a-hint mt-3">تُسجَّل كل محاولات الدخول في سجل التدقيق. بعد 5 محاولات فاشلة يُقفل الحساب 15 دقيقة.</p>
+        <p className="a-hint mt-3">تُسجَّل كل محاولات الدخول في سجل التدقيق. يُوقف الدخول مؤقتاً عند تسجيل 5 محاولات فاشلة للحساب أو 20 محاولة من نفس المصدر خلال 15 دقيقة.</p>
         <p className="mt-3"><Link className="a-link" href="/">العودة إلى الموقع</Link></p>
       </div>
     </main>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { eq } from "drizzle-orm";
+import { decryptContact, testimonyContext } from "@/lib/contact-crypto";
 import { db } from "@/db";
 import { martyrs, testimonies, users } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
@@ -55,6 +56,14 @@ export default async function TestimonyPage({ params }: { params: Promise<{ id: 
               <img src={src} alt="الصورة المرفقة بالشهادة" className="mb-3 max-h-[28rem] rounded-lg border border-[var(--a-line)]" />
             )}
             {src && t.fileMime.startsWith("audio/") && <audio className="mb-3 w-full" controls preload="metadata" src={src}>متصفّحك لا يشغّل هذا الملف الصوتي.</audio>}
+            {src && t.kind === "video" && t.videoStatus !== "none" && (
+              <p className="a-hint mb-3" role="status">
+                {t.videoStatus === "ready" ? "نسخة العرض جاهزة (MP4)" :
+                  t.videoStatus === "failed" ? "تعذّرت المعالجة. تواصل مع مسؤول الخادم لإعادة المحاولة." :
+                  "تجري معالجة الفيديو. حدّث الصفحة لمتابعة الحالة."}
+                {" · "}<a className="a-link" href={src + "?original=1"} download>تنزيل التسجيل الأصلي</a>
+              </p>
+            )}
             {src && t.fileMime.startsWith("video/") && <video className="mb-3 max-h-[28rem] w-full rounded-lg bg-black" controls preload="metadata" src={src}>متصفّحك لا يشغّل هذا الفيديو.</video>}
             {src && <p className="mb-3"><a className="a-link" href={src} target="_blank" rel="noopener noreferrer">فتح الملف المرفق ↗</a> <span className="a-mono a-mute">{t.fileMime}</span></p>}
             {!src && t.kind !== "text" && <p className="a-alert a-alert-warn mb-3">نوع الشهادة «{KIND_LABEL[t.kind]}» لكن لا يوجد ملف مرفق.</p>}
@@ -121,7 +130,7 @@ export default async function TestimonyPage({ params }: { params: Promise<{ id: 
             <dl className="a-dl">
               <dt>الاسم</dt><dd>{t.authorName}</dd>
               <dt>صلة القرابة</dt><dd>{t.relation || "—"}</dd>
-              <dt>وسيلة الاتصال</dt><dd className="a-ltr">{t.contact || "—"} <span className="a-badge a-badge-mute">لا تُنشر أبداً</span></dd>
+              <dt>وسيلة الاتصال</dt><dd className="a-ltr">{decryptContact(t.contact, testimonyContext(t.trackingCode)) || "—"} <span className="a-badge a-badge-mute">لا تُنشر أبداً</span></dd>
               <dt>النوع</dt><dd>{KIND_LABEL[t.kind] ?? t.kind}</dd>
               <dt>تاريخ الإيداع</dt><dd>{fmtDateTime(t.createdAt)}</dd>
               <dt>نطاق الموافقة</dt><dd>{SCOPE_LABEL[t.consentScope]}{t.consentScope !== "public" && <span className="a-hint"> — لا تظهر في الصفحات العمومية حتى بعد النشر.</span>}</dd>

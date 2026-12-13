@@ -4,15 +4,15 @@
  * - never cached: admin, API, testimony files, anything that is not a GET
  * - {type:"CACHE_URLS", urls} from the memory walk stores a route for use without network
  */
-const VERSION = "athar-v2";
+const VERSION = "athar-v4";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const LOCALES = ["ar", "fr", "en"];
 const PRECACHE = [
   "/ar/offline", "/fr/offline", "/en/offline",
   "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png", "/geo/tunisia.json",
-  "/fonts/plex-arabic-400.woff2", "/fonts/plex-arabic-600.woff2", "/fonts/plex-latin-400.woff2",
-  "/fonts/plex-latin-600.woff2", "/fonts/amiri-arabic-400.woff2", "/fonts/amiri-arabic-700.woff2",
+  "/fonts/readex-arabic-400.woff2", "/fonts/readex-latin-400.woff2", "/fonts/athar-wordmark.woff2",
+  "/fonts/reemkufi-arabic-700.woff2", "/fonts/cinzel-latin-600.woff2", "/demo/mosaic-strip.webp",
 ];
 
 self.addEventListener("install", (event) => {

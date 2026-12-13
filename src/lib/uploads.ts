@@ -1,6 +1,6 @@
 import "server-only";
 import { mkdir, writeFile } from "node:fs/promises";
-import { connect } from "node:net";
+import { scanUpload } from "./clamav";
 import path from "node:path";
 import sharp from "sharp";
 import { fileTypeFromBuffer } from "file-type";
@@ -42,7 +42,7 @@ export const MIME_BY_EXT: Record<string, string> = {
 };
 
 export class UploadError extends Error {
-  constructor(public code: "empty" | "too_large" | "type" | "infected" | "corrupt") {
+  constructor(public code: "empty" | "too_large" | "type" | "infected" | "scanner_unavailable" | "corrupt") {
     super(code);
   }
 }
@@ -51,7 +51,7 @@ export class UploadError extends Error {
  * Validates and stores one uploaded file.
  * - type is detected from magic bytes and checked against an allow-list
  * - images are re-encoded (auto-rotated, resized, ALL metadata incl. GPS EXIF dropped)
- * - optional ClamAV scan when CLAMAV_HOST is set
+ * - mandatory ClamAV scan of the original file before conversion or storage
  * - stored under a random name; the original file name is discarded
  * `prefix` "t" marks testimony files, which /media only serves once published with consent.
  */
@@ -77,6 +77,9 @@ export async function saveUpload(
   if (entry.kind === "audio" && entry.ext === "webm") mime = "audio/webm";
   if (entry.kind === "audio" && entry.ext === "mp4") mime = "audio/mp4";
 
+  const verdict = await scanUpload(buf);
+  if (verdict !== "clean") throw new UploadError(verdict);
+
   if (entry.kind === "image") {
     try {
       buf = await sharp(buf, { limitInputPixels: 60_000_000 })
@@ -89,8 +92,6 @@ export async function saveUpload(
       throw new UploadError("corrupt");
     }
   }
-
-  if (process.env.CLAMAV_HOST && !(await clamScan(buf))) throw new UploadError("infected");
 
   const now = new Date();
   const rel = path.posix.join(
@@ -110,27 +111,4 @@ export function resolveUpload(rel: string): string | null {
   if (!/^[a-z]{1,2}\/[\w\-/.]+$/.test(rel) || rel.includes("..")) return null;
   const abs = path.join(UPLOAD_DIR, rel);
   return abs.startsWith(UPLOAD_DIR + path.sep) ? abs : null;
-}
-
-/** clamd INSTREAM protocol. Returns true when the stream is clean. */
-function clamScan(buf: Buffer): Promise<boolean> {
-  return new Promise((resolve, reject) => {
-    const sock = connect(Number(process.env.CLAMAV_PORT ?? 3310), process.env.CLAMAV_HOST!);
-    let out = "";
-    sock.setTimeout(30_000, () => { sock.destroy(); reject(new Error("clamav timeout")); });
-    sock.on("error", reject);
-    sock.on("data", (d) => (out += d.toString()));
-    sock.on("close", () => resolve(/\bOK\b/.test(out) && !/FOUND/.test(out)));
-    sock.on("connect", () => {
-      sock.write("zINSTREAM\0");
-      for (let i = 0; i < buf.length; i += 64 * 1024) {
-        const chunk = buf.subarray(i, i + 64 * 1024);
-        const len = Buffer.alloc(4);
-        len.writeUInt32BE(chunk.length);
-        sock.write(len);
-        sock.write(chunk);
-      }
-      sock.write(Buffer.alloc(4));
-    });
-  });
 }

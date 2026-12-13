@@ -107,13 +107,13 @@ export function Lightbox({ locale, items, index, onIndex, onClose }: {
             <img key={item.key} src={item.src} alt={caption} decoding="async" className="fade-in max-h-[68vh] w-auto max-w-full object-contain" />
           )}
           {item.type === "video" && (
-            <video key={item.key} src={item.src} controls preload="metadata" playsInline className="max-h-[68vh] w-full bg-black">
+            <video key={item.key} src={item.src} aria-label={caption} controls preload="metadata" playsInline className="max-h-[68vh] w-full bg-black">
               {caption}
             </video>
           )}
           {item.type === "audio" && (
             <div key={item.key} className="w-full p-6 sm:p-10">
-              <audio src={item.src} controls preload="metadata" className="w-full">{caption}</audio>
+              <audio src={item.src} aria-label={caption} controls preload="metadata" className="w-full">{caption}</audio>
             </div>
           )}
           {n > 1 && (

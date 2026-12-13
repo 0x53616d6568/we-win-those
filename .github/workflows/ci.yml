@@ -1,4 +1,7 @@
-name: CI
+name: Athar CI and delivery
+
+permissions:
+  contents: read
 
 on:
   push:
@@ -30,13 +33,29 @@ jobs:
           cache: npm
       # the lockfile is written by npm 11; npm 10 (bundled with Node 22) refuses it
       - run: npm install -g npm@11.11.0 && npm ci --no-audit --no-fund
+      - name: Validate Compose with placeholders
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+          docker compose -f docker-compose.dev.yml config --quiet
+          rm .env
       - name: Type check
         run: npm run typecheck
       - name: Migrations
-        run: npm run db:migrate
+        run: CONTACT_ENCRYPTION_KEY=$(openssl rand -hex 32) npm run db:migrate
       - name: Fictional demonstration data
         run: npm run db:seed -- --demo
       - name: Tests (search, login, permissions, audit journal, uploads, API)
         run: npm test
-      - name: Production build
-        run: npm run build
+      - name: Build production image
+        run: docker build -t athar-app:${{ github.sha }} .
+      - name: Package tested revision
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: docker save athar-app:${{ github.sha }} | gzip -1 > athar.tar.gz
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        with:
+          name: athar-linux-amd64-${{ github.sha }}
+          path: athar.tar.gz
+          retention-days: 5
+          compression-level: 0

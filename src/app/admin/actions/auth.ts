@@ -1,7 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { login, logout } from "@/lib/auth";
+import { login, logout, verifyFactor } from "@/lib/auth";
 import type { FormState } from "@/components/admin/form-state";
 
 const schema = z.object({ email: z.string().trim().email().max(200), password: z.string().min(1).max(200) });
@@ -14,6 +14,7 @@ export async function loginAction(_prev: FormState, fd: FormData): Promise<FormS
   if (!parsed.success) return generic;
   const res = await login(parsed.data.email, parsed.data.password);
   if (!res.ok) {
+    if (res.reason === "challenge") redirect("/admin/login/verify");
     if (res.reason === "locked") {
       return { error: "تمّ إيقاف المحاولات مؤقتاً بعد عدّة محاولات فاشلة. أعد المحاولة بعد 15 دقيقة.", values: { email } };
     }
@@ -25,4 +26,13 @@ export async function loginAction(_prev: FormState, fd: FormData): Promise<FormS
 export async function logoutAction(): Promise<void> {
   await logout();
   redirect("/admin/login");
+}
+
+export async function verifyAction(_prev: FormState, fd: FormData): Promise<FormState> {
+  const code = String(fd.get("code") ?? "");
+  if (code.length > 32) return { error: "الرمز غير صحيح." };
+  const res = await verifyFactor(code);
+  if (res.ok) redirect("/admin");
+  return { error: res.reason === "locked" ? "أعد المحاولة بعد 15 دقيقة." :
+    "الرمز غير صالح أو سبق استخدامه. إذا مرّت خمس دقائق، سجّل الدخول من جديد." };
 }

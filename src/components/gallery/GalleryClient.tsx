@@ -123,7 +123,7 @@ export function GalleryClient({ locale, items, initial }: { locale: Locale; item
                       aria-label={t("play", { caption })}
                       className={`group relative flex w-full items-center justify-center overflow-hidden bg-[linear-gradient(160deg,#2a1d17,#4a2a22_60%,#6b1a24)] text-white ${i.type === "video" ? "aspect-video" : "aspect-[3/1]"}`}
                     >
-                      <span className="absolute inset-0 bg-[url('/demo/mosaic.webp')] bg-[length:240px] opacity-[0.08]" aria-hidden />
+                      <span className="absolute inset-0 bg-[url('/demo/mosaic-small.webp')] bg-[length:240px] opacity-[0.08]" aria-hidden />
                       {i.type === "audio" && <Wave className="absolute inset-x-6 top-1/2 h-10 -translate-y-1/2 text-gold opacity-40" />}
                       <span className="relative grid h-16 w-16 place-items-center rounded-full border border-[rgb(201_162_74/0.7)] bg-[rgb(255_255_255/0.14)] shadow-[0_10px_30px_-10px_rgb(0_0_0/0.6)] backdrop-blur-md transition-transform group-hover:scale-105">
                         <PlayGlyph className="h-6 w-6 translate-x-[2px]" />

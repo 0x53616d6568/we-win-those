@@ -2,9 +2,10 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import { Readable } from "node:stream";
 import type { NextRequest } from "next/server";
-import { and, eq, isNull } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { testimonies } from "@/db/schema";
+import { can } from "@/lib/perms";
 import { currentUser } from "@/lib/auth";
 import { MIME_BY_EXT, resolveUpload } from "@/lib/uploads";
 
@@ -16,28 +17,35 @@ const notFound = () => new Response("Not found", { status: 404, headers: { "Cach
  * Serves uploaded files.
  * - m/ and mo/ (record and memorial media) are public and cached for a long time.
  * - t/ (testimony files) are public only once the testimony is published, with public consent that has not been
- *   withdrawn. Otherwise only signed-in staff can read them; everyone else gets a 404, never a 403,
+ *   withdrawn. Otherwise only authorized reviewers can read them; everyone else gets a 404, never a 403,
  *   so the existence of an unpublished file is not revealed.
  */
 export async function GET(req: NextRequest, { params }: { params: Promise<{ path: string[] }> }) {
   const { path: parts } = await params;
   const rel = parts.join("/");
-  const abs = resolveUpload(rel);
+  let abs = resolveUpload(rel);
   if (!abs) return notFound();
 
   let isPrivate = false;
+  let playback = false;
+  let original = false;
+  let storedMime = "";
   if (rel.startsWith("t/")) {
-    const [pub] = await db
-      .select({ id: testimonies.id })
-      .from(testimonies)
-      .where(and(
-        eq(testimonies.filePath, rel), eq(testimonies.status, "published"),
-        eq(testimonies.consentScope, "public"), isNull(testimonies.consentWithdrawnAt),
-      ))
-      .limit(1);
-    if (!pub) {
-      if (!(await currentUser())) return notFound();
+    const [row] = await db.select({
+      status: testimonies.status, scope: testimonies.consentScope, withdrawn: testimonies.consentWithdrawnAt,
+      playback: testimonies.playbackPath, mime: testimonies.fileMime, kind: testimonies.kind,
+    }).from(testimonies).where(eq(testimonies.filePath, rel)).limit(1);
+    if (!row) return notFound();
+    original = row.kind === "video" && req.nextUrl.searchParams.get("original") === "1";
+    if (original || row.status !== "published" || row.scope !== "public" || row.withdrawn) {
+      if (!can((await currentUser())?.role, "review")) return notFound();
       isPrivate = true;
+    }
+    storedMime = row.mime;
+    if (row.playback && !original) {
+      abs = resolveUpload(row.playback);
+      if (!abs || !row.playback.startsWith("t/")) return notFound();
+      playback = true;
     }
   }
 
@@ -51,24 +59,17 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ path
   }
 
   const ext = rel.split(".").pop()?.toLowerCase() ?? "";
-  let type = MIME_BY_EXT[ext];
+  const type = playback ? "video/mp4" : storedMime || MIME_BY_EXT[ext];
   if (!type) return notFound();
-  // audio recorded in the browser is stored in a webm container
-  if (ext === "webm" && rel.startsWith("t/")) {
-    const [row] = await db.select({ mime: testimonies.fileMime }).from(testimonies).where(eq(testimonies.filePath, rel)).limit(1);
-    if (row?.mime) type = row.mime;
-  }
 
   const headers = new Headers({
     "Content-Type": type,
     "X-Content-Type-Options": "nosniff",
-    "Content-Disposition": ext === "pdf" ? `attachment; filename="athar-${parts[parts.length - 1]}"` : "inline",
+    "Content-Disposition": original || ext === "pdf" ? `attachment; filename="athar-${parts[parts.length - 1]}"` : "inline",
     "Accept-Ranges": "bytes",
-    "Cache-Control": isPrivate
+    "Cache-Control": isPrivate || rel.startsWith("t/")
       ? "private, no-store"
-      : rel.startsWith("t/")
-        ? "public, max-age=300" // consent can be withdrawn: keep public testimony files short-lived in caches
-        : "public, max-age=31536000, immutable",
+      : "public, max-age=31536000, immutable",
   });
 
   const range = req.headers.get("range");

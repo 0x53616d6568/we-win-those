@@ -12,7 +12,7 @@ vi.mock("next/headers", () => ({
     set: (name: string, value: string, options?: Record<string, unknown>) => void ctx.jar.set(name, { value, options }),
     delete: (name: string) => void ctx.jar.delete(name),
   }),
-  headers: async () => new Headers({ "x-forwarded-for": `${ctx.ip}, 10.0.0.1` }),
+  headers: async () => new Headers({ "x-athar-client-ip": ctx.ip, "x-forwarded-for": `${ctx.ip}, 10.0.0.1` }),
 }));
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => { throw new Error(`REDIRECT:${url}`); },
@@ -56,10 +56,10 @@ describe("passwords", async () => {
 });
 
 describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () => {
-  const { login, logout, currentUser, requireUser, clientIp } = await import("@/lib/auth");
+  const { login, challengeInfo, verifyFactor, logout, currentUser, requireUser, clientIp } = await import("@/lib/auth");
   const { hashPassword, sha256 } = await import("@/lib/crypto");
   const { db, pool } = await import("@/db");
-  const { users, sessions, loginAttempts, auditLog } = await import("@/db/schema");
+  const { adminChallenges, users, sessions, loginAttempts, auditLog } = await import("@/db/schema");
   const { and, desc, eq, like } = await import("drizzle-orm");
 
   const run = `t${Date.now().toString(36)}`;
@@ -81,7 +81,11 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
     await makeUser("inactive", "admin", false);
     await makeUser("locked", "editor");
   });
-  afterEach(() => ctx.jar.clear());
+  afterEach(() => {
+    ctx.jar.clear();
+    ctx.ip = "203.0.113.7";
+    vi.unstubAllEnvs();
+  });
   afterAll(async () => {
     await db.delete(loginAttempts).where(like(loginAttempts.email, `%.${run}@test.invalid`));
     await db.delete(users).where(like(users.email, `%.${run}@test.invalid`)); // sessions cascade
@@ -113,7 +117,13 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
 
   it("signs in with the right password: session row, hardened cookie, audit entry", async () => {
     const res = await login(`  ${mail("admin").toUpperCase()} `, PW); // e-mail is trimmed and case-insensitive
-    expect(res).toEqual({ ok: true });
+    expect(res).toEqual({ ok: false, reason: "challenge" });
+    expect(await currentUser()).toBeNull();
+    const info = (await challengeInfo())!;
+    const { authenticator } = await import("@/lib/mfa");
+    const token = authenticator(info.email, info.setup!.secret).generate();
+    expect((await verifyFactor("invalid")).ok).toBe(false);
+    expect((await verifyFactor(token)).ok).toBe(true);
     const cookie = ctx.jar.get("athar_session")!;
     expect(cookie.value.length).toBeGreaterThanOrEqual(43);
     expect(cookie.options).toMatchObject({ httpOnly: true, sameSite: "lax", path: "/" });
@@ -158,9 +168,13 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
 
   it("locks the account after 5 failures: the 6th attempt is refused even with the right password", async () => {
     const email = mail("locked");
+    const { notifications } = await import("@/db/schema");
+    const alerts = () => db.select().from(notifications).where(eq(notifications.kind, "security.account"));
+    const before = (await alerts()).length;
     for (let i = 0; i < 5; i++) expect(await login(email, `bad-${i}`)).toEqual({ ok: false, reason: "invalid" });
     expect(await login(email, PW)).toEqual({ ok: false, reason: "locked" });
     expect(ctx.jar.size).toBe(0);
+    expect(await alerts()).toHaveLength(before + 1);
     expect((await lastAudit("login.locked")).summary).toContain(email);
 
     // once the failures are older than the lock window, the account opens again
@@ -193,10 +207,44 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
   });
 
   it("requireUser: the administrator passes every check", async () => {
-    await login(mail("admin"), PW);
+    const admin = await makeUser("second", "admin");
+    await login(admin.email, PW);
+    const info = (await challengeInfo())!;
+    const { authenticator } = await import("@/lib/mfa");
+    const otp = authenticator(admin.email, info.setup!.secret);
+    const token = otp.generate();
+    expect((await verifyFactor(token)).ok).toBe(true);
+    await logout();
+    await login(admin.email, PW);
+    expect((await challengeInfo())?.setup).toBeNull();
+    expect((await verifyFactor(token)).ok).toBe(false);
+    expect(await currentUser()).toBeNull();
+    const recovery = info.setup!.codes[0];
+    expect((await verifyFactor(recovery)).ok).toBe(true);
+    await logout();
+    await login(admin.email, PW);
+    expect((await verifyFactor(recovery)).ok).toBe(false);
+    expect((await verifyFactor(otp.generate({ timestamp: Date.now() + 30000 }))).ok).toBe(true);
     for (const perm of ["records.write", "review", "users.manage", "audit.read", "import", "stats.read"] as const) {
       expect((await requireUser(perm)).role).toBe("admin");
     }
+  });
+
+  it("expires pending setup and limits incorrect second factors", async () => {
+    const u = await makeUser("expired", "admin");
+    await login(u.email, PW);
+    await db.update(adminChallenges).set({ expiresAt: new Date(0) }).where(eq(adminChallenges.userId, u.id));
+    expect(await challengeInfo()).toBeNull();
+    expect((await verifyFactor("123456")).ok).toBe(false);
+    await login(u.email, PW);
+    const info = (await challengeInfo())!;
+    const { authenticator } = await import("@/lib/mfa");
+    for (let i = 0; i < 5; i++) {
+      expect(await verifyFactor("wrong")).toEqual({ ok: false, reason: "invalid" });
+    }
+    expect(await verifyFactor(authenticator(u.email, info.setup!.secret).generate()))
+      .toEqual({ ok: false, reason: "locked" });
+    expect(await currentUser()).toBeNull();
   });
 
   it("a role change takes effect on the very next request", async () => {
@@ -204,11 +252,50 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
     await login(u.email, PW);
     await expect(requireUser("users.manage")).rejects.toThrow("denied");
     await db.update(users).set({ role: "admin" }).where(eq(users.id, u.id));
-    expect((await requireUser("users.manage")).role).toBe("admin");
+    await expect(requireUser("users.manage")).rejects.toThrow("REDIRECT:/admin/login");
+  });
+
+  it("counts concurrent password and MFA failures together and alerts once per source", async () => {
+    vi.stubEnv("TRUST_CADDY", "true");
+    vi.stubEnv("MAILPIT_ENABLED", "true");
+    const { hashIp } = await import("@/lib/crypto");
+    const { notifications } = await import("@/db/schema");
+    ctx.ip = "192.0.2.101";
+    const source = hashIp(ctx.ip);
+    const admin = await makeUser("ip-limit", "admin");
+    await login(admin.email, PW);
+    await db.insert(loginAttempts).values(Array.from({ length: 18 }, (_, i) => ({
+      ipHash: source, email: mail("fixture" + i), success: false,
+    })));
+    expect(await verifyFactor("invalid")).toEqual({ ok: false, reason: "invalid" });
+    const results = await Promise.all(["one", "two"].map(name => login(mail(name), "invalid")));
+    expect(results).toContainEqual({ ok: false, reason: "invalid" });
+    expect(results).toContainEqual({ ok: false, reason: "locked" });
+    expect(await verifyFactor("invalid")).toEqual({ ok: false, reason: "locked" });
+    expect(await login(mail("editor"), PW)).toEqual({ ok: false, reason: "locked" });
+    expect(ctx.jar.has("athar_session")).toBe(false);
+    const alerts = await db.select().from(notifications).where(eq(notifications.kind, "security.ip"));
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0]).toMatchObject({ role: "admin", mailStatus: "queued", link: "/admin/audit", recipient: "" });
+    expect(alerts[0].message).not.toContain(ctx.ip);
+    expect(alerts[0].message).not.toContain(admin.email);
+    ctx.ip = "192.0.2.102";
+    expect((await login(mail("editor"), PW)).ok).toBe(true);
+    await logout();
+    ctx.ip = "192.0.2.101";
+    await db.update(loginAttempts).set({ at: new Date(Date.now() - 16 * 60000) }).where(eq(loginAttempts.ipHash, source));
+    expect((await login(mail("editor"), PW)).ok).toBe(true);
+  });
+
+  it("ignores forwarding headers without a trusted proxy", async () => {
+    vi.stubEnv("TRUST_CADDY", "false");
+    const { hashIp } = await import("@/lib/crypto");
+    await login(mail("local"), "invalid");
+    expect((await lastAudit("login.failed")).ipHash).toBe(hashIp("local"));
   });
 
   it("logout removes the session on the server and the cookie", async () => {
-    await login(mail("admin"), PW);
+    await login(mail("editor"), PW);
     const token = ctx.jar.get("athar_session")!.value;
     await logout();
     expect(ctx.jar.has("athar_session")).toBe(false);
@@ -216,6 +303,6 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
     // replaying the old cookie no longer works
     ctx.jar.set("athar_session", { value: token });
     expect(await currentUser()).toBeNull();
-    expect((await lastAudit("logout")).actorEmail).toBe(mail("admin"));
+    expect((await lastAudit("logout")).actorEmail).toBe(mail("editor"));
   });
 });

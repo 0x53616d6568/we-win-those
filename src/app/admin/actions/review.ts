@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { and, eq, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
+import { decryptContact, testimonyContext } from "@/lib/contact-crypto";
 import { db } from "@/db";
 import { candles, martyrs, notifications, testimonies } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
@@ -13,13 +14,6 @@ import { fail, type FormState } from "@/components/admin/form-state";
 function refresh() {
   revalidatePath("/admin", "layout");
 }
-
-const FAMILY_MESSAGE: Record<TStatus, string> = {
-  proposed: "",
-  in_review: "شهادتكم الآن قيد المراجعة من قبل مؤسسة فداء.",
-  published: "تمّ نشر شهادتكم في السجل الرقمي لذاكرة الثورة. شكراً لمساهمتكم في حفظ الذاكرة.",
-  rejected: "تعذّر نشر شهادتكم في صيغتها الحالية.",
-};
 
 /** The single entry point for every status change of a testimony. */
 export async function transitionTestimony(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -38,11 +32,15 @@ export async function transitionTestimony(_prev: FormState, fd: FormData): Promi
   if (!canTransition(from, to)) return fail(fd, `لا يمكن الانتقال من «${T_STATUS_LABEL[from]}» إلى «${T_STATUS_LABEL[to]}».`);
   if (to === "rejected" && note.length < 5) return fail(fd, "سبب الرفض إجباري.", { note: "اكتب سبب الرفض (يُبلَّغ للعائلة)." });
   if (to === "published") {
+    if (t.kind === "video" && !["none", "ready"].includes(t.videoStatus)) {
+      return fail(fd, "لا يمكن النشر قبل تجهيز نسخة الفيديو. راجع حالة المعالجة.");
+    }
     if (!t.martyrId) return fail(fd, "لا يمكن النشر قبل ربط الشهادة بملف شهيد.");
     if (t.consentWithdrawnAt) return fail(fd, "سحبت العائلة موافقتها على النشر: لا يمكن نشر هذه الشهادة.");
     if (!t.consentAt) return fail(fd, "لا توجد موافقة صريحة مسجَّلة: لا يمكن النشر.");
   }
 
+  const address = decryptContact(t.contact, testimonyContext(t.trackingCode));
   // the status in the WHERE clause makes two simultaneous reviewers safe: only one update succeeds
   const updated = await db
     .update(testimonies)
@@ -56,9 +54,8 @@ export async function transitionTestimony(_prev: FormState, fd: FormData): Promi
     summary: `شهادة ${t.trackingCode}: ${T_STATUS_LABEL[from]} ← ${T_STATUS_LABEL[to]}`,
     details: { changes: { status: { before: from, after: to } }, note: note || undefined, martyrId: t.martyrId },
   });
-  if (t.contact) {
-    const message = FAMILY_MESSAGE[to] + (to === "rejected" && note ? ` السبب: ${note}` : "") + ` رمز المتابعة: ${t.trackingCode}`;
-    await notifyFamily(t.contact, `testimony.${to}`, message, `/ar/track?code=${t.trackingCode}`);
+  if (address) {
+    await notifyFamily(address, t.mailLocale, to, t.trackingCode, note);
   }
   refresh();
   return { ok: `الحالة الجديدة: ${T_STATUS_LABEL[to]}.` };

@@ -209,8 +209,20 @@ export const listEvents = () => db.select().from(events).orderBy(asc(events.date
 /** Public statistics. Age bands with fewer than K people are merged out (k-anonymity). */
 export const K_ANON = 3;
 
+export async function getTotals() {
+  const [totals] = await db
+    .select({
+      martyrs: sql<number>`(select count(*)::int from martyrs where status = 'published')`,
+      monuments: sql<number>`(select count(*)::int from monuments where status = 'published')`,
+      testimonies: sql<number>`(select count(*)::int from testimonies where status = 'published' and consent_withdrawn_at is null)`,
+      candles: sql<number>`(select count(*)::int from candles where status <> 'rejected')`,
+    })
+    .from(sql`(select 1) as one`);
+  return totals;
+}
+
 export async function getStats() {
-  const [byRegion, byDay, ages, [totals]] = await Promise.all([
+  const [byRegion, byDay, ages, totals] = await Promise.all([
     db
       .select({ code: regions.code, nameAr: regions.nameAr, nameFr: regions.nameFr, nameEn: regions.nameEn, n: sql<number>`count(${martyrs.id})::int` })
       .from(regions)
@@ -236,14 +248,7 @@ export async function getStats() {
       .from(martyrs)
       .where(and(published, sql`${martyrs.birthDate} is not null and ${martyrs.deathDate} is not null`))
       .groupBy(sql`1`),
-    db
-      .select({
-        martyrs: sql<number>`(select count(*)::int from martyrs where status = 'published')`,
-        monuments: sql<number>`(select count(*)::int from monuments where status = 'published')`,
-        testimonies: sql<number>`(select count(*)::int from testimonies where status = 'published' and consent_withdrawn_at is null)`,
-        candles: sql<number>`(select count(*)::int from candles where status <> 'rejected')`,
-      })
-      .from(sql`(select 1) as one`),
+    getTotals(),
   ]);
   const order = ["<18", "18-24", "25-34", "35-49", "50+"];
   const ageBands = order.map((band) => {

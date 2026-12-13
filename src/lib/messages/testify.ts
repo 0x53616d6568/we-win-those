@@ -70,6 +70,11 @@ const dict = {
   err_empty: { ar: "الملف فارغ.", fr: "Le fichier est vide.", en: "The file is empty." },
   err_too_large: { ar: "حجم الملف يتجاوز الحدّ المسموح.", fr: "Le fichier dépasse la taille autorisée.", en: "The file exceeds the allowed size." },
   err_type: { ar: "نوع الملف غير مقبول لهذا النوع من الشهادات.", fr: "Ce type de fichier n'est pas accepté pour ce témoignage.", en: "This file type is not accepted for this kind of testimony." },
+  err_scanner_unavailable: {
+    ar: "الفحص الأمني غير متاح حالياً. لم يُحفظ الملف. حاول مجدداً لاحقاً.",
+    fr: "Analyse antivirus indisponible. Le fichier n’a pas été enregistré. Réessayez plus tard.",
+    en: "Virus scanning is unavailable. Your file was not saved. Please try again later.",
+  },
   err_infected: { ar: "رُفض الملف بعد الفحص الأمني.", fr: "Le fichier a été refusé après l'analyse de sécurité.", en: "The file was refused after the security scan." },
   err_corrupt: { ar: "تعذّرت قراءة الصورة. جرّب ملفاً آخر.", fr: "Image illisible. Essayez un autre fichier.", en: "The image could not be read. Try another file." },
   err_server: { ar: "حدث خطأ. لم تُرسل الشهادة، حاول من جديد.", fr: "Une erreur est survenue. Le témoignage n'a pas été envoyé, réessayez.", en: "Something went wrong. The testimony was not sent, please try again." },

@@ -92,6 +92,7 @@ export const monumentMartyrs = pgTable("monument_martyrs", {
 
 export const testimonies = pgTable("testimonies", {
   id: serial("id").primaryKey(),
+  mailLocale: text("mail_locale").notNull().default("ar"),
   trackingCode: text("tracking_code").notNull().unique(),
   martyrId: integer("martyr_id").references(() => martyrs.id, { onDelete: "set null" }),
   martyrNameHint: text("martyr_name_hint").notNull().default(""),
@@ -102,6 +103,10 @@ export const testimonies = pgTable("testimonies", {
   title: text("title").notNull().default(""),
   body: text("body").notNull().default(""), // text, or the companion transcript of audio/video
   filePath: text("file_path").notNull().default(""),
+  videoStatus: text("video_status").notNull().default("none"),
+  videoAttempts: integer("video_attempts").notNull().default(0),
+  videoDue: timestamp("video_due", { withTimezone: true }).notNull().defaultNow(),
+  playbackPath: text("playback_path").notNull().default(""),
   fileMime: text("file_mime").notNull().default(""),
   consentScope: consentScope("consent_scope").notNull().default("public"),
   consentAt: timestamp("consent_at", { withTimezone: true }),
@@ -149,7 +154,23 @@ export const users = pgTable("users", {
   lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
 });
 
+export const adminChallenges = pgTable("admin_challenges", {
+  id: text("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  binding: text("binding").notNull(),
+  setup: text("setup"),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
+
+export const adminFactors = pgTable("admin_factors", {
+  userId: integer("user_id").primaryKey().references(() => users.id, { onDelete: "cascade" }),
+  secret: text("secret").notNull(),
+  lastStep: integer("last_step").notNull(),
+  recovery: text("recovery").array().notNull(),
+});
+
 export const sessions = pgTable("sessions", {
+  mfaVerified: boolean("mfa_verified").notNull().default(false),
   id: text("id").primaryKey(), // sha256 of the cookie token
   userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
@@ -162,7 +183,7 @@ export const loginAttempts = pgTable("login_attempts", {
   ipHash: text("ip_hash").notNull(),
   success: boolean("success").notNull(),
   at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [index("login_attempts_idx").on(t.email, t.at)]);
+}, (t) => [index("login_attempts_idx").on(t.email, t.at), index("login_attempts_ip_idx").on(t.ipHash, t.at)]);
 
 export const auditLog = pgTable("audit_log", {
   id: serial("id").primaryKey(),
@@ -180,6 +201,9 @@ export const auditLog = pgTable("audit_log", {
 }, (t) => [uniqueIndex("audit_hash_idx").on(t.hash)]);
 
 export const notifications = pgTable("notifications", {
+  mailStatus: text("mail_status").notNull().default("stored"),
+  mailAttempts: integer("mail_attempts").notNull().default(0),
+  mailDue: timestamp("mail_due", { withTimezone: true }).notNull().defaultNow(),
   id: serial("id").primaryKey(),
   role: text("role").notNull().default(""), // staff role targeted ("" = family outbox)
   recipient: text("recipient").notNull().default(""), // family contact for outbox entries

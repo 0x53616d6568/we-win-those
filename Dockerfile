@@ -23,6 +23,7 @@ RUN if [ -z "$NEXT_PUBLIC_TILE_URL" ]; then unset NEXT_PUBLIC_TILE_URL; fi; npm 
 
 # ---- 3. runtime ----
 FROM node:22-alpine AS runtime
+RUN apk add --no-cache ffmpeg
 WORKDIR /app
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

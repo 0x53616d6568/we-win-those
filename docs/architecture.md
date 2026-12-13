@@ -10,11 +10,11 @@ flowchart LR
   C -->|HTTP interne| A[Application Next.js<br/>pages, API, actions serveur]
   A --> D[(PostgreSQL 17<br/>+ pg_trgm)]
   A --> U[(Volume des fichiers<br/>/data/uploads)]
-  A -.optionnel.-> K[ClamAV]
+  A --> K[ClamAV]
   V -.tuiles de carte.-> O[OpenStreetMap<br/>ou serveur de tuiles interne]
 ```
 
-Trois conteneurs (quatre avec l'antivirus optionnel), lancés par `docker compose up -d --build`. Seul Caddy est exposé. Il n'y a ni file de messages, ni cache externe, ni moteur de recherche séparé : moins de pièces à héberger, à surveiller et à auditer.
+Cinq conteneurs, dont un worker vidéo, lancés par `docker compose up -d --build`. Seul Caddy est exposé. Il n'y a ni file de messages, ni cache externe, ni moteur de recherche séparé : moins de pièces à héberger, à surveiller et à auditer.
 
 | Composant | Rôle |
 |---|---|

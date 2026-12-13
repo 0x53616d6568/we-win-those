@@ -55,7 +55,7 @@ Toutes sous **SIL Open Font License 1.1**, fichiers WOFF2 obtenus par le projet 
 | [Aref Ruqaa](https://fonts.google.com/specimen/Aref+Ruqaa) | Abdullah Aref | paroles des familles, citations (écriture ruqʿa) |
 | [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) | Christian Thalmann (Catharsis Fonts) | repli latin de l'écriture « manuscrite » (italique) |
 | [IBM Plex Sans Arabic](https://github.com/IBM/plex) | IBM, Mike Abbink, Bold Monday | repli arabe du texte courant (site et back-office) |
-| [Amiri](https://www.amirifont.org) | Khaled Hosny | fichiers fournis dans `public/fonts`, réservés à l'impression et aux évolutions (non appelés par les feuilles de style actuelles) |
+| [Amiri](https://www.amirifont.org) | Khaled Hosny | sous-ensemble du mot أثر dans athar-wordmark.woff2, produit avec subset-font 2.10.0 depuis amiri-arabic-700.woff2 |
 
 ## Citation
 
@@ -79,3 +79,9 @@ Le vers affiché sur la page d'accueil — « إذا الشعبُ يومًا أ�
 En toute transparence : un assistant de programmation par IA (**Claude**, d'Anthropic) a été utilisé pour écrire une partie du code et de la documentation de ce dépôt. **L'équipe doit le déclarer** au titre de la règle d'originalité du hackathon, et reste responsable de la relecture et de la compréhension de l'ensemble.
 
 Cela ne concerne que le code et la documentation technique. Le contenu du registre — biographies et témoignages — ne doit jamais être généré automatiquement : il provient exclusivement de la Fondation Fidaa et des familles.
+
+- Double authentification administrateur avec OTPAuth, intégration et tests assistés par OpenAI Codex.
+
+- Traitement local des vidéos avec FFmpeg, FFprobe et libx264. Intégration et tests assistés par OpenAI Codex.
+
+- Contrôles d’accessibilité automatisés avec Playwright et axe-core.

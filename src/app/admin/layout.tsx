@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: { default: "أثر — فضاء الإدارة", template: "%s — إدارة أثر" },
   robots: { index: false, follow: false },
 };
+export const dynamic = "force-dynamic";
 export const viewport: Viewport = { themeColor: "#ffffff", width: "device-width", initialScale: 1 };
 
 /** Root layout of the back office: Arabic, right-to-left, light work theme (admin.css). */

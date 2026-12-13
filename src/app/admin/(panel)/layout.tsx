@@ -52,7 +52,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </form>
         </div>
       </aside>
-      <main id="a-main" className="a-main">{children}</main>
+      <main id="a-main" tabIndex={-1} className="a-main">{children}</main>
     </div>
   );
 }
