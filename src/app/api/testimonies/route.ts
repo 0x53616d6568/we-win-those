@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { and, eq } from "drizzle-orm";
+import { encryptContact, testimonyContext } from "@/lib/contact-crypto";
 import { db } from "@/db";
 import { martyrs, testimonies } from "@/db/schema";
 import { hashIp, randomCode } from "@/lib/crypto";
@@ -107,7 +108,7 @@ export async function POST(req: NextRequest) {
       filePath = saved.path;
       fileMime = saved.mime;
     } catch (e) {
-      if (e instanceof UploadError) return fail(e.code, e.code === "too_large" ? 413 : 400);
+      if (e instanceof UploadError) return fail(e.code, e.code === "scanner_unavailable" ? 503 : e.code === "too_large" ? 413 : 400);
       console.error("[testimony upload]", e);
       return fail("server", 500);
     }
@@ -117,8 +118,10 @@ export async function POST(req: NextRequest) {
   const [row] = await db
     .insert(testimonies)
     .values({
-      trackingCode, martyrId, martyrNameHint: hint, authorName, relation: RELATION_AR[f.relation], contact,
+      mailLocale: f.locale, trackingCode, martyrId, martyrNameHint: hint, authorName, relation: RELATION_AR[f.relation],
+      contact: encryptContact(contact, testimonyContext(trackingCode)),
       kind: f.kind, title, body, filePath, fileMime,
+      videoStatus: f.kind === "video" ? "queued" : "none",
       consentScope: f.scope, consentAt: new Date(), consentVersion: "v1", status: "proposed",
     })
     .returning({ id: testimonies.id });
@@ -129,11 +132,6 @@ export async function POST(req: NextRequest) {
     details: { kind: f.kind, scope: f.scope, consentVersion: "v1", martyr: f.martyrId || null, hasFile: !!filePath },
   });
   await notifyStaff("reviewer", "testimony.new", "شهادة جديدة في انتظار المراجعة", "/admin/testimonies");
-  await notifyFamily(
-    contact, "testimony.received",
-    `وصلتنا شهادتك وستراجعها مؤسسة فداء قبل أي نشر. رمز المتابعة: ${trackingCode}`,
-    `/${f.locale}/track?code=${trackingCode}`,
-  );
-
+  await notifyFamily(contact, f.locale, "received", trackingCode);
   return NextResponse.json({ ok: true, trackingCode }, { status: 201, headers: { "Cache-Control": "no-store" } });
 }

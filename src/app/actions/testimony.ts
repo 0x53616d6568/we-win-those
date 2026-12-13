@@ -4,6 +4,7 @@ import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { decryptContact, testimonyContext } from "@/lib/contact-crypto";
 import { db } from "@/db";
 import { martyrs, testimonies } from "@/db/schema";
 import { clientIp } from "@/lib/auth";
@@ -32,7 +33,10 @@ export async function trackTestimony(rawCode: string): Promise<TrackResult> {
   if (!code.success) return { ok: false, reason: "invalid" };
   const ipHash = hashIp(await clientIp());
   if (!(await rateLimit(`track:${ipHash}`, 20, 3600))) return { ok: false, reason: "rate" };
-  const [t] = await db.select().from(testimonies).where(eq(testimonies.trackingCode, code.data)).limit(1);
+  const [t] = await db.select({
+    trackingCode: testimonies.trackingCode, status: testimonies.status, consentScope: testimonies.consentScope,
+    createdAt: testimonies.createdAt, reviewNote: testimonies.reviewNote, consentWithdrawnAt: testimonies.consentWithdrawnAt,
+  }).from(testimonies).where(eq(testimonies.trackingCode, code.data)).limit(1);
   if (!t) return { ok: false, reason: "not_found" };
   return {
     ok: true,
@@ -72,7 +76,7 @@ export async function withdrawConsent(_prev: WithdrawState, formData: FormData):
   const [t] = await db.select().from(testimonies).where(eq(testimonies.trackingCode, code)).limit(1);
   // compare digests so the check takes the same time whether or not the code exists
   const given = Buffer.from(sha256(normContact(contact)), "hex");
-  const stored = Buffer.from(sha256(normContact(t?.contact || `absent:${code}`)), "hex");
+  const stored = Buffer.from(sha256(normContact(t?.contact ? decryptContact(t.contact, testimonyContext(code)) : `absent:${code}`)), "hex");
   const match = timingSafeEqual(given, stored);
   if (!t || !t.contact || !match) {
     await logAudit({ action: "consent.withdraw.failed", entity: "testimony", entityId: t?.id ?? "", ipHash, summary: "محاولة سحب موافقة غير مطابقة" });

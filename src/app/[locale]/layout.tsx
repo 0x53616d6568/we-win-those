@@ -7,11 +7,8 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { PwaRegister } from "@/components/PwaRegister";
 
+export const dynamic = "force-dynamic";
 export const viewport: Viewport = { themeColor: "#c8102e", width: "device-width", initialScale: 1 };
-
-export function generateStaticParams() {
-  return LOCALES.map((locale) => ({ locale }));
-}
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -36,6 +33,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const t = tCommon(locale);
   return (
     <html lang={locale} dir={dirOf(locale)}>
+      <head>
+        <link rel="preload" as="image" href="/demo/stone-portrait.webp" media="(max-width: 639px)" fetchPriority="high" />
+        <link rel="preload" as="image" href="/demo/hero-stone.webp" media="(min-width: 640px)" fetchPriority="high" />
+      </head>
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="skip-link btn btn-primary">{t("skip")}</a>
         <div className="mosaic-band no-print" aria-hidden />
@@ -45,7 +46,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           </p>
         )}
         <Header locale={locale} />
-        <main id="main" className="relative isolate flex-1">
+        <main id="main" tabIndex={-1} className="relative isolate flex-1">
           <div className="page-stone no-print" aria-hidden />
           {children}
         </main>

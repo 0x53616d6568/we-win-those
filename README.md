@@ -12,6 +12,15 @@
 
 ---
 
+[Rapport technique](docs/rapport-technique.md) · [Déploiement](docs/deployment.md) · [Sécurité](docs/security.md) · [Courriel](docs/mailpit.md)
+
+## Parcours de démonstration
+
+1. Rechercher un nom en arabe ou en français et retrouver le dossier sur la carte.
+2. Déposer un témoignage fictif avec consentement et conserver le code de suivi.
+3. Ouvrir le back-office, configurer le second facteur TOTP et examiner le témoignage.
+4. Contrôler le statut avec le code et consulter le journal d’audit.
+
 ## Ce que fait Athar
 
 | Pour | Fonctions |
@@ -28,10 +37,10 @@ Identité visuelle : fond blanc ivoire, rouge profond comme seul accent fort, un
 
 ## Installation en une commande
 
-Prérequis : Docker et Docker Compose.
+Prérequis : Docker et Docker Compose. Copier le modèle une seule fois. Avant le démarrage, remplacer les mots de passe et générer séparément `APP_SECRET` et `CONTACT_ENCRYPTION_KEY` avec `openssl rand -hex 32` pour chaque clé. Utiliser un mot de passe PostgreSQL compatible avec une URL. Conserver les clés hors du dépôt. Sans la clé de chiffrement, les coordonnées sauvegardées sont illisibles.
 
 ```bash
-cp .env.example .env      # puis remplacer les trois valeurs CHANGE_ME
+cp .env.example .env      # puis remplacer toutes les valeurs CHANGE_ME
 docker compose up -d --build
 ```
 
@@ -69,7 +78,9 @@ Puis mettre `DEMO_MODE=false` dans `.env` et relancer (`docker compose up -d`). 
 Prérequis : Node.js 22 (20.9 au minimum) avec **npm 11** (`package-lock.json` est écrit par npm 11 ; `npm install -g npm@11` si besoin) et Docker pour la base de données.
 
 ```bash
-npm install
+npm ci
+export CONTACT_ENCRYPTION_KEY="$(openssl rand -hex 32)"  # nouvelle base uniquement, conserver cette clé
+export APP_SECRET="$(openssl rand -hex 32)"
 docker compose -f docker-compose.dev.yml up -d     # PostgreSQL sur le port 5439
 npm run db:migrate
 SEED_ADMIN_PASSWORD='un-mot-de-passe-long' npm run db:seed -- --demo
@@ -137,5 +148,3 @@ Dockerfile · docker-compose.yml · Caddyfile · .env.example
 ## Droits
 
 Conformément au cahier des charges, les droits d'exploitation de la solution reviennent à la Fondation Fidaa. Les composants tiers restent soumis à leurs licences respectives, toutes libres (voir [CREDITS.md](CREDITS.md)).
-#   w e - w i n - t h o s e  
- 

@@ -161,7 +161,7 @@ export function serializeMartyr(base: string, m: MartyrDetail) {
       relation: t.relation,
       text: t.body,
       media_url: mediaUrl(base, t.filePath),
-      media_type: t.fileMime || null,
+      media_type: t.playbackPath ? "video/mp4" : t.fileMime || null,
     })),
     memorials: m.monuments.map((mo) => ({
       slug: mo.slug,

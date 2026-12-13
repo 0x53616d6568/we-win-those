@@ -49,7 +49,7 @@ Ce document relie chaque risque du **OWASP Top 10 (2021)** à ce que le code fai
 
 ### A05 — Mauvaise configuration de sécurité
 
-- En-têtes de sécurité appliqués à **toutes** les réponses (`next.config.ts`) ; CSP sans aucune origine de script tierce ; `object-src 'none'`, `base-uri 'self'`, `form-action 'self'`.
+- En-têtes de sécurité appliqués à **toutes** les réponses (`next.config.ts`) ; CSP sans aucune origine de script tierce ; `object-src 'none'`, `base-uri 'none'`, `form-action 'self'`.
 - Base de données non exposée ; image Docker sans outils de compilation au runtime en dehors de Node ; utilisateur non root.
 - Erreurs de l'API renvoyées sous une forme neutre (`server_error`) sans pile d'appel ; le détail ne va que dans les journaux du conteneur.
 - Valeurs par défaut sûres : cookie `Secure` sauf désactivation explicite (`COOKIE_SECURE=false`), mode démonstration à désactiver en production.
@@ -62,7 +62,8 @@ Ce document relie chaque risque du **OWASP Top 10 (2021)** à ce que le code fai
 
 ### A07 — Identification et authentification
 
-- **Verrouillage** : après 5 échecs en 15 minutes sur une adresse, toute nouvelle tentative est refusée (même avec le bon mot de passe) jusqu'à expiration de la fenêtre ; chaque tentative est enregistrée dans `login_attempts` et dans le journal d'audit (`login.failed`, `login.locked`, `login.success`). Testé (`tests/auth.test.ts`).
+- **Verrouillage** sur une fenêtre glissante de 15 minutes. Cinq échecs par compte ou vingt par adresse IP bloquent les tentatives suivantes, y compris une validation TOTP déjà commencée. Le mot de passe et le second facteur partagent ces compteurs. Les refus pendant le blocage ne prolongent pas la fenêtre. Les transactions PostgreSQL sérialisent les vérifications par source et compte. Les alertes sont limitées à une par compte et une par source sur 15 minutes.
+- **Origine des connexions**. Le conteneur Caddy remplace X-Athar-Client-IP par l’adresse du pair réseau. TRUST_CADDY=true est réservé à l’application inaccessible directement depuis Internet. En accès local direct, toutes les connexions partagent un compteur. Si un autre proxy précède Caddy, vérifier la propagation de l’adresse avant mise en service. Les utilisateurs derrière un même réseau peuvent partager le seuil.
 - Message d'erreur identique pour un compte inexistant, un mauvais mot de passe ou un compte désactivé.
 - Compte désactivé : connexion refusée et sessions existantes invalidées.
 - Politique de mot de passe à la création d'un compte par le back-office : 12 caractères au moins, trois classes de caractères sur quatre, refus des mots de passe contenant le nom du compte, « athar », « password » ou des suites évidentes. (Le mot de passe initial `SEED_ADMIN_PASSWORD` n'est contrôlé que sur sa longueur, 10 caractères : le changer après la première connexion.)
@@ -80,11 +81,11 @@ Ce document relie chaque risque du **OWASP Top 10 (2021)** à ce que le code fai
 - Le journal d'audit couvre connexions, créations, modifications (avec avant/après), publications, suppressions, relectures, modération, import, gestion des comptes, effacement des données de démonstration.
 - L'état d'intégrité de la chaîne est affiché dans le back-office.
 - Contrôle de santé `/api/health` utilisé par Docker (`HEALTHCHECK`).
-- **Limite** : pas d'alerte automatique (courriel, SIEM). La surveillance active reste à brancher par l'exploitant.
+- Les seuils de connexion déclenchent une notification réservée aux administrateurs avec un lien vers le journal. En développement, Mailpit reçoit une copie si MAILPIT_ENABLED=true et si le worker fonctionne. Aucun courriel externe ni envoi SIEM.
 
 ### A10 — Falsification de requêtes côté serveur (SSRF)
 
-- L'application ne télécharge **aucune** adresse fournie par un utilisateur. Les seules connexions sortantes sont PostgreSQL et, si activé, ClamAV, toutes deux fixées par la configuration.
+- L'application ne télécharge **aucune** adresse fournie par un utilisateur. Les seules connexions sortantes sont PostgreSQL et ClamAV, toutes deux fixées par la configuration.
 - Les tuiles de carte sont chargées par le navigateur, pas par le serveur.
 
 ### Falsification de requête intersites (CSRF)
@@ -109,12 +110,31 @@ Ce document relie chaque risque du **OWASP Top 10 (2021)** à ce que le code fai
 
 | Limite | Conséquence | Piste |
 |---|---|---|
-| La CSP autorise `'unsafe-inline'` pour les scripts (scripts d'amorçage de Next.js) et les styles | une injection HTML qui échapperait à React pourrait exécuter du script | passer à une CSP à nonce (Next.js le permet via le proxy), au prix du rendu dynamique de toutes les pages |
-| Pas de double authentification (2FA) | un mot de passe volé suffit à entrer dans le back-office | TOTP pour les comptes `admin` ; à défaut, restreindre `/admin` à une liste d'adresses IP dans Caddy |
+| Attributs de style | React et Leaflet utilisent des positions calculées | Seuls les attributs de style conservent unsafe-inline en production |
 | Envoi de courriels / SMS non branché | les messages aux familles restent dans la « boîte d'envoi » du back-office ; le personnel les transmet | brancher le fournisseur retenu dans `src/lib/notify.ts` |
-| Antivirus optionnel | sans le profil `antivirus`, les PDF, sons et vidéos ne sont pas analysés (les images sont de toute façon ré-encodées) | lancer avec `--profile antivirus` et `CLAMAV_HOST=clamav` |
-| Verrouillage par adresse de compte, pas par IP | un attaquant peut verrouiller temporairement un compte connu (déni de service ciblé, 15 min) ; il peut aussi essayer 5 mots de passe sur chaque compte | ajouter une limite par IP sur la connexion |
+| Disponibilité antivirus | En cas de panne, aucun fichier ne peut être enregistré | Surveiller ClamAV, FreshClam et les erreurs 503 |
 | Le journal chaîné ne résiste pas à un administrateur de la base qui recalcule toute la chaîne | falsification complète possible par quelqu'un qui a déjà tous les droits | copier régulièrement la dernière empreinte hors du serveur (voir [deployment.md](deployment.md)) |
 | Limitation de débit par IP derrière Caddy uniquement | sans Caddy devant, `X-Forwarded-For` pourrait être forgé | ne jamais publier le port 3000 de l'application |
-| Pas de chiffrement applicatif des colonnes sensibles (`contact`) | une copie de la base expose ces contacts | chiffrer les sauvegardes, chiffrer le disque du serveur ; chiffrement de colonne envisageable |
 | Pas de test d'intrusion réalisé | — | audit externe avant ouverture au public |
+
+## Double authentification des administrateurs
+
+Avant le déploiement, définir un APP_SECRET aléatoire (openssl rand -hex 32), le sauvegarder séparément et appliquer npm run db:migrate. Conserver la même clé sur chaque instance. La perte ou la rotation de cette clé rend les secrets TOTP existants illisibles. Toute session administrateur antérieure à cette migration exige une nouvelle connexion.
+
+Organiser la première connexion avec chaque administrateur avant ouverture publique. La personne qui possède le mot de passe initial peut inscrire le premier appareil. Après saisie du mot de passe, scanner le QR dans une application de double authentification, conserver les huit codes de secours hors ligne puis saisir les six chiffres affichés. Le défi expire après cinq minutes. Chaque code de secours remplace le second facteur une seule fois. En cas de perte du téléphone, contacter l’exploitant pour réinscription avant épuisement des codes. Aucune réinitialisation en libre-service.
+
+Les secrets sont chiffrés en AES-256-GCM. Une fois l’inscription terminée, seuls les condensats des codes de secours sont conservés. Les échecs partagent le seuil de cinq tentatives sur quinze minutes avec le mot de passe. Une promotion au rôle admin impose une nouvelle connexion.
+
+## Contacts des familles
+
+Les champs testimonies.contact et notifications.recipient utilisent AES-256-GCM avec un nonce aléatoire de 12 octets par valeur. Le contexte lie le contact au code de suivi ou au type et au lien de notification. Les écrans réservés à la permission review, la vérification du retrait et le service de messagerie déchiffrent uniquement les valeurs nécessaires.
+
+Avant le déploiement, générer une fois CONTACT_ENCRYPTION_KEY avec openssl rand -hex 32. Conserver ce secret séparément de la base, avec une sauvegarde sécurisée. Utiliser la même valeur pour le serveur, les migrations et le worker. Ne pas modifier cette clé sans rechiffrer les données. Une perte de clé rend ces coordonnées irrécupérables.
+
+Sauvegarder la base, arrêter les écritures et le worker, puis exécuter npm run db:migrate avant de relancer les services. La migration vérifie les valeurs existantes et chiffre les anciennes coordonnées dans une transaction. En cas d’erreur, conserver les services arrêtés, vérifier la clé et relancer la migration. Les anciennes sauvegardes, les journaux PostgreSQL, les messages reçus dans Mailpit, le texte libre et les noms ne sont pas protégés par ce chiffrement de colonnes.
+
+## Politique de sécurité du contenu
+
+Le proxy génère un nonce aléatoire de 192 bits pour chaque réponse HTML publique ou administrative. Il transmet la politique au moteur de rendu Next.js et au navigateur. Le rendu dynamique évite de partager le nonce entre requêtes. Ne pas mettre ces pages en cache partagé. Le service worker conserve les pages publiques avec leurs propres en-têtes pour le mode hors connexion.
+
+En production, les scripts utilisent un nonce et strict-dynamic. Les gestionnaires d’événements HTML sont désactivés. Les balises de style doivent provenir du site ou porter le nonce. Les attributs style restent possibles pour les composants React et la carte. En développement uniquement, le rechargement à chaud et le débogueur nécessitent des règles plus souples.

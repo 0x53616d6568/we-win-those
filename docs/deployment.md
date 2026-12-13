@@ -1,10 +1,10 @@
 # Mise en production
 
-Tout le système tient dans `docker-compose.yml` : **Caddy** (HTTPS, seul service exposé), **l'application** Next.js, **PostgreSQL 17**, et en option **ClamAV**.
+Tout le système tient dans `docker-compose.yml` : **Caddy** (HTTPS, seul service exposé), **l'application** Next.js, **PostgreSQL 17**, et **ClamAV**.
 
 ## Liste de contrôle
 
-- [ ] Serveur Linux (2 vCPU, 4 Go de RAM, 40 Go de disque ; +2 Go de RAM avec l'antivirus), hébergé de préférence en Tunisie.
+- [ ] Serveur Linux (2 vCPU, 8 Go de RAM conseillés, 40 Go de disque), hébergé de préférence en Tunisie.
 - [ ] Docker Engine 24+ et le plugin Docker Compose v2.
 - [ ] Pare-feu : seuls les ports **22** (administration, restreint), **80** et **443** ouverts.
 - [ ] Nom de domaine pointant vers le serveur (enregistrement `A`, et `AAAA` si IPv6).
@@ -110,7 +110,7 @@ docker compose logs -f app
 docker image prune -f
 ```
 
-Mises à jour de sécurité : `docker compose pull` (images `postgres`, `caddy`, `clamav`) puis `up -d` ; pour les dépendances de l'application, `npm audit` sur un poste de développement, mise à jour, tests (`npm test`), puis déploiement comme ci-dessus.
+Mises à jour de sécurité : `docker compose pull db caddy` et `docker compose build --pull clamav` puis `up -d` ; pour les dépendances de l'application, `npm audit` sur un poste de développement, mise à jour, tests (`npm test`), puis déploiement comme ci-dessus.
 
 Après une modification des règles de normalisation des noms (`src/lib/names.ts`) : `docker compose exec app npm run db:reindex`.
 
@@ -125,17 +125,13 @@ Par défaut, le navigateur des visiteurs charge les fonds de carte depuis `tile.
 
 Garder la mention « © les contributeurs d'OpenStreetMap » (licence ODbL), affichée par la carte.
 
-## 8. Antivirus (profil `antivirus`)
+## 8. Antivirus
 
-```bash
-# dans .env
-CLAMAV_HOST=clamav
-CLAMAV_PORT=3310
+ClamAV démarre avec la pile. FreshClam actualise les signatures dans un volume persistant. Le service reste privé. En développement, lancer `docker compose -f docker-compose.dev.yml up -d --build clamav` puis vérifier le chargement des signatures avec `docker compose -f docker-compose.dev.yml exec clamav clamdscan --version`. Seul 127.0.0.1:3310 est publié en développement.
 
-docker compose --profile antivirus up -d
-```
+Les fichiers admissibles sont analysés avant conversion et enregistrement. Les dépôts avec fichier sont temporairement indisponibles pendant le démarrage ou une panne du scanner (HTTP 503). Les dépôts texte restent disponibles. Les limites du flux et du fichier sont de 200 Mio, pour des vidéos de 150 Mio maximum par défaut. Ajuster le Dockerfile et le proxy avant toute augmentation. Les anciens fichiers ne sont pas analysés rétroactivement.
 
-Le premier démarrage de ClamAV télécharge les signatures (plusieurs minutes, ~2 Go de RAM). Ensuite, chaque fichier envoyé (témoignages, photos du back-office) est analysé avant d'être enregistré ; un fichier infecté est refusé. Si ClamAV est déclaré mais injoignable, l'envoi échoue (comportement fermé par défaut) : surveiller le conteneur.
+Le test facultatif `TEST_CLAMAV=true npm test` contacte le service local et télécharge en mémoire le fichier de test inoffensif depuis secure.eicar.org. Ne pas utiliser de vrai logiciel malveillant.
 
 ## 9. Préparation à un audit de l'ANCS
 
@@ -153,3 +149,13 @@ L'Agence nationale de la cybersécurité peut auditer une plateforme publique. �
 | Procédure de gestion des comptes (création, désactivation au départ d'un agent) | back-office → « المستخدمون والصلاحيات » |
 
 Avant l'ouverture au public, recommandé : test d'intrusion externe, durcissement du système hôte (mises à jour automatiques, SSH par clé uniquement, `fail2ban`), double authentification ou filtrage par IP de `/admin` (voir les limites dans [security.md](security.md)), supervision (disponibilité de `/api/health`, espace disque, expiration des certificats).
+
+## Traitement vidéo
+
+Après `npm run db:migrate`, Docker Compose démarre le service `video-worker`. En développement, installer FFmpeg et FFprobe (avec libx264 et AAC), puis lancer `npm run video:worker` avec le même DATABASE_URL et le même UPLOAD_DIR que le serveur. Utiliser `TEST_VIDEO=true npm test` pour les essais avec fichiers synthétiques. Les tests nécessitent PostgreSQL et un encodeur VP9.
+
+Chaque nouvelle vidéo est mise en attente après analyse antivirus. Le worker traite un fichier à la fois. Il conserve la source et crée un MP4 à démarrage rapide dans le même volume, en H.264 et AAC si une piste audio existe. Le réencodage conserve les proportions et limite la résolution à 1280 × 720 ou 720 × 1280. Les enregistrements compatibles à faible débit sont remultiplexés sans réencodage. Prévoir la place pour les deux fichiers et les sauvegardes. La copie peut être plus grande que certaines sources.
+
+Les nouvelles vidéos restent bloquées à la publication tant que la copie n’est pas prête. Vérifier la fiche de modération et `docker compose logs video-worker`. Après trois échecs, vérifier le format, le stockage et les journaux. Après correction, remettre uniquement la ligne concernée à video_status = 'queued', video_attempts = 0 et video_due = now(). La conversion dure au maximum 30 minutes par tentative et la sortie est limitée à 256 Mio. Un arrêt brutal peut laisser des fichiers .part à contrôler. Les vidéos antérieures ne sont pas converties automatiquement.
+
+Le lecteur utilise le chemin du dépôt initial et vérifie le statut et le consentement à chaque requête. Seuls les utilisateurs habilités à la modération peuvent télécharger l’original avec le lien de la fiche. Aucun fichier vidéo n’est envoyé à un service tiers.

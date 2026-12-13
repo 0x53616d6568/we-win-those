@@ -1,4 +1,5 @@
 import { desc, eq, sql } from "drizzle-orm";
+import { decryptContact, notificationContext } from "@/lib/contact-crypto";
 import { db } from "@/db";
 import { notifications } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
@@ -7,6 +8,10 @@ import { PageHead, Pager, fmtDateTime, one } from "@/components/admin/ui";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "الإشعارات المرسلة" };
 
+const STATUS: Record<string, string> = {
+  gmail_queued: "في انتظار Gmail", accepted: "قبله خادم Gmail",
+  stored: "محفوظ فقط", queued: "في الانتظار", captured: "وصل إلى Mailpit", failed: "فشل الإرسال",
+};
 const PAGE = 40;
 const KIND: Record<string, string> = {
   "testimony.received": "استلام شهادة", "testimony.in_review": "قيد المراجعة", "testimony.published": "نشر", "testimony.rejected": "رفض",
@@ -24,18 +29,19 @@ export default async function OutboxPage({ searchParams }: { searchParams: Promi
   return (
     <>
       <PageHead title="الإشعارات المرسلة للعائلات" sub="كل إشعار (استلام، نشر، رفض) يُسجَّل هنا حتى لا يضيع أيّ منها. للاطّلاع فقط." />
-      <p className="a-alert a-alert-info mb-3">الإرسال الفعلي بالبريد الإلكتروني أو الإرساليات القصيرة يُفعَّل عند النشر الرسمي حسب المزوّد الذي تعتمده المؤسسة (src/lib/notify.ts). في الأثناء تتابع العائلة شهادتها برمز المتابعة.</p>
+      <p className="a-alert a-alert-info mb-3">رسائل Mailpit محلية فقط. قبول Gmail للرسالة لا يضمن وصولها إلى صندوق الوارد. تُحفظ أرقام الهاتف دون إرسال.</p>
       <div className="a-table-wrap">
         <table className="a-table">
           <caption className="sr-only">الإشعارات المسجَّلة للعائلات</caption>
-          <thead><tr><th scope="col">التاريخ</th><th scope="col">النوع</th><th scope="col">المرسل إليه</th><th scope="col">نص الإشعار</th></tr></thead>
+          <thead><tr><th scope="col">التاريخ</th><th scope="col">النوع</th><th scope="col">المرسل إليه</th><th scope="col">نص الإشعار</th><th scope="col">حالة البريد</th></tr></thead>
           <tbody>
             {rows.map((n) => (
               <tr key={n.id}>
                 <td>{fmtDateTime(n.createdAt)}</td>
                 <td><span className="a-badge a-badge-mute">{KIND[n.kind] ?? n.kind}</span></td>
-                <td className="a-ltr">{n.recipient}</td>
+                <td className="a-ltr">{decryptContact(n.recipient, notificationContext(n.link, n.kind))}</td>
                 <td style={{ maxWidth: "32rem", overflowWrap: "anywhere" }}>{n.message}</td>
+                <td>{STATUS[n.mailStatus]} ({n.mailAttempts})</td>
               </tr>
             ))}
           </tbody>

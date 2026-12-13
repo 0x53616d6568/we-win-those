@@ -2,6 +2,7 @@
  * Creates the throwaway test database, applies the real migrations and loads a small fixture.
  * Every person in the fixture is fictional.
  */
+import { encryptContact, testimonyContext } from "../src/lib/contact-crypto";
 import { Client } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
@@ -84,13 +85,16 @@ export default async function setup() {
     mo.rows[0].id, ids["ATH-T001"], ids["ATH-T004"], ids["ATH-T900"],
   ]);
 
-  const t = (status: string, scope: string, body: string, withdrawn = false) =>
-    db.query(
+  const t = (status: string, scope: string, body: string, withdrawn = false) => {
+    const code = `TRK${Math.random().toString(36).slice(2, 10).toUpperCase()}`;
+    return db.query(
       `insert into testimonies (tracking_code, martyr_id, author_name, relation, contact, kind, title, body, consent_scope,
          consent_at, consent_withdrawn_at, status, is_demo)
-       values ($1, $2, 'AUTHOR-PRIVATE', 'الأخ', 'SECRET-CONTACT-1', 'text', 'شهادة', $3, $4, now(), $5, $6, true)`,
-      [`TRK${Math.random().toString(36).slice(2, 10).toUpperCase()}`, ids["ATH-T001"], body, scope, withdrawn ? new Date() : null, status],
+       values ($1, $2, 'AUTHOR-PRIVATE', 'الأخ', $7, 'text', 'شهادة', $3, $4, now(), $5, $6, true)`,
+      [code, ids["ATH-T001"], body, scope, withdrawn ? new Date() : null, status,
+        encryptContact("SECRET-CONTACT-1", testimonyContext(code))],
     );
+  };
   await t("published", "public", "PUBLIC-TESTIMONY");
   await t("published", "researchers", "RESEARCHERS-ONLY");
   await t("proposed", "public", "NOT-REVIEWED");

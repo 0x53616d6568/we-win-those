@@ -2,7 +2,7 @@
 .atlas { background: var(--color-night-2); font-family: var(--font-sans); z-index: 0; }
 .atlas .leaflet-tile-pane { filter: grayscale(0.6) brightness(1.03); }
 .atlas .leaflet-control-attribution { background: color-mix(in srgb, var(--color-panel) 85%, transparent); color: var(--color-mute); font-size: 0.7rem; }
-.atlas .leaflet-control-attribution a { color: var(--color-ink-2); }
+.atlas .leaflet-control-attribution a { color: var(--color-ink-2); text-decoration: underline; text-underline-offset: 2px; }
 .atlas .leaflet-bar a { background: var(--color-panel); color: var(--color-ink); border-color: var(--color-line); }
 .atlas .leaflet-bar a:hover { background: var(--color-panel-2); color: var(--color-flame-2); }
 

@@ -94,7 +94,7 @@ export default async function RecordPage({ params }: Props) {
 
   return (
     <article className="record page-narrow py-12" lang={locale}>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script nonce={(await headers()).get("x-nonce") ?? undefined} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
       <p className="no-print">
         <Link href={`/${locale}/martyrs`} className="link text-sm">{t("backToRegister")}</Link>
@@ -266,7 +266,7 @@ type TestimonyRow = NonNullable<Awaited<ReturnType<typeof getMartyr>>>["testimon
 
 function Testimony({ te, locale, transcriptLabel, byline }: { te: TestimonyRow; locale: Locale; transcriptLabel: string; byline: string }) {
   const src = te.filePath ? `/media/${te.filePath}` : "";
-  const mime = te.fileMime || "";
+  const mime = te.playbackPath ? "video/mp4" : te.fileMime || "";
   const isAudio = mime.startsWith("audio/");
   const isVideo = mime.startsWith("video/");
   const isImage = mime.startsWith("image/");

@@ -3,7 +3,11 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { Pool } from "pg";
 
+import { contactKey } from "../src/lib/contact-crypto";
+import { migrateContacts } from "./encrypt-contacts";
+
 async function main() {
+  contactKey();
   const pool = new Pool({ connectionString: process.env.DATABASE_URL ?? "postgres://athar:athar@localhost:5439/athar" });
   for (let i = 0; ; i++) {
     try { await pool.query("select 1"); break; } catch (e) {
@@ -12,6 +16,14 @@ async function main() {
     }
   }
   await migrate(drizzle(pool), { migrationsFolder: "./drizzle" });
+  const client = await pool.connect();
+  try {
+    console.log("Contacts encrypted:", await migrateContacts(client));
+  } catch {
+    throw Error("Contact migration rolled back. Verify CONTACT_ENCRYPTION_KEY and existing encrypted rows.");
+  } finally {
+    client.release();
+  }
   console.log("migrations applied");
   await pool.end();
 }

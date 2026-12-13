@@ -16,7 +16,7 @@ const ACCEPT: Record<Kind, string> = {
   video: "video/mp4,video/webm,video/quicktime",
   document: "application/pdf,image/jpeg,image/png,image/webp",
 };
-const SERVER_ERRORS = ["invalid", "rate", "origin", "empty", "too_large", "type", "infected", "corrupt", "server"];
+const SERVER_ERRORS = ["invalid", "rate", "origin", "empty", "too_large", "type", "infected", "scanner_unavailable", "corrupt", "server"];
 
 export function TestifyForm({ locale, initial }: { locale: Locale; initial: PickedMartyr | null }) {
   const t = tTestify(locale);
@@ -47,7 +47,17 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => { heading.current?.focus(); }, [step, done]);
+  const form = useRef<HTMLFormElement>(null);
+  const previousStep = useRef(step);
+  useEffect(() => {
+    if (done || previousStep.current !== step) heading.current?.focus();
+    previousStep.current = step;
+  }, [step, done]);
+  useEffect(() => {
+    if (Object.keys(errors).length) {
+      form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+    }
+  }, [errors]);
   useEffect(() => () => {
     if (timer.current) clearInterval(timer.current);
     recorder.current?.stream.getTracks().forEach((tr) => tr.stop());
@@ -162,7 +172,7 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
         <p className="prose-quiet mt-3">{t("doneBody")}</p>
         <div className="mt-6 rounded-2xl border border-gold bg-gold-soft p-5 text-center">
           <p className="label text-gold-ink">{t("trackingCode")}</p>
-          <p className="mt-1 font-mono text-4xl font-semibold tracking-[0.2em] text-ink" dir="ltr">{done.code}</p>
+          <p className="mt-1 font-mono text-xl font-semibold tracking-wider text-ink sm:text-4xl sm:tracking-[0.2em]" dir="ltr">{done.code}</p>
         </div>
         <div className="no-print mt-6 flex flex-wrap gap-3">
           <Link href={`/${locale}/track?code=${done.code}`} className="btn btn-primary">{t("goTrack")}</Link>
@@ -184,19 +194,19 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
   }
 
   return (
-    <form onSubmit={submit} noValidate className="card grid gap-6 p-5 md:p-8" aria-describedby={`${uid}-fe`}>
+    <form ref={form} onSubmit={submit} noValidate className="card grid grid-cols-1 gap-6 p-5 md:p-8" aria-describedby={`${uid}-fe`}>
       <ol className="flex gap-2" aria-hidden>
         {[1, 2, 3].map((n) => (
           <li key={n} className={`h-1.5 flex-1 rounded-full ${n <= step ? "bg-flame" : "bg-gold-soft"}`} />
         ))}
       </ol>
       <div>
-        <p className="eyebrow">{t("step", { n: step })}</p>
-        <h2 ref={heading} tabIndex={-1} className="display mt-1 text-2xl outline-none md:text-3xl">{t(`step${step}` as TestifyKey)}</h2>
+        <p id={`${uid}-step`} className="eyebrow">{t("step", { n: step })}</p>
+        <h2 aria-describedby={`${uid}-step`} ref={heading} tabIndex={-1} className="display mt-1 text-2xl outline-none md:text-3xl">{t(`step${step}` as TestifyKey)}</h2>
       </div>
 
       {step === 1 && (
-        <div className="grid gap-5">
+        <div className="grid grid-cols-1 gap-5">
           <MartyrPicker
             locale={locale}
             value={picked}
@@ -215,7 +225,7 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
       )}
 
       {step === 2 && (
-        <div className="grid gap-5">
+        <div className="grid grid-cols-1 gap-5">
           <fieldset>
             <legend className="label">{t("kind")}</legend>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -237,7 +247,7 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
             <div className="field">
               <label className="label" htmlFor={`${uid}-file`}>{t("file")}</label>
               <input
-                id={`${uid}-file`} type="file" accept={ACCEPT[kind]} className="input pt-2"
+                id={`${uid}-file`} type="file" aria-required={!recorded} accept={ACCEPT[kind]} className="input pt-2"
                 onChange={(e) => { setFile(e.target.files?.[0] ?? null); if (e.target.files?.[0]) discardRecording(); }}
                 aria-describedby={describedBy("file", `${uid}-file-h`)} aria-invalid={!!errors.file}
               />
@@ -290,7 +300,7 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
       )}
 
       {step === 3 && (
-        <div className="grid gap-5">
+        <div className="grid grid-cols-1 gap-5">
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="field">
               <label className="label" htmlFor={`${uid}-an`}>{t("authorName")}</label>
@@ -347,9 +357,9 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
           <button type="button" className="btn btn-ghost" onClick={() => setStep(step - 1)} disabled={progress !== null}>{t("prev")}</button>
         ) : <span />}
         {step < 3 ? (
-          <button type="button" className="btn btn-primary" onClick={() => { if (validate(step)) setStep(step + 1); }}>{t("next")}</button>
+          <button key="next" type="button" className="btn btn-primary" onClick={() => { if (validate(step)) setStep(step + 1); }}>{t("next")}</button>
         ) : (
-          <button type="submit" className="btn btn-primary" disabled={progress !== null}>
+          <button key="submit" type="submit" className="btn btn-primary" disabled={progress !== null}>
             {progress !== null ? t("sending", { p: progress }) : t("submit")}
           </button>
         )}

@@ -15,6 +15,41 @@
       "when": 1797084963061,
       "tag": "0001_search",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797084964061,
+      "tag": "0002_admin_mfa",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797084965061,
+      "tag": "0003_mail",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797084966061,
+      "tag": "0004_contacts",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797084967061,
+      "tag": "0005_login_ip",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797084968061,
+      "tag": "0006_video",
+      "breakpoints": true
     }
   ]
 }

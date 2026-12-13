@@ -80,7 +80,7 @@ export function NightMap({ lights, events, locale }: { lights: NightLight[]; eve
   const [playing, setPlaying] = useState(false);
   const [played, setPlayed] = useState(false);
   const [sound, setSound] = useState(false);
-  const [instant, setInstant] = useState(false);
+  const intro = useRef<HTMLElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
 
   const dayRef = useRef(LAST);
@@ -98,14 +98,11 @@ export function NightMap({ lights, events, locale }: { lights: NightLight[]; eve
       .then((r) => r.json())
       .then((g: Geo) => alive && setGeo(geoToPaths(g)))
       .catch(() => {});
-    // the opening sequence plays once per visit, and never under reduced motion
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let seen = false;
+    // Avoid a second render on repeat visits. CSS handles reduced motion.
     try {
-      seen = sessionStorage.getItem("athar_intro") === "1";
+      if (sessionStorage.getItem("athar_intro") === "1") intro.current?.setAttribute("data-seen", "");
       sessionStorage.setItem("athar_intro", "1");
     } catch {}
-    if (reduced || seen) setInstant(true);
     return () => {
       alive = false;
     };
@@ -183,7 +180,6 @@ export function NightMap({ lights, events, locale }: { lights: NightLight[]; eve
   function togglePlay() {
     if (playing) return setPlaying(false);
     setPlayed(true);
-    setInstant(true);
     if (dayRef.current >= LAST) {
       setSelected(null);
       setDay(0);
@@ -222,21 +218,21 @@ export function NightMap({ lights, events, locale }: { lights: NightLight[]; eve
 
   const nameOf = (p: NightLight) => (locale === "ar" ? p.nameAr : p.nameFr || p.nameAr);
   const placeOf = (p: NightLight) => (locale === "ar" ? p.placeAr : p.placeFr || p.placeAr);
-  const delay = (s: number) => (instant ? "0s" : `${s}s`);
+  const delay = (s: number) => (played ? "0s" : `${s}s`);
 
   return (
-    <section className="relative isolate overflow-hidden" aria-labelledby="night-title">
+    <section ref={intro} className="home-intro relative isolate overflow-hidden" aria-labelledby="night-title">
       <div className="hero-stone" aria-hidden />
       <div className="page grid grid-cols-[minmax(0,1fr)] items-center gap-x-14 gap-y-6 py-8 lg:min-h-[min(calc(100dvh-7.5rem),52rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:py-10">
         {/* words and the 29 days */}
         <div className="max-w-[38rem]">
           <h1 id="night-title" className="hero-title display text-[2.2rem] leading-[1.4] text-ink sm:text-5xl lg:text-[3.4rem] lg:leading-[1.35]">
-            <span className="fade-in block" style={{ animationDelay: delay(0.4) }}>{t("line1")}</span>
-            <span className="fade-in block" style={{ animationDelay: delay(2.8), animationDuration: "2.2s" }}><span className="red-lacquer">{t("line2")}</span></span>
+            <span className="fade-in block" style={{ animationDelay: delay(0) }}>{t("line1")}</span>
+            <span className="fade-in block" style={{ animationDelay: delay(0.08), animationDuration: "0.45s" }}><span className="red-lacquer">{t("line2")}</span></span>
           </h1>
-          <p className="hero-lede fade-in mt-4 text-[1.05rem] leading-[1.9] text-ink" style={{ animationDelay: delay(5) }}>{t("intro")}</p>
+          <p className="hero-lede fade-in mt-4 text-[1.05rem] leading-[1.9] text-ink" style={{ animationDelay: delay(0.12) }}>{t("intro")}</p>
 
-          <div className="card fade-in mt-6 p-5" style={{ animationDelay: delay(5.2) }}>
+          <div className="card fade-in mt-6 p-5" style={{ animationDelay: delay(0.16) }}>
             <div className="flex items-end justify-between gap-4">
               <div>
                 <p className="eyebrow">{t("daysTitle")} · {t("dayOf", { n: day + 1 })}</p>
@@ -263,7 +259,6 @@ export function NightMap({ lights, events, locale }: { lights: NightLight[]; eve
               onChange={(e) => {
                 setPlaying(false);
                 setPlayed(true);
-                setInstant(true);
                 setDay(Number(e.target.value));
               }}
               aria-valuetext={formatDate(iso, locale)}
@@ -301,7 +296,7 @@ export function NightMap({ lights, events, locale }: { lights: NightLight[]; eve
         </div>
 
         {/* the map */}
-        <div className="glass fade-in rounded-[28px] p-4 sm:p-5" style={{ animationDelay: delay(4.6), animationDuration: "2.4s" }}>
+        <div className="glass fade-in rounded-[28px] p-4 sm:p-5" style={{ animationDelay: delay(0.18), animationDuration: "0.55s" }}>
           <svg
             viewBox={`-12 -12 ${W + 24} ${H + 24}`}
             className="mx-auto h-auto max-h-[calc(100dvh-12rem)] w-full max-w-[22rem] lg:max-w-none"
@@ -337,9 +332,7 @@ export function NightMap({ lights, events, locale }: { lights: NightLight[]; eve
                 const isSel = current?.id === p.id;
                 const appear = played
                   ? (p.order / Math.max(1, points.perDay.get(p.day) ?? 1)) * 0.8
-                  : instant
-                    ? i * 0.006
-                    : 5.6 + i * 0.022;
+                  : 0.25 + Math.min(i * 0.01, 0.5);
                 return (
                   <g
                     key={p.id}
