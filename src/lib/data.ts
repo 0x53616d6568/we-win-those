@@ -134,6 +134,31 @@ export async function getLights() {
 }
 export type Light = Awaited<ReturnType<typeof getLights>>[number];
 
+/* ------------------------------------------------------------------ the wall */
+
+/**
+ * Every published name, as carved on the wall of names: in the order they fell,
+ * so the wall reads like the 29 days. `carvedAt` is when the record entered the
+ * archive, which is what makes a newly added name appear freshly carved.
+ */
+export async function getWall() {
+  return db
+    .select({
+      id: martyrs.publicId,
+      nameAr: sql<string>`${martyrs.firstNameAr} || ' ' || ${martyrs.lastNameAr}`,
+      nameFr: sql<string>`trim(${martyrs.firstNameFr} || ' ' || ${martyrs.lastNameFr})`,
+      date: martyrs.deathDate,
+      regionAr: regions.nameAr,
+      regionFr: regions.nameFr,
+      carvedAt: martyrs.createdAt,
+    })
+    .from(martyrs)
+    .leftJoin(regions, eq(regions.id, martyrs.regionId))
+    .where(published)
+    .orderBy(asc(martyrs.deathDate), asc(martyrs.id));
+}
+export type WallName = Awaited<ReturnType<typeof getWall>>[number];
+
 /* ------------------------------------------------------------------ records */
 
 export async function getMartyr(publicId: string) {

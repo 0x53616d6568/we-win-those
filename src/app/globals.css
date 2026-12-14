@@ -41,38 +41,39 @@
  *   flame* = primary action (olive), gold* = archival accent (ember),
  *   danger = correction / demonstration notices.
  *
- * Measured contrast on the paper ground (#f6f1e8):
- *   ink 12.5:1 · ink-2 8.3:1 · mute 5.3:1 · flame 5.1:1 · flame-2 7.6:1
- *   gold-ink 5.9:1 · danger 5.3:1 · white on flame 5.7:1 — all pass AA.
- *   line-strong (form-field borders) 3.3:1 on panel — passes non-text contrast.
+ * Palette of the original Athar identity: cream ground, ink, Tunisian crimson, gold.
+ * Measured on #fffdf9: ink 17.4:1, ink-2 9.7:1, mute 5.5:1, crimson 5.8:1,
+ * crimson-2 8.2:1, gold-ink 6.7:1; white on crimson 5.9:1 — all pass AA.
+ * Gold (#c9a24a) is never used for text.
  */
 @theme {
-  --color-night: #f6f1e8;
-  --color-night-2: #efe7da;
-  --color-panel: #fdfaf5;
-  --color-panel-2: #f5eee3;
-  --color-line: #e4dacb;
-  --color-line-strong: #938878;
-  --color-ink: #2e2b26;
-  --color-ink-2: #4a463e;
-  --color-mute: #6a6358;
-  --color-flame: #5d6b51;
-  --color-flame-2: #45503b;
-  --color-flame-soft: #e7eadf;
-  --color-ember: #8a5a3b;
-  --color-gold: #c39a72;
-  --color-gold-ink: #7a5535;
-  --color-gold-soft: #f3e7d8;
-  --color-danger: #a2473e;
-  --color-ok: #3f6b4f;
+  --color-night: #fffdf9;
+  --color-night-2: #faf4ec;
+  --color-panel: #ffffff;
+  --color-panel-2: #fdf6ee;
+  --color-line: #eadfd1;
+  --color-line-strong: #938476;
+  --color-ink: #1f1715;
+  --color-ink-2: #4d413c;
+  --color-mute: #72655e;
+  --color-flame: #c8102e;
+  --color-flame-2: #9d0c23;
+  --color-flame-soft: #fbecee;
+  --color-ember: #8a6416;
+  --color-gold: #c9a24a;
+  --color-gold-ink: #78550e;
+  --color-gold-soft: #f4e9cf;
+  --color-danger: #b3261e;
+  --color-ok: #2e7d4f;
   --font-sans: "Readex", "Plex Arabic", system-ui, "Segoe UI", Tahoma, sans-serif;
-  --font-display: "Amiri", "Readex", Georgia, serif;
+  /* Kufic headings, as carved at Kairouan; Cinzel inscriptional capitals for Latin. */
+  --font-display: "Reem Kufi", "Cinzel", "Readex", Georgia, serif;
 
   /* Softness: rounded but never pill-shaped, shadows diffuse and warm. */
   --radius-soft: 0.75rem;
   --radius-card: 1.125rem;
-  --shadow-soft: 0 1px 2px rgb(74 56 36 / 0.04), 0 10px 30px -18px rgb(74 56 36 / 0.22);
-  --shadow-lift: 0 2px 4px rgb(74 56 36 / 0.05), 0 18px 40px -20px rgb(74 56 36 / 0.3);
+  --shadow-soft: 0 1px 2px rgb(74 40 30 / 0.04), 0 10px 30px -18px rgb(74 40 30 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(74 40 30 / 0.05), 0 18px 40px -20px rgb(74 40 30 / 0.3);
   --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
   --font-hand: "Aref Ruqaa", "Cormorant", "Reem Kufi", Georgia, serif;
 }
@@ -99,7 +100,7 @@ body {
 }
 html[dir="ltr"] body { line-height: 1.7; }
 
-::selection { background: color-mix(in srgb, var(--color-flame) 22%, transparent); }
+::selection { background: color-mix(in srgb, var(--color-gold) 35%, transparent); }
 
 /* A visible, consistent focus ring on every interactive element. */
 :focus-visible {
@@ -114,8 +115,8 @@ html[dir="ltr"] body { line-height: 1.7; }
   .page { width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: 1.25rem; }
   .page-narrow { width: 100%; max-width: 47rem; margin-inline: auto; padding-inline: 1.25rem; }
 
-  .display { font-family: var(--font-display); font-weight: 700; line-height: 1.5; letter-spacing: 0; color: var(--color-ink); }
-  html[dir="ltr"] .display { letter-spacing: 0; line-height: 1.25; }
+  .display { font-family: var(--font-display); font-weight: 700; line-height: 1.45; letter-spacing: 0; color: var(--color-ink); text-wrap: balance; }
+  html[dir="ltr"] .display { letter-spacing: 0.03em; line-height: 1.2; }
   .eyebrow { color: var(--color-gold-ink); font-size: 0.86rem; font-weight: 600; letter-spacing: 0.01em; }
   html[dir="ltr"] .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem; }
   .lede { color: var(--color-ink-2); font-size: 1.15rem; line-height: 1.85; }
@@ -138,8 +139,8 @@ html[dir="ltr"] body { line-height: 1.7; }
     border: 1px solid transparent; cursor: pointer;
     transition: background-color 0.25s var(--ease-soft), border-color 0.25s var(--ease-soft), color 0.25s var(--ease-soft), box-shadow 0.25s var(--ease-soft);
   }
-  .btn-primary { background: var(--color-flame); border-color: var(--color-flame); color: #fff; box-shadow: 0 6px 16px -10px rgb(69 80 59 / 0.6); }
-  .btn-primary:hover { background: var(--color-flame-2); border-color: var(--color-flame-2); color: #fff; box-shadow: 0 10px 22px -12px rgb(69 80 59 / 0.7); }
+  .btn-primary { background: var(--color-flame); border-color: var(--color-flame); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 18px -10px rgb(160 12 37 / 0.65); }
+  .btn-primary:hover { background: var(--color-flame-2); border-color: var(--color-flame-2); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 12px 24px -12px rgb(160 12 37 / 0.75); }
   .btn-ghost { border-color: var(--color-line); color: var(--color-ink); background: var(--color-panel); }
   .btn-ghost:hover { border-color: color-mix(in srgb, var(--color-flame) 50%, var(--color-line)); color: var(--color-flame-2); background: var(--color-flame-soft); }
   .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
@@ -184,7 +185,7 @@ html[dir="ltr"] body { line-height: 1.7; }
   .glow { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-gold) 55%, transparent)); }
 
   /* A hairline of olive and ember: the only place the two meet at full strength. */
-  .flag-band { height: 3px; background: var(--color-gold); opacity: 0.7; }
+  .flag-band { height: 3px; background: var(--color-flame); border-bottom: 1px solid var(--color-gold); }
 
   .hand { font-family: var(--font-hand); }
   html[dir="ltr"] .hand { font-style: italic; }
@@ -210,13 +211,371 @@ label:has(input.sr-only:focus-visible) {
   outline-offset: 3px;
 }
 
-/* ------------------------------------------------------------------ loom */
-/* Rows are woven in one after another, once; reduced motion shows the finished textile. */
-@keyframes weave-in { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
-.loom-row { animation: weave-in 0.6s var(--ease-soft) backwards; }
-.loom-focus .loom-stitch { opacity: 0.32; }
-.loom-me path { filter: drop-shadow(0 0 2px rgb(122 79 51 / 0.45)); }
-html[data-a11y-contrast="high"] .loom-focus .loom-stitch { opacity: 0.6; }
+/* ------------------------------------------------------------------ wall */
+/*
+ * The wall of names: an old medina wall of sandstone (kadhal) laid in courses,
+ * lime mortar between the stones, every name carved in Kairouan Kufic.
+ * Measured: carved names #46372a ≥ 6.5:1 and dates #5b4834 ≥ 4.9:1 on every stone tint.
+ */
+.wall {
+  --stone-a: #ddd0b6; --stone-b: #d6c7aa; --stone-c: #e3d7bf; --stone-d: #d2c2a3;
+  --carve: #46372a; --carve-2: #5b4834;
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 6px;
+  border-radius: 6px;
+  background-color: #b6a483;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .14 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  box-shadow: inset 0 2px 6px rgb(60 44 26 / 0.25);
+}
+.stone-slot { flex: 1 1 auto; display: flex; min-width: min(100%, 10.5rem); content-visibility: auto; contain-intrinsic-size: auto 5.25rem; }
+.wall .stone-slot:nth-child(7n + 3) { flex-grow: 2.2; }
+.wall .stone-slot:nth-child(11n + 6) { flex-grow: 1.6; }
+
+.stone {
+  position: relative; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0.15rem;
+  min-height: 5.25rem; padding: 0.85rem 1.1rem 0.75rem;
+  background-color: var(--stone-a);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .14 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .28 0 0 0 0 .17 0 0 0 .5 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  background-size: 180px 180px, 420px 420px;
+  border-radius: 3px 5px 4px 6px;
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 250 236 / 0.6),
+    inset 0 -2px 0 rgb(70 50 30 / 0.2),
+    inset 0 0 18px rgb(110 86 52 / 0.16);
+  color: var(--carve);
+  text-align: center;
+  transition: background-color 0.4s var(--ease-soft), box-shadow 0.4s var(--ease-soft);
+}
+.stone-g1 { background-color: var(--stone-b); border-radius: 5px 3px 6px 4px; background-position: 60px 40px, 120px 0; }
+.stone-g2 { background-color: var(--stone-c); border-radius: 4px 6px 3px 5px; background-position: 20px 90px, 0 200px; }
+.stone-g3 { background-color: var(--stone-d); border-radius: 6px 4px 5px 3px; background-position: 110px 10px, 260px 80px; }
+.stone:hover { background-color: #e8ddc8; box-shadow: inset 0 1.5px 0 rgb(255 250 236 / 0.75), inset 0 -2px 0 rgb(70 50 30 / 0.22), inset 0 0 22px rgb(110 86 52 / 0.12); }
+.stone:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 2px; }
+.stone-lg { box-shadow: inset 0 1.5px 0 rgb(255 250 236 / 0.6), inset 0 -2px 0 rgb(70 50 30 / 0.2), 0 0 0 3px var(--color-gold); }
+/* Arriving from a record: the person's stone is lit and ringed so it can be found at once. */
+.stone:target { background-color: #f1e9d8; outline: 3px solid var(--carve); outline-offset: -3px; }
+
+/* Carving: light catches the lower lip of the cut, shadow sits in the upper edge. */
+.carved {
+  font-family: "Reem Kufi", "Cinzel", var(--font-display);
+  font-weight: 700; font-size: 1.28rem; line-height: 1.45; letter-spacing: 0; overflow-wrap: anywhere;
+  color: var(--carve);
+  text-shadow: 0 1px 0 rgb(255 249 234 / 0.75), 0 -1px 0 rgb(48 34 20 / 0.35);
+}
+.carved-latin { font-family: "Cinzel", Georgia, serif; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--carve); text-shadow: 0 1px 0 rgb(255 249 234 / 0.6); }
+.carved-small { font-size: 0.82rem; color: var(--carve-2); text-shadow: 0 1px 0 rgb(255 249 234 / 0.6); }
+.stone-lg { min-height: 8rem; padding: 1.4rem 1.8rem; }
+.stone-lg .carved { font-size: 2rem; }
+.stone-lg .carved-latin { font-size: 1rem; }
+/* Phones: two stones per course. */
+@media (max-width: 520px) {
+  .stone-slot { flex: 1 1 40%; min-width: 0; }
+  .stone { min-height: 4.6rem; padding: 0.65rem 0.6rem; }
+  .carved { font-size: 1.06rem; }
+  .carved-small { font-size: 0.74rem; display: flex; flex-direction: column; line-height: 1.5; }
+  .carved-sep { display: none; }
+}
+
+/* A name added to the register: pale, newly cut stone, carved once by the chisel. */
+.stone-fresh { background-color: #ece3d1; }
+.stone-new {
+  position: absolute; inset-block-start: 0.4rem; inset-inline-end: 0.55rem;
+  font-size: 0.72rem; font-weight: 600; color: #6f4c2e;
+}
+@keyframes chisel-rtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
+@keyframes chisel-ltr { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+html[dir="rtl"] .stone-fresh .carved { animation: chisel-rtl 2.4s steps(14, end) 0.3s backwards; }
+html[dir="ltr"] .stone-fresh .carved { animation: chisel-ltr 2.4s steps(14, end) 0.3s backwards; }
+
+/* ---------------------------------------------------------------- wall of names (wall page) */
+/*
+ * The wall of names as a Tunisian memorial in its garden, built as a true 3D
+ * scene (CSS, static: nothing moves while scrolling). A camera slightly above
+ * the wall looks at a limestone pavilion standing forward of two curved wings.
+ * Each wing is two stone facets turned toward the visitor, with a cap, a
+ * projecting cornice, cobalt tiles, a carved frieze, an engraved panel of two
+ * columns, pilasters standing proud at the joints, and a bench in front. Steps
+ * before the pavilion, a paved ground receding to the horizon, cypresses,
+ * pots, lanterns and wreaths. Every face of the scene is sized in u, 1/1900 of
+ * the scene's width, so the monument scales as one object.
+ * Every name is engraved alike: Amiri bold #2f2007 on the panel stone #f6efe1
+ * (>= 13:1), Latin #57401c (>= 8:1), dates #5a3a0c (>= 8:1); both wings are lit
+ * the same. Under 1500px the monument is laid flat.
+ * Stone and paving: Poly Haven CC0 sandstone_blocks_08 (public/wall/tex);
+ * everything else in public/wall is drawn for Athar.
+ */
+.wall-stage { container-type: inline-size; padding-bottom: 3rem; }
+
+.m3-view {
+  --u: calc((min(100cqw, 2300px) - 32px) / 1900);
+  --ashlar: url("/wall/tex/ashlar.webp") 0 0 / calc(270 * var(--u)) auto;
+  --moulding: #f1e6cd;
+  --top: 40;
+  --fore: 170;
+  --ground-y: calc((var(--top) + var(--rise) + var(--wall-h)) * var(--u));
+  position: relative; overflow: clip;
+  perspective: calc(3200 * var(--u));
+  perspective-origin: 50% calc(-160 * var(--u));
+  background:
+    radial-gradient(ellipse 34% 7% at 20% 10%, rgb(255 255 255 / 0.5), transparent 70%),
+    radial-gradient(ellipse 26% 5% at 78% 17%, rgb(255 255 255 / 0.38), transparent 70%),
+    linear-gradient(180deg, #5f93c6 0%, #8db7dd 22%, #bcd5e8 42%, #e2e6e0 58%, #efe6d4 70%);
+}
+.m3-stage {
+  position: relative;
+  width: calc(1900 * var(--u)); margin-inline: auto;
+  height: calc((var(--top) + var(--rise) + var(--wall-h) + var(--fore)) * var(--u));
+  transform-style: preserve-3d;
+}
+.m3-stage * { box-sizing: border-box; }
+
+/* The paved ground: one plane from far behind the wall to the visitor's feet. */
+.m3-ground {
+  position: absolute; top: var(--ground-y); left: calc(50% - 2600 * var(--u));
+  width: calc(5200 * var(--u)); height: calc(1700 * var(--u));
+  transform-origin: 50% 0;
+  transform: translateZ(calc(-1000 * var(--u))) rotateX(90deg);
+  background:
+    linear-gradient(180deg, #e4ddcc 0%, rgb(228 221 204 / 0) 30%, rgb(110 84 46 / 0) 62%, rgb(110 84 46 / 0.12) 100%),
+    url("/wall/tex/paving.webp") 50% 0 / calc(150 * var(--u)) auto,
+    #cdb994;
+}
+
+.m3-cypress, .m3-bush { position: absolute; bottom: calc(var(--fore) * var(--u)); width: auto; }
+.m3-cypress { height: calc(920 * var(--u)); filter: drop-shadow(6px 8px 10px rgb(30 40 20 / 0.25)); }
+.m3-cypress-l { left: calc(50% - 905 * var(--u)); transform: translateZ(calc(40 * var(--u))) translateX(-50%); }
+.m3-cypress-r { left: calc(50% + 905 * var(--u)); transform: translateZ(calc(40 * var(--u))) translateX(-50%); }
+.m3-bush { height: calc(120 * var(--u)); }
+.m3-bush-l { left: calc(50% - 850 * var(--u)); transform: translateZ(calc(330 * var(--u))) translateX(-50%); }
+.m3-bush-r { left: calc(50% + 850 * var(--u)); transform: translateZ(calc(330 * var(--u))) translateX(-50%) scaleX(-1); }
+
+/* ---------- the pavilion: a block of stone standing forward of the wings */
+.m3-pavilion {
+  position: absolute; top: calc(var(--top) * var(--u)); left: calc(50% - var(--pav) / 2 * var(--u));
+  width: calc(var(--pav) * var(--u)); height: calc((var(--rise) + var(--wall-h)) * var(--u));
+  transform-style: preserve-3d;
+  transform: translateZ(calc(40 * var(--u)));
+}
+.m3-pav-front {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center;
+  padding: calc(24 * var(--u)) calc(22 * var(--u)) 0;
+  text-align: center;
+  background: var(--ashlar), #ead9b9;
+  border-radius: 50% 50% 0 0 / calc(130 * var(--u)) calc(130 * var(--u)) 0 0;
+  box-shadow: inset 0 0 0 calc(8 * var(--u)) var(--moulding), inset 0 0 0 calc(9.5 * var(--u)) rgb(150 115 60 / 0.45);
+}
+.m3-pav-side { position: absolute; top: calc(110 * var(--u)); bottom: 0; width: calc(70 * var(--u)); background: var(--ashlar), #cdb48a; box-shadow: inset 0 0 0 999px rgb(90 60 20 / 0.18); }
+.m3-pav-side-l { left: 0; transform-origin: 0 50%; transform: rotateY(90deg); }
+.m3-pav-side-r { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.m3-crown { width: calc(220 * var(--u)); height: auto; margin-top: calc(6 * var(--u)); }
+.m3-title {
+  margin: calc(2 * var(--u)) 0 0;
+  font-family: "Amiri", "Cinzel", serif; font-weight: 700;
+  font-size: calc(54 * var(--u)); line-height: 1.2;
+  color: #3a2709;
+  text-shadow: 0 1.5px 0 rgb(255 252 240 / 0.95), 0 -1px 0 rgb(90 60 20 / 0.35);
+}
+html:not([lang="ar"]) .m3-title { font-family: "Cinzel", serif; font-size: calc(31 * var(--u)); line-height: 1.15; letter-spacing: 0.02em; text-wrap: balance; }
+.m3-subtitle { margin: 0; font-family: "Cinzel", "Amiri", serif; font-weight: 700; font-size: calc(19 * var(--u)); letter-spacing: 0.06em; color: #4d3410; text-shadow: 0 1px 0 rgb(255 252 240 / 0.9); }
+html:not([lang="ar"]) .m3-subtitle { font-family: "Amiri", serif; font-size: calc(27 * var(--u)); letter-spacing: 0; }
+.m3-years { margin: calc(2 * var(--u)) 0 calc(10 * var(--u)); font-family: "Cinzel", serif; font-weight: 600; font-size: calc(17 * var(--u)); letter-spacing: 0.14em; color: #4d3410; text-shadow: 0 1px 0 rgb(255 252 240 / 0.9); }
+.m3-demo, .m3-plaque {
+  background: #fbf6ea;
+  border: 1px solid #c4ae84;
+  border-radius: 2px;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 0 rgb(255 252 240 / 0.8), 0 2px 4px rgb(80 55 20 / 0.3);
+}
+.m3-demo { display: flex; flex-direction: column; width: 100%; margin: 0; padding: calc(6 * var(--u)) calc(10 * var(--u)); font-size: calc(13 * var(--u)); font-weight: 600; line-height: 1.35; color: #4d3410; }
+.m3-niche {
+  position: relative; flex: none;
+  display: flex; align-items: flex-end; justify-content: center;
+  width: 100%; aspect-ratio: 5 / 7.4;
+  margin-top: calc(18 * var(--u)); padding: calc(28 * var(--u)) calc(18 * var(--u)) 0;
+  border: calc(10 * var(--u)) solid var(--moulding); border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 30% 30% 0 0;
+  background: radial-gradient(ellipse 70% 55% at 50% 35%, #ecdec2, #d8c49d 70%, #c6ae84);
+  box-shadow: inset 0 calc(16 * var(--u)) calc(30 * var(--u)) rgb(70 45 10 / 0.5), inset 0 0 0 1px rgb(150 115 60 / 0.5);
+}
+.m3-niche::before, .m3-niche::after {
+  content: ""; position: absolute; bottom: 0; width: calc(16 * var(--u)); height: 62%;
+  background: linear-gradient(90deg, #cdb98f, #fbf3e2 45%, #d9c7a2);
+  border-top: calc(10 * var(--u)) solid #ebdcbc;
+  box-shadow: 0 -2px 0 rgb(150 115 60 / 0.4), 1px 0 3px rgb(70 45 10 / 0.3);
+}
+.m3-niche::before { left: calc(6 * var(--u)); }
+.m3-niche::after { right: calc(6 * var(--u)); }
+.m3-niche img { position: relative; width: 94%; height: auto; max-height: 100%; object-fit: contain; object-position: bottom; }
+.m3-dado {
+  flex: 1; width: calc(100% + 24 * var(--u)); min-height: calc(30 * var(--u));
+  border-top: calc(12 * var(--u)) solid var(--moulding);
+  background: url("/wall/stucco.svg") 50% 0 / calc(80 * var(--u)), #e4d3b0;
+  box-shadow: inset 0 3px 6px -2px rgb(70 45 10 / 0.35), inset 0 0 18px rgb(120 86 40 / 0.25), 0 -1px 0 rgb(150 115 60 / 0.45);
+}
+
+/* Two steps before the pavilion, each a box with a lit top. */
+.m3-steps { position: absolute; left: 0; right: 0; bottom: 0; height: calc(44 * var(--u)); transform-style: preserve-3d; }
+.m3-step { position: absolute; height: calc(22 * var(--u)); transform-style: preserve-3d; background: linear-gradient(#e3d3b2, #cdb790); box-shadow: inset 0 -2px 3px rgb(60 40 10 / 0.25); }
+.m3-step i { position: absolute; left: 0; right: 0; top: 0; transform-origin: 50% 0; transform: rotateX(-90deg); background: var(--ashlar), #f2e7d0; box-shadow: inset 0 0 0 999px rgb(255 250 238 / 0.35); }
+.m3-step-1 { bottom: 0; left: calc(-40 * var(--u)); right: calc(-40 * var(--u)); transform: translateZ(calc(76 * var(--u))); }
+.m3-step-1 i { height: calc(76 * var(--u)); }
+.m3-step-2 { bottom: calc(22 * var(--u)); left: calc(-14 * var(--u)); right: calc(-14 * var(--u)); transform: translateZ(calc(38 * var(--u))); }
+.m3-step-2 i { height: calc(38 * var(--u)); }
+.m3-pot { position: absolute; bottom: 0; height: calc(120 * var(--u)); width: auto; filter: drop-shadow(4px 6px 6px rgb(40 25 5 / 0.35)); }
+.m3-pot-l { left: calc(-40 * var(--u)); transform: translateZ(calc(95 * var(--u))) translateX(-50%); }
+.m3-pot-r { right: calc(-40 * var(--u)); transform: translateZ(calc(95 * var(--u))) translateX(50%); }
+
+/* ---------- the wings: four facets on a curve, each a slab of stone */
+.m3-wall { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; transform-style: preserve-3d; }
+.m3-facet {
+  position: absolute;
+  top: calc((var(--top) + var(--rise)) * var(--u));
+  left: calc(50% + (var(--x) - var(--fw) / 2) * var(--u));
+  width: calc(var(--fw) * var(--u)); height: calc(var(--wall-h) * var(--u));
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--z) * var(--u))) rotateY(var(--r));
+}
+/* the top of the wall, seen from the camera above */
+.m3-cap {
+  position: absolute; top: 0; left: calc(-6 * var(--u)); right: calc(-6 * var(--u)); height: calc(64 * var(--u));
+  transform-origin: 50% 0; transform: translateZ(calc(20 * var(--u))) rotateX(-90deg);
+  background: var(--ashlar), #f3e8d1; box-shadow: inset 0 0 0 999px rgb(255 250 238 / 0.4);
+}
+.m3-end { position: absolute; top: 0; bottom: 0; width: calc(44 * var(--u)); background: var(--ashlar), #cdb48a; box-shadow: inset 0 0 0 999px rgb(90 60 20 / 0.2); }
+.m3-right .m3-end { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.m3-left .m3-end { left: 0; transform-origin: 0 50%; transform: rotateY(90deg); }
+
+.m3-front {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  padding: 0 calc(17 * var(--u)) calc(124 * var(--u));
+  background: var(--ashlar), #e9d8b6;
+  box-shadow: inset 0 calc(-16 * var(--u)) calc(22 * var(--u)) calc(-12 * var(--u)) rgb(70 45 10 / 0.35);
+  transform-style: preserve-3d;
+}
+/* the cornice stands 20u proud of the face; its underside is in shade */
+.m3-cornice {
+  position: relative; flex: none; height: calc(30 * var(--u));
+  margin-inline: calc(-22 * var(--u));
+  transform-style: preserve-3d; transform: translateZ(calc(20 * var(--u)));
+  background: linear-gradient(#fdf6e7, #e8d8b6 45%, #c5ae86);
+  box-shadow: inset 0 -2px 0 rgb(120 90 45 / 0.35);
+}
+.m3-cornice i { position: absolute; left: 0; right: 0; top: 100%; height: calc(20 * var(--u)); transform-origin: 50% 0; transform: rotateX(-90deg); background: #b59c72; }
+.m3-tiles { flex: none; height: calc(38 * var(--u)); margin: calc(8 * var(--u)) calc(-2 * var(--u)) 0; background: url("/wall/tiles.svg") 0 0 / auto 100% repeat-x; border-block: calc(4 * var(--u)) solid var(--moulding); box-shadow: inset 0 calc(5 * var(--u)) calc(6 * var(--u)) rgb(20 30 60 / 0.4), 0 1px 0 rgb(150 115 60 / 0.4); }
+.m3-frieze { flex: none; height: calc(38 * var(--u)); margin-block: calc(8 * var(--u)) calc(10 * var(--u)); background: url("/wall/stucco.svg") 50% 50% / auto 100% repeat-x, #e9dabb; border: 1px solid rgb(150 115 60 / 0.5); box-shadow: inset 1px 1px 0 rgb(255 252 240 / 0.8), inset 0 0 14px rgb(120 86 40 / 0.3); }
+
+/* the engraved panel, sunk into the face, two columns of names */
+.m3-panel {
+  flex: 1; display: flex; gap: calc(6 * var(--u));
+  padding: calc(12 * var(--u)) calc(4 * var(--u));
+  background: linear-gradient(rgb(80 55 20 / 0.2), transparent calc(14 * var(--u))), #f6efe1;
+  border: 1px solid rgb(150 115 60 / 0.55);
+  box-shadow: inset calc(3 * var(--u)) calc(3 * var(--u)) calc(6 * var(--u)) rgb(80 55 20 / 0.28), inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 rgb(255 252 240 / 0.7);
+}
+.m3-col { flex: 1 1 auto; min-width: 0; }
+.m3-col + .m3-col { border-inline-start: 1px solid rgb(150 115 60 / 0.3); padding-inline-start: calc(4 * var(--u)); }
+
+/* pilasters stand 10u proud at the joints, with their sides */
+.m3-pilaster {
+  position: absolute; top: calc(30 * var(--u)); bottom: 0; width: calc(18 * var(--u));
+  transform-style: preserve-3d; transform: translateZ(calc(8 * var(--u)));
+  background: linear-gradient(90deg, rgb(255 250 236 / 0.35), transparent 40%, rgb(90 60 20 / 0.12)), var(--ashlar), #eadbbd;
+  box-shadow: inset 0 calc(10 * var(--u)) 0 var(--moulding), inset 0 calc(-12 * var(--u)) 0 #dcc7a0;
+}
+.m3-pilaster::before, .m3-pilaster::after { content: ""; position: absolute; top: 0; bottom: 0; width: calc(8 * var(--u)); background: var(--ashlar), #cbb185; box-shadow: inset 0 0 0 999px rgb(80 55 20 / 0.22); }
+.m3-pilaster::before { left: 0; transform-origin: 0 50%; transform: rotateY(90deg); }
+.m3-pilaster::after { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+.m3-right .m3-pilaster { right: calc(-9 * var(--u)); }
+.m3-left .m3-pilaster { left: calc(-9 * var(--u)); }
+
+/* the bench: a box along the foot, with its lit top */
+.m3-bench {
+  position: absolute; left: calc(22 * var(--u)); right: calc(22 * var(--u)); bottom: 0; height: calc(46 * var(--u));
+  transform-style: preserve-3d; transform: translateZ(calc(58 * var(--u)));
+  background: var(--ashlar), #dcc8a1;
+  box-shadow: inset 0 calc(6 * var(--u)) 0 var(--moulding), inset 0 calc(-12 * var(--u)) calc(14 * var(--u)) calc(-8 * var(--u)) rgb(60 40 10 / 0.4);
+}
+.m3-bench > i { position: absolute; left: 0; right: 0; top: 0; height: calc(58 * var(--u)); transform-origin: 50% 0; transform: rotateX(-90deg); background: var(--ashlar), #f2e7d0; box-shadow: inset 0 0 0 999px rgb(255 250 238 / 0.35); }
+.m3-lantern { position: absolute; bottom: 100%; left: 50%; height: calc(70 * var(--u)); width: auto; transform: translateZ(calc(-28 * var(--u))) translateX(-50%); filter: drop-shadow(0 3px 3px rgb(50 30 5 / 0.35)); }
+.m3-wreath { position: absolute; bottom: calc(4 * var(--u)); left: 50%; height: calc(82 * var(--u)); width: auto; transform: translateZ(calc(3 * var(--u))) translateX(-50%); }
+
+/* ---------- the names */
+.m3-day { margin: 0; }
+.m3-plaque {
+  height: calc(22 * var(--u)); margin: 0 calc(4 * var(--u)) calc(8 * var(--u));
+  text-align: center; font-size: calc(12.5 * var(--u)); font-weight: 700; line-height: calc(20 * var(--u));
+  color: #5a3a0c; white-space: nowrap;
+}
+.m3-names { margin: 0; padding: 0; list-style: none; }
+.m3-names > li { height: calc(36 * var(--u)); }
+.m3-name { scroll-margin-block: 30vh; display: flex; align-items: baseline; gap: calc(4 * var(--u)); padding: calc(1 * var(--u)) calc(2 * var(--u)); border-radius: 2px; color: #2f2007; text-decoration: none; }
+.m3-no { flex: none; min-width: calc(16 * var(--u)); text-align: end; font-size: calc(11 * var(--u)); font-weight: 700; font-variant-numeric: tabular-nums; color: #6b4b1a; }
+.m3-text { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.m3-ar { font-family: "Amiri", serif; font-weight: 700; font-size: calc(18 * var(--u)); line-height: 1.12; white-space: nowrap; color: #2f2007; text-shadow: 0 1px 0 rgb(255 253 245 / 0.95), 0 -0.5px 0 rgb(90 60 20 / 0.25); }
+.m3-latin { font-size: calc(11.6 * var(--u)); line-height: 1.12; white-space: nowrap; color: #57401c; text-shadow: 0 1px 0 rgb(255 253 245 / 0.85); }
+.m3-name:hover .m3-ar { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.m3-name:focus-visible { outline: 3px solid var(--color-flame); outline-offset: 1px; }
+.m3-name:target { background: rgb(201 162 74 / 0.25); box-shadow: inset 0 0 0 2px #8a6416; }
+html[dir="rtl"] .m3-fresh .m3-ar { animation: chisel-rtl 2.4s steps(14, end) 0.3s backwards; }
+html[dir="ltr"] .m3-fresh .m3-ar { animation: chisel-ltr 2.4s steps(14, end) 0.3s backwards; }
+.m3-fresh .m3-no::before { content: ""; display: inline-block; width: 0.3rem; height: 0.3rem; margin-inline-end: 0.2rem; border-radius: 50%; background: var(--color-flame); vertical-align: middle; }
+
+/*
+ * With WebGL on wide screens, three.js draws the stone, light and garden
+ * (WallGL, wallScene.ts) in a canvas behind the stage; the stage keeps only
+ * its text, laid exactly on the stone drawn under it.
+ */
+.m3-gl { display: none; }
+.m3-view[data-gl] { background: #dfe4df; }
+.m3-view[data-gl] .m3-gl { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.m3-view[data-gl] :is(.m3-ground, .m3-cypress, .m3-bush, .m3-cap, .m3-end, .m3-pilaster, .m3-bench, .m3-cornice, .m3-tiles, .m3-frieze, .m3-pav-side, .m3-steps, .m3-pot, .m3-crown, .m3-niche, .m3-dado) { visibility: hidden; }
+.m3-view[data-gl] :is(.m3-front, .m3-pav-front, .m3-panel) { background: none; box-shadow: none; border-color: transparent; }
+
+.memorial-caption { max-width: 46rem; margin-top: 2rem; text-align: center; }
+.memorial-caption .lede { margin-inline: auto; }
+
+/* ---------- under 1400px: the pavilion, then the facets laid flat in a grid */
+@media (max-width: 1499.98px) {
+  .m3-view { --u: min(1px, calc((100cqw - 24px) / 370)); perspective: none; padding: 2rem 12px 2.5rem; background: linear-gradient(180deg, #8db7dd, #bcd5e8 18rem, #efe6d4 34rem); }
+  .m3-stage { width: auto; height: auto; display: flex; flex-direction: column; gap: 1.25rem; transform-style: flat; }
+  .m3-stage *, .m3-stage *::before, .m3-stage *::after { transform: none !important; transform-style: flat !important; }
+  .m3-ground, .m3-cypress, .m3-bush, .m3-cap, .m3-end, .m3-pilaster, .m3-pav-side, .m3-steps, .m3-pot, .m3-bench, .m3-cornice i { display: none; }
+  .m3-pavilion { position: relative; top: auto; left: auto; width: min(100%, 24rem); height: auto; margin-inline: auto; }
+  .m3-pav-front { position: relative; padding-bottom: 0; }
+  .m3-niche { width: min(100%, 14rem); }
+  .m3-dado { flex: none; height: 1.25rem; }
+  .m3-wall { position: static; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; width: 100%; max-width: 72rem; margin-inline: auto; }
+  .m3-facet { position: relative; top: auto; left: auto; width: auto; height: auto; }
+  .m3-front { position: relative; padding-bottom: calc(16 * var(--u)); }
+  .m3-cornice { margin-inline: calc(-16 * var(--u)); }
+  .m3-names > li { height: auto; min-height: calc(36 * var(--u)); }
+}
+@media (min-width: 840px) and (max-width: 1499.98px) { .m3-wall { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .m3-fresh .m3-ar { animation: none !important; } }
+html[data-a11y-motion="reduce"] .m3-fresh .m3-ar { animation: none !important; }
+
+html[data-a11y-contrast="high"] .m3-ground, html[data-a11y-contrast="high"] .m3-cypress, html[data-a11y-contrast="high"] .m3-bush, html[data-a11y-contrast="high"] .m3-pot, html[data-a11y-contrast="high"] .m3-bench img, html[data-a11y-contrast="high"] .m3-tiles, html[data-a11y-contrast="high"] .m3-frieze { visibility: hidden; }
+html[data-a11y-contrast="high"] .m3-view { background: #fff; }
+html[data-a11y-contrast="high"] .m3-front, html[data-a11y-contrast="high"] .m3-pav-front, html[data-a11y-contrast="high"] .m3-panel, html[data-a11y-contrast="high"] .m3-dado, html[data-a11y-contrast="high"] .m3-niche { background: #fff; box-shadow: none; border-color: #000; }
+html[data-a11y-contrast="high"] .m3-view * { color: #000; text-shadow: none; }
+html[data-a11y-contrast="high"] .m3-plaque, html[data-a11y-contrast="high"] .m3-demo { background: #fff; border: 2px solid #000; box-shadow: none; }
+
+/* The wall page opens on carved stone, faded into the cream ground. */
+
+/* The tablet of the latest names, under the day card. */
+.wall-tablet .wall { flex-direction: column; }
+.wall-tablet .stone { min-height: 4.4rem; padding-block: 0.6rem; }
+
+html[data-a11y-contrast="high"] .wall { background: #000; box-shadow: none; }
+html[data-a11y-contrast="high"] .stone,
+html[data-a11y-contrast="high"] .stone-fresh { background: #fff; box-shadow: none; color: #000; }
+html[data-a11y-contrast="high"] .carved,
+html[data-a11y-contrast="high"] .carved-small,
+html[data-a11y-contrast="high"] .carved-latin,
+html[data-a11y-contrast="high"] .stone-new { color: #000; text-shadow: none; }
+@media (forced-colors: active) {
+  .stone { border: 1px solid CanvasText; }
+}
 
 /* --------------------------------------------------- reading preferences */
 html[data-a11y-text="lg"] { font-size: 112.5%; }

@@ -1,0 +1,3 @@
+Textures in this folder come from Poly Haven (https://polyhaven.com), released under CC0 1.0
+(public domain): seaworn_sandstone_brick, sandstone_blocks_08, rectangular_paving, marble_tiles.
+Resized and converted to WebP for Athar. https://polyhaven.com/license

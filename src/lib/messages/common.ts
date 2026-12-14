@@ -13,6 +13,7 @@ const dict = {
   navMonuments: { ar: "النصب التذكارية", fr: "Mémoriaux", en: "Memorials" },
   navGallery: { ar: "المعرض", fr: "Galerie", en: "Gallery" },
   navTimeline: { ar: "رحلة الذاكرة", fr: "Parcours de la mémoire", en: "Memory journey" },
+  navWall: { ar: "جدار الأسماء", fr: "Le mur des noms", en: "The wall of names" },
   navWalk: { ar: "السير في الذاكرة", fr: "Marche de la mémoire", en: "Memory walk" },
   navCandle: { ar: "شمعة ذكرى", fr: "Bougie du souvenir", en: "Memorial candle" },
   navTestify: { ar: "شارك شهادة", fr: "Témoigner", en: "Share a testimony" },

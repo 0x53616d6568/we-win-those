@@ -6,13 +6,12 @@ import { CandleButton } from "@/components/CandleButton";
 import { Seal } from "@/components/Seal";
 import { PermalinkBlock } from "@/components/record/PermalinkBlock";
 import "@/components/record/record.css";
-import { Loom } from "@/components/weave/Loom";
-import { WovenBand } from "@/components/weave/WovenBand";
-import { getLights, getMartyr } from "@/lib/data";
-import { threadFor } from "@/lib/weave";
+import { Stone } from "@/components/wall/StoneWall";
+import { getMartyr, getTotals } from "@/lib/data";
 import { ageAt, formatDate, fullName, isLocale, pick, type Locale } from "@/lib/i18n";
 import { tCommon } from "@/lib/messages/common";
 import { tRecord } from "@/lib/messages/record";
+import { tWall } from "@/lib/messages/wall";
 
 export const dynamic = "force-dynamic";
 
@@ -73,9 +72,8 @@ export default async function RecordPage({ params }: Props) {
   const documents = m.gallery.filter((g) => g.kind !== "photo" && g.kind !== "portrait");
   const origin = await siteOrigin();
   const permalink = `${origin}/m/${m.publicId}`;
-  const thread = threadFor(m.region?.code);
-  const lights = await getLights();
-  const inWeave = lights.some((l) => l.id === m.publicId);
+  const tw = tWall(locale);
+  const { martyrs: onWall } = await getTotals();
   const citation = t("citation", { name, url: permalink, date: formatDate(new Date().toISOString(), locale) });
 
   const jsonLd = {
@@ -139,7 +137,6 @@ export default async function RecordPage({ params }: Props) {
             {m.deathDate && <span className="chip">{formatDate(m.deathDate, locale)}</span>}
             {m.isDemo && <span className="chip chip-flame">{tc("fictional")}</span>}
           </p>
-          <WovenBand dye={thread.dye} motif={thread.motif} className="mt-5 max-w-[15rem]" />
         </div>
       </header>
 
@@ -255,28 +252,29 @@ export default async function RecordPage({ params }: Props) {
         </section>
       )}
 
-      {inWeave && (
-        <section className="mt-12" aria-labelledby="thread-title">
-          <h2 id="thread-title" className="display text-2xl">{t("threadTitle")}</h2>
-          <div className="mt-4 grid items-start gap-6 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]">
-            <Link href={`/${locale}/timeline`} className="block rounded-2xl">
-              <Loom
-                locale={locale}
-                stitches={lights.map((l) => ({ id: l.id, date: l.date, region: l.region, glow: l.glow }))}
-                highlightId={m.publicId}
-                label={t("threadLabel", { name })}
-              />
-            </Link>
-            <p className="text-[1.02rem] leading-loose text-ink-2">
-              {t("threadBody", {
-                n: lights.length,
-                date: formatDate(m.deathDate, locale),
-                region: m.region ? pick(m.region, "name", locale) : deathPlace,
-              })}
-            </p>
-          </div>
-        </section>
-      )}
+      <section className="no-print mt-12" aria-labelledby="wall-title">
+        <h2 id="wall-title" className="display text-2xl">{tw("onWall")}</h2>
+        <p className="mt-1 text-ink-2">{tw("onWallBody", { n: Math.max(0, onWall - 1) })}</p>
+        <div className="wall mt-4 max-w-md">
+          <Stone
+            name={{
+              id: m.publicId,
+              nameAr,
+              nameFr,
+              date: m.deathDate,
+              regionAr: m.region?.nameAr ?? null,
+              regionFr: m.region?.nameFr ?? null,
+              carvedAt: m.createdAt,
+            }}
+            locale={locale}
+            size="lg"
+            href={`/${locale}/wall#stone-${m.publicId}`}
+          />
+        </div>
+        <p className="mt-3">
+          <Link href={`/${locale}/wall#stone-${m.publicId}`} className="link text-sm font-semibold">{tw("findOnWall")}</Link>
+        </p>
+      </section>
 
       <section className="no-print card mt-12 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="candle-title">
         <div>

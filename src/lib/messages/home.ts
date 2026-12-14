@@ -79,12 +79,6 @@ const dict = {
   trustMethodology: { ar: "اقرأ منهجية التوثيق", fr: "Lire la méthode de documentation", en: "Read the documentation method" },
   trustSources: { ar: "المصادر المعتمدة", fr: "Les sources utilisées", en: "Sources used" },
   trustCorrections: { ar: "تصحيح معلومة", fr: "Signaler une correction", en: "Report a correction" },
-  loomKicker: { ar: "المنسج", fr: "Le métier à tisser", en: "The loom" },
-  loomTitle: { ar: "كلّ اسمٍ خيطٌ في نسيج واحد", fr: "Chaque nom est un fil d'un même tissu", en: "Every name is a thread in one cloth" },
-  loomLabel: { ar: "نسيج من {n} غرزة: كلّ صفّ يوم من الأيام التسعة والعشرين، وكلّ غرزة شهيد.", fr: "Un tissage de {n} points : chaque rang est l'un des 29 jours, chaque point un martyr.", en: "A weave of {n} stitches: each row is one of the 29 days, each stitch a martyr." },
-  loomRows: { ar: "كلّ صفّ يوم، من 17 ديسمبر في الأعلى إلى 14 جانفي في الأسفل.", fr: "Chaque rang est un jour, du 17 décembre en haut au 14 janvier en bas.", en: "Each row is a day, from 17 December at the top to 14 January at the bottom." },
-  loomStitch: { ar: "كلّ غرزة اسم، ولونها وشكلها خيط جهته.", fr: "Chaque point est un nom ; sa teinte et son motif sont le fil de sa région.", en: "Each stitch is a name; its dye and motif are the thread of its region." },
-  loomKnot: { ar: "العقدة الذهبية: شمعة أُضيئت له خلال اليوم الأخير.", fr: "Le nœud doré : une bougie allumée pour lui dans la dernière journée.", en: "The golden knot: a candle lit for them during the last day." },
 } satisfies Dict;
 
 export const tHome = makeT(dict);

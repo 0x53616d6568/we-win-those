@@ -14,6 +14,7 @@ import { AccessibilityMenu } from "./a11y/AccessibilityMenu";
 export function Header({ locale }: { locale: Locale }) {
   const t = tCommon(locale);
   const memory: [string, string][] = [
+    ["/wall", t("navWall")],
     ["/timeline", t("navTimeline")],
     ["/map", t("navMap")],
     ["/walk", t("navWalk")],

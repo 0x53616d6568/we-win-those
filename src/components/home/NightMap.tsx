@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Seal } from "@/components/Seal";
-import { Loom } from "@/components/weave/Loom";
-import { KNOT } from "@/lib/weave";
 import { formatDate, formatNumber, REV_END, REV_START, type Locale } from "@/lib/i18n";
 import { tCommon } from "@/lib/messages/common";
 import { tHome } from "@/lib/messages/home";
@@ -59,7 +57,7 @@ function geoToPaths(geo: Geo): string[] {
  * Sound is off until asked for. Everything is reachable by the day slider and
  * the previous/next controls, so the map is never the only way in.
  */
-export function NightMap({ lights, events, locale }: { lights: NightLight[]; events: NightEvent[]; locale: Locale }) {
+export function NightMap({ lights, events, locale, wall }: { lights: NightLight[]; events: NightEvent[]; locale: Locale; wall?: ReactNode }) {
   const t = tHome(locale);
   const tc = tCommon(locale);
 
@@ -299,30 +297,7 @@ export function NightMap({ lights, events, locale }: { lights: NightLight[]; eve
         </div>
       </div>
 
-      {/* the mergoum: the same days, woven. It fills in row by row as the days play. */}
-      <figure className="card grid gap-5 p-5 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] sm:items-start sm:p-6" aria-labelledby="loom-title">
-        <Loom
-          locale={locale}
-          stitches={lights.map((l) => ({ id: l.id, date: l.date, region: l.region, glow: l.glow }))}
-          upTo={day}
-          ringId={current?.id ?? null}
-          onPick={(id) => {
-            setPlaying(false);
-            setSelected(id);
-          }}
-          label={t("loomLabel", { n: formatNumber(visible.length, locale) })}
-        />
-        <figcaption className="grid content-start gap-2 text-[0.95rem] leading-relaxed text-ink-2">
-          <p className="eyebrow">{t("loomKicker")}</p>
-          <h3 id="loom-title" className="display text-2xl leading-snug text-ink">{t("loomTitle")}</h3>
-          <p>{t("loomRows")}</p>
-          <p>{t("loomStitch")}</p>
-          <p className="flex items-start gap-2">
-            <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" className="mt-2 shrink-0"><circle cx="5" cy="5" r="4" fill={KNOT} /></svg>
-            {t("loomKnot")}
-          </p>
-        </figcaption>
-      </figure>
+      {wall}
       </div>
 
       {/* the map */}

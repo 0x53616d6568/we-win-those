@@ -2,11 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { NightMap } from "@/components/home/NightMap";
 import { NameCombobox } from "@/components/search/NameCombobox";
-import { WovenBand } from "@/components/weave/WovenBand";
 import { getLights, getTotals, listEvents } from "@/lib/data";
 import { formatNumber, isLocale, pick } from "@/lib/i18n";
 import { tCommon } from "@/lib/messages/common";
 import { tHome } from "@/lib/messages/home";
+import { tWall } from "@/lib/messages/wall";
 
 export const dynamic = "force-dynamic";
 
@@ -15,12 +15,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   if (!isLocale(locale)) notFound();
   const t = tHome(locale);
   const tc = tCommon(locale);
+  const tw = tWall(locale);
   const [lights, events, counts] = await Promise.all([getLights(), listEvents(), getTotals()]);
 
-  const paths: { href: string; title: string; body: string; index: string }[] = [
-    { href: "/martyrs", title: t("pathSearchTitle"), body: t("pathSearchBody"), index: "01" },
-    { href: "/map", title: t("pathMapTitle"), body: t("pathMapBody"), index: "02" },
-    { href: "/timeline", title: t("pathJourneyTitle"), body: t("pathJourneyBody"), index: "03" },
+  const paths: { href: string; title: string; body: string }[] = [
+    { href: "/martyrs", title: t("pathSearchTitle"), body: t("pathSearchBody") },
+    { href: "/map", title: t("pathMapTitle"), body: t("pathMapBody") },
+    { href: "/timeline", title: t("pathJourneyTitle"), body: t("pathJourneyBody") },
   ];
 
   const totals: [number, string][] = [
@@ -95,8 +96,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           {paths.map((p) => (
             <li key={p.href}>
               <Link href={`/${locale}${p.href}`} className="group card card-hover flex h-full flex-col p-5 sm:p-6">
-                <span className="index-mark text-sm text-gold-ink" aria-hidden="true">{p.index}</span>
-                <span className="display mt-3 block text-2xl text-ink">{p.title}</span>
+                <span className="display block text-2xl text-ink">{p.title}</span>
                 <span className="mt-2 block text-[1rem] leading-relaxed text-ink-2">{p.body}</span>
                 <span className="mt-auto pt-4 text-sm font-semibold text-flame-2 underline decoration-transparent underline-offset-4 group-hover:decoration-current">
                   {t("openPath")}
@@ -121,6 +121,15 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             locale={locale}
             lights={lights}
             events={events.map((e) => ({ date: e.date, title: pick(e, "title", locale) }))}
+            wall={
+              <section className="card flex flex-col items-start gap-4 p-5 sm:p-6" aria-labelledby="wall-entry">
+                <div>
+                  <h3 id="wall-entry" className="display text-2xl text-ink">{tw("title")}</h3>
+                  <p className="mt-1 text-[0.98rem] leading-relaxed text-ink-2">{tw("enterLede")}</p>
+                </div>
+                <Link href={`/${locale}/wall`} className="btn btn-primary">{tw("enter")}</Link>
+              </section>
+            }
           />
         </div>
       </section>
@@ -147,8 +156,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       </section>
 
       {/* 6 — a quiet epigraph, no stock photograph pretending to be the revolution */}
-      <figure className="page-narrow my-20 text-center" aria-labelledby="quote-by">
-        <WovenBand className="mb-10 opacity-80" />
+      <figure className="page-narrow my-20 border-y border-line py-10 text-center" aria-labelledby="quote-by">
         <blockquote lang="ar" dir="rtl" className="hand text-[1.75rem] leading-[2] text-ink sm:text-4xl sm:leading-[1.9]">
           <p>{t("quote1").split(" ... ").map((half, i) => <span key={i} className="block">{half}</span>)}</p>
           <p className="mt-3 text-ink-2">{t("quote2").split(" ... ").map((half, i) => <span key={i} className="block">{half}</span>)}</p>
@@ -159,7 +167,6 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </p>
         )}
         <figcaption id="quote-by" className="eyebrow mt-5">{t("quoteBy")}</figcaption>
-        <WovenBand className="mt-10 opacity-80" />
       </figure>
 
       {/* 7 — participation, stated calmly */}

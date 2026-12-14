@@ -1,0 +1,9 @@
+Assets in this folder:
+
+- pot/ (potted_plant_01.gltf, .bin, textures): "Potted Plant 01" from Poly Haven (https://polyhaven.com/a/potted_plant_01),
+  CC0 1.0 (public domain). Simplified, meshopt-compressed and textures converted to WebP for Athar.
+- sky.hdr: "Kloofendal 43d Clear (Pure Sky)" from Poly Haven
+  (https://polyhaven.com/a/kloofendal_43d_clear_puresky), CC0 1.0, 1k resolution. Used for lighting only.
+- tiles.png, stucco.png, crown.png, jasmine-tree.png: drawn for Athar (rasterised from public/wall/*.svg).
+
+https://polyhaven.com/license

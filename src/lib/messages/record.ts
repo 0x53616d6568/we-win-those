@@ -39,9 +39,6 @@ const dict = {
   sourcesBody: { ar: "تشرح صفحة «عن أثر» كيف يُوثّق كل ملف، وما المصادر المعتمدة، وما يبقى خارج معرفتنا.", fr: "La page « À propos d'Athar » explique comment chaque dossier est documenté, quelles sources sont utilisées et ce qui reste hors de notre connaissance.", en: "The “About Athar” page explains how each record is documented, which sources are used, and what remains outside our knowledge." },
   correctBody: { ar: "إن وجدت خطأً في اسم أو تاريخ أو مكان، أو كنت من العائلة وتريد تصحيح معلومة أو سحبها، فتواصل معنا.", fr: "Si vous relevez une erreur de nom, de date ou de lieu, ou si vous êtes de la famille et souhaitez corriger ou retirer une information, écrivez-nous.", en: "If you find an error in a name, date or place, or you are family and wish to correct or withdraw information, contact us." },
   integrityTitle: { ar: "التحقق من سلامة الملف", fr: "Vérifier l'intégrité du dossier", en: "Verify the record's integrity" },
-  threadTitle: { ar: "خيطه في المنسج", fr: "Son fil dans le tissage", en: "Their thread in the weave" },
-  threadBody: { ar: "غرزة واحدة من {n} في نسيج أثر، في صفّ يوم {date}. لونها وشكلها خيط جهة {region}.", fr: "Un point parmi {n} dans le tissage d'Athar, au rang du {date}. Sa teinte et son motif sont le fil de la région de {region}.", en: "One stitch of {n} in Athar's weave, in the row of {date}. Its dye and motif are the thread of {region}." },
-  threadLabel: { ar: "نسيج الأيام التسعة والعشرين، وغرزة {name} مبرزة فيه.", fr: "Le tissage des 29 jours, avec le point de {name} mis en évidence.", en: "The weave of the 29 days, with {name}'s stitch highlighted." },
 } satisfies Dict;
 
 export const tRecord = makeT(dict);

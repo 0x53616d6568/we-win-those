@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <!-- Carved-plaster interlace: eight-point stars on a square grid. Drawn for Athar. -->
+  <g fill="none" stroke-width="1.6">
+    <circle cx="40" cy="40" r="5" stroke="#9a7b45" opacity="0.4"/>
+    <g stroke="#ffffff" opacity="0.85" transform="translate(1 1)">
+      <path d="M40 18L46 34L62 40L46 46L40 62L34 46L18 40L34 34Z"/>
+      <path d="M24.4 24.4H55.6V55.6H24.4Z"/>
+      <path d="M40 0V18M40 62V80M0 40H18M62 40H80"/>
+      <path d="M0 0L24.4 24.4M80 0L55.6 24.4M0 80L24.4 55.6M80 80L55.6 55.6"/>
+    </g>
+    <g stroke="#9a7b45" opacity="0.4">
+      <path d="M40 18L46 34L62 40L46 46L40 62L34 46L18 40L34 34Z"/>
+      <path d="M24.4 24.4H55.6V55.6H24.4Z"/>
+      <path d="M40 0V18M40 62V80M0 40H18M62 40H80"/>
+      <path d="M0 0L24.4 24.4M80 0L55.6 24.4M0 80L24.4 55.6M80 80L55.6 55.6"/>
+    </g>
+  </g>
+</svg>
