@@ -10,6 +10,8 @@ const dict = {
   navHome: { ar: "الرئيسية", fr: "Accueil", en: "Home" },
   navRegister: { ar: "سجلّ الشهداء", fr: "Registre des martyrs", en: "Register of martyrs" },
   navMap: { ar: "خريطة الذاكرة", fr: "Carte de la mémoire", en: "Memory map" },
+  largeText: { ar: "خطّ كبير", fr: "Grand texte", en: "Large text" },
+  findName: { ar: "ابحث عن اسم", fr: "Chercher un nom", en: "Find a name" },
   navMonuments: { ar: "النصب التذكارية", fr: "Mémoriaux", en: "Memorials" },
   navGallery: { ar: "المعرض", fr: "Galerie", en: "Gallery" },
   navTimeline: { ar: "رحلة الذاكرة", fr: "Parcours de la mémoire", en: "Memory journey" },

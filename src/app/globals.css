@@ -654,3 +654,40 @@ html[data-a11y-motion="reduce"] { scroll-behavior: auto; }
   html, body { background: #fff; color: #000; }
   .no-print { display: none !important; }
 }
+
+/* Public reading controls stay outside the sticky header to preserve screen space. */
+.reading-tools :is(button, a) {
+  display: inline-flex; align-items: center; gap: .55rem; min-height: 44px;
+  font-size: .96rem; font-weight: 600; color: var(--color-flame-2); cursor: pointer;
+}
+.reading-tools a { text-decoration: underline; text-underline-offset: .24em; }
+.reading-tools button span { border: 1px solid currentColor; border-radius: .5rem; padding: 0 .35rem; }
+.reading-tools button[aria-pressed=true] span { background: var(--color-flame-2); color: white; }
+body:has(.reading-tools [aria-pressed=true]) main {
+  font-size: 1.2rem; line-height: 1.8; overflow-wrap: anywhere;
+  --color-mute: #514439;
+}
+body:has(.reading-tools [aria-pressed=true]) main :is(.hint,.label,.error,.btn,.input,.text-xs,.text-sm,.text-base,.chip) {
+  font-size: 1.12rem; line-height: 1.65;
+}
+body:has(.reading-tools [aria-pressed=true]) main :is(.prose-quiet,.lede,.hero-lede) {
+  font-size: 1.3rem; line-height: 1.85;
+}
+body:has(.reading-tools [aria-pressed=true]) main :is(.btn,.input) { min-height: 52px; }
+@media (max-width: 480px) {
+  .home-actions .btn { width: 100%; }
+  .reading-tools .page { padding-inline: .65rem; }
+  .reading-tools :is(button, a) { font-size: .89rem; }
+  main form .btn { white-space: normal; max-width: 100%; }
+  main form .field { min-width: 0; }
+  main form .input { min-width: 0; }
+}
+
+body:has(.reading-tools [aria-pressed=true]) .page-stone { opacity: .32; }
+body:has(.reading-tools [aria-pressed=true]) main .card { background: #fffdf9; }
+header nav a[hreflang] { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+@media (max-width: 350px) {
+  header > .page > div { gap: .25rem; }
+  header nav[aria-label] a[hreflang] { padding-inline: .35rem; min-width: 1.8rem; }
+  header [dir="ltr"] .red-lacquer { letter-spacing: .045em !important; }
+}

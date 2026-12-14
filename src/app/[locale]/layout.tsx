@@ -6,6 +6,7 @@ import "../globals.css";
 import { dirOf, isLocale, LOCALES } from "@/lib/i18n";
 import { A11Y_BOOTSTRAP_SCRIPT } from "@/lib/a11y";
 import { tCommon } from "@/lib/messages/common";
+import { ReadingTools } from "@/components/ReadingTools";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { PwaRegister } from "@/components/PwaRegister";
@@ -56,6 +57,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             </Link>
           </p>
         )}
+        <ReadingTools locale={locale} />
         <Header locale={locale} />
         <main id="main" tabIndex={-1} className="relative flex-1">
           {children}

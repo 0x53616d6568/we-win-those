@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { LOCALES, LOCALE_LABEL, type Locale } from "@/lib/i18n";
 import { tCommon } from "@/lib/messages/common";
 import { NavDisclosure } from "./NavDisclosure";
@@ -9,12 +9,23 @@ import { NavDisclosure } from "./NavDisclosure";
 /**
  * Language is a usability feature, so the switcher shows full, honest names.
  * Tunisian Darija is listed with its real status instead of a machine-translated
- * interface pretending to be reviewed. Switching keeps the current destination.
+ * interface pretending to be reviewed. Switching keeps the current destination,
+ * and only public search filters are carried across, never a private tracking code.
  */
 export function LocaleSwitcher({ locale, label }: { locale: Locale; label: string }) {
   const t = tCommon(locale);
   const pathname = usePathname() ?? `/${locale}`;
+  const params = useSearchParams();
   const rest = pathname.replace(/^\/(ar|fr|en)(?=\/|$)/, "");
+
+  const search = new URLSearchParams();
+  if (rest === "/martyrs") {
+    for (const key of ["q", "region", "place", "from", "to", "sort", "page"]) {
+      const value = params.get(key);
+      if (value) search.set(key, value);
+    }
+  }
+  const suffix = search.size ? "?" + search.toString() : "";
 
   return (
     <NavDisclosure className="group relative">
@@ -33,7 +44,7 @@ export function LocaleSwitcher({ locale, label }: { locale: Locale; label: strin
           {LOCALES.map((l) => (
             <Link
               key={l}
-              href={`/${l}${rest}`}
+              href={`/${l}${rest}${suffix}`}
               hrefLang={l}
               lang={l}
               aria-current={l === locale ? "true" : undefined}

@@ -1,0 +1,155 @@
+% Compiler deux fois avec pdflatex. Aucun fichier graphique externe requis.
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,tikz}
+\usepackage[margin=23mm,top=21mm,bottom=22mm]{geometry}
+\definecolor{ink}{HTML}{172E38}
+\definecolor{redtn}{HTML}{A82738}
+\definecolor{sea}{HTML}{12635E}
+\definecolor{fog}{HTML}{EDF4F2}
+\usepackage[colorlinks,urlcolor=sea,linkcolor=sea,pdftitle={Athar | Architecture et technologies}]{hyperref}
+\pagestyle{empty}\setlength{\parindent}{0pt}\raggedright
+\newcommand{\tagline}[1]{{\sffamily\bfseries\small\color{redtn}#1}}
+\newcommand{\headpage}[2]{\clearpage\pdfbookmark[1]{#2}{p#1}
+\tagline{ATHAR \quad / \quad DOSSIER TECHNIQUE}\hfill\tagline{#1 \, / \, 06}\par
+{\color{sea}\rule{\linewidth}{.7pt}}\par\vspace{8mm}
+{\sffamily\bfseries\fontsize{25}{30}\selectfont #2\par}\vspace{4mm}}
+\newcommand{\lead}[1]{{\large\color{sea}#1\par}\vspace{5mm}}
+\newcommand{\itemx}[2]{\vspace{4mm}{\sffamily\bfseries\large #1\par}\vspace{1mm}#2\par}
+\newcommand{\refx}[1]{\vfill{\color{sea}\rule{\linewidth}{.4pt}\par\small\sffamily Repères dans le dépôt\quad\texttt{#1}\par}}
+\newcommand{\note}[2]{\par\vspace{6mm}\begingroup\setlength{\fboxsep}{10pt}\colorbox{fog}{\parbox{\dimexpr\linewidth-20pt}{\tagline{#1}\par\smallskip #2}}\endgroup\par}
+\tikzset{box/.style={fill=fog,rounded corners=3pt,minimum height=13mm,text width=44mm,align=center,font=\small\sffamily},dark/.style={box,fill=ink,text=white},flow/.style={->,thick,sea,>=stealth}}
+\begin{document}\color{ink}
+\pdfbookmark[0]{Athar}{cover}
+\begin{tikzpicture}[remember picture,overlay]
+\fill[ink] (current page.north west) rectangle (current page.south east);
+\begin{scope}[shift={([xshift=-19mm,yshift=-55mm]current page.north east)}]
+\foreach \r in {1,...,12}{\draw[sea,line width=.65pt] (0,0) circle ({.59*\r});}
+\fill[redtn] (0,0) circle (.95);
+\fill[white] (-.1,0) circle (.59);
+\fill[redtn] (.08,0) circle (.49);
+\fill[white] (.36,0) -- (.16,.06) -- (.16,.27) -- (.04,.1) -- (-.16,.16) -- (-.04,0) -- (-.16,-.16) -- (.04,-.1) -- (.16,-.27) -- (.16,-.06) -- cycle;
+\end{scope}\end{tikzpicture}
+{\color{white}\sffamily
+\textbf{TUNISIE \quad / \quad MÉMOIRE DE LA RÉVOLUTION}\par
+\vspace{53mm}
+{\fontsize{64}{70}\selectfont\bfseries Athar\par}
+\vspace{4mm}
+{\huge Architecture et technologies\par}
+\vspace{6mm}
+{\large Registre numérique dédié à la mémoire\\des martyrs de la révolution tunisienne\par}
+\vfill
+\rule{\linewidth}{.5pt}\par\vspace{5mm}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{@{}ll@{\hspace{12mm}}ll}
+01 & Architecture de déploiement & 04 & Parcours d'un témoignage\\
+02 & Choix technologiques & 05 & Sécurité et habilitations\\
+03 & Données et recherche & 06 & Livraison et exploitation
+\end{tabular}\par
+\vspace{17mm}
+\small DOSSIER DU JURY \hfill 14 DÉCEMBRE 2026\par
+\smallskip Version de travail locale \quad / \quad base Git \texttt{09be674}\par}
+\headpage{01}{Architecture de déploiement}
+\lead{Athar réunit le site public, l'administration et l'API dans une application Next.js. Les traitements vidéo et l'envoi des courriels s'exécutent séparément.}
+\begin{center}\begin{tikzpicture}
+\node[dark] (u) at (0,0) {Navigateur\\Visiteur ou personnel};
+\node[box] (c) at (5.4,0) {Caddy + Coraza\\Entrée HTTPS};
+\node[dark] (a) at (10.8,0) {Next.js\\Pages, actions et API};
+\node[box] (d) at (0,-2.5) {PostgreSQL 17\\Données et états};
+\node[box] (f) at (5.4,-2.5) {Volume uploads\\Fichiers persistants};
+\node[box] (v) at (10.8,-2.5) {ClamAV\\Analyse des dépôts};
+\node[box] (m) at (0,-5) {Processus de messagerie\\Lancement distinct};
+\node[box] (w) at (5.4,-5) {Traitement vidéo\\FFmpeg};
+\node[box] (s) at (0,-7) {Relais SMTP};
+\draw[flow](u)--(c);\draw[flow](c)--(a);\draw[flow](a)--(v);
+\draw[flow](a.south) -- ++(0,-.55) -| (d);
+\draw[flow](a.south) -- ++(0,-.55) -| (f);
+\draw[flow](w)--(f);\draw[flow](w.north west) -- ++(0,.55) -| ([xshift=14mm]d.south);
+\draw[flow,dashed](m)--(d);\draw[flow,dashed](m)--(s);
+\node[align=left,text width=92mm,font=\small\sffamily,text=sea] at (8,-7) {Les flèches indiquent les dépendances. Les pointillés signalent la messagerie hors Compose. Le volume est partagé par les deux processus qui manipulent les médias.};
+\end{tikzpicture}\end{center}
+\itemx{Une entrée publique}{Dans la configuration Compose, Caddy reçoit les connexions et relaie les requêtes vers l'application. Le navigateur peut aussi contacter le fournisseur de tuiles cartographiques. Ce flux externe est omis du schéma.}
+\itemx{Cinq services à exploiter}{Les services \texttt{caddy}, \texttt{app}, \texttt{db}, \texttt{clamav} et \texttt{video-worker} démarrent avec Compose. Le traitement vidéo utilise la même image que l'application.}
+\note{CONSÉQUENCE POUR L'ÉQUIPE}{Démarrer la pile ne suffit pas à livrer les notifications. Il faut aussi configurer le relais et superviser le processus de messagerie.}
+\refx{docker-compose.yml, Dockerfile, Caddyfile}
+\headpage{02}{Choix technologiques}
+\lead{Le projet privilégie des composants que l'équipe peut héberger elle-même. Chaque choix répond à un besoin du registre.}
+\itemx{Interface \quad / \quad Next.js 16.5.1, React 19.3.1, Tailwind CSS 4}{Le serveur prépare les pages du registre. Les composants interactifs prennent en charge la carte, les formulaires et la taille du texte. Les routes publiques distinguent l'arabe, le français et l'anglais. L'interface arabe se lit de droite à gauche.}
+\itemx{Serveur \quad / \quad Node.js 22, TypeScript 5, Zod 4}{Les pages, les actions serveur et les routes API partagent les fonctions métier de \texttt{src/lib}. TypeScript vérifie les types lors du développement. Zod contrôle à l'exécution les données reçues par les parcours qui utilisent ses schémas.}
+\itemx{Persistance \quad / \quad PostgreSQL 17, Drizzle ORM, pg}{Drizzle décrit les tables et les migrations. Le pilote \texttt{pg} donne accès à PostgreSQL. L'extension \texttt{pg\_trgm} permet la recherche approchée sans maintenir un index dans un autre service.}
+\itemx{Géographie et impression \quad / \quad Leaflet, QRCode, pdf-lib}{Leaflet regroupe les marqueurs proches pour garder la carte lisible. Les codes QR relient un support physique à une ressource du registre. La génération de PDF permet de préparer ces supports pour l'impression.}
+\itemx{Médias \quad / \quad file-type, Sharp, FFmpeg}{L'identification du format, le traitement des images et la conversion vidéo ont des coûts différents. Un processus séparé traite les vidéos pour éviter de retenir la requête web pendant l'encodage.}
+\itemx{Notifications \quad / \quad Nodemailer et SMTP}{Le même mécanisme de transport peut viser Mailpit pour observer les messages en développement ou un relais réel pour la démonstration. Le choix du destinataire dépend du type de notification.}
+\note{COMPROMIS}{La centralisation simplifie l'hébergement. Une indisponibilité de PostgreSQL affecte à la fois la consultation dynamique, les sessions et les traitements qui lisent leur état en base.}
+\refx{package.json, src/lib/, src/components/, scripts/}
+\headpage{03}{Données et recherche}
+\lead{Une même personne peut apparaître sous plusieurs graphies. Le registre conserve l'identité publiée et utilise une représentation distincte pour retrouver les noms proches.}
+\begin{center}\begin{tikzpicture}
+\node[box](r) at (0,0){regions\\Territoires};
+\node[dark](m) at (5.4,0){martyrs\\Fiches individuelles};
+\node[box](t) at (10.8,0){testimonies\\Témoignages};
+\node[box](o) at (0,-2.2){monuments\\Lieux de mémoire};
+\node[box](j) at (5.4,-2.2){monument\_martyrs\\Associations};
+\node[box](p) at (10.8,-2.2){media\\Médias};
+\draw[flow](r)--(m);\draw[flow](r)--(o);\draw[flow](o)--(j);\draw[flow](m)--(j);\draw[flow](m)--(t);\draw[flow](m.south east)--(p.north west);
+\end{tikzpicture}\par
+{\small\sffamily Extrait du schéma relationnel. Une flèche relie une ligne parente à ses lignes associées.}\end{center}
+\itemx{Identité et lieux de mémoire}{La fiche possède un identifiant public distinct de sa clé interne. La table d'association permet à un monument d'honorer plusieurs martyrs et à une personne de figurer sur plusieurs monuments. Les médias sont référencés en base et les fichiers résident sur le volume persistant.}
+\itemx{Recherche d'un nom}{Le module \texttt{names.ts} normalise les écritures arabe et latine, puis réduit les variantes à une clé consonantique. PostgreSQL compare les groupes de trois caractères de ces clés. La proximité propose des candidats à consulter. Elle ne permet pas d'établir l'identité d'une personne.}
+\note{EXEMPLE DE RECHERCHE}{Les graphies « Mohamed Ben Salah » et « Mhamed Bensalah » visent la clé \texttt{mhmd bn slh}. En cas d'homonymie, le visiteur peut affiner les résultats par lieu ou par date.}
+\itemx{Accès public et réutilisation}{Les lectures publiques filtrent les contenus selon leur publication. Les exports CSV, JSON et GeoJSON répondent respectivement aux besoins des tableurs, des applications et des outils cartographiques. Le contrat de l'API se consulte sur \texttt{/api/v1/openapi.json}.}
+\refx{src/db/schema.ts, src/lib/names.ts, src/lib/data.ts, docs/api.md}
+\headpage{04}{Parcours d'un témoignage}
+\lead{Une famille peut transmettre un souvenir et suivre sa demande. La réception du dossier et la décision éditoriale sont deux événements distincts.}
+\begin{center}\begin{tikzpicture}
+\node[box](a) at (0,0){Famille\\Dépôt};
+\node[dark](b) at (5.4,0){Athar\\Contrôles et reçu};
+\node[box](c) at (10.8,0){Équipe de révision\\Examen humain};
+\node[box](d) at (10.8,-2.1){Décision\\Publication ou refus};
+\node[box](e) at (5.4,-2.1){Dossier\\Mise à jour de l'état};
+\node[box](f) at (0,-2.1){Famille\\Consultation du suivi};
+\draw[flow](a)--(b);\draw[flow](b)--(c);\draw[flow](c)--(d);\draw[flow](d)--(e);\draw[flow](e)--(f);
+\end{tikzpicture}\end{center}
+\itemx{01 \quad Recueillir le récit}{Le formulaire décompose la démarche en trois étapes. Le contributeur peut relire ses informations et prendre connaissance des conditions de consentement. Les messages de validation l'aident à corriger les champs concernés.}
+\itemx{02 \quad Vérifier les pièces et remettre un reçu}{Le serveur contrôle les formats et les tailles. ClamAV examine les fichiers dans la pile Compose. Après acceptation du dépôt, le reçu permet de copier ou d'imprimer le code de suivi. Ce code doit rester privé.}
+\itemx{03 \quad Examiner et décider}{Le réviseur examine le contenu depuis l'espace du personnel. Les états de notification distinguent réception, examen, publication et refus. L'équipe doit vérifier que la version publique respecte le consentement accordé.}
+\itemx{04 \quad Informer la famille}{Le contributeur consulte le suivi avec son code. Si un courriel doit partir, le processus de messagerie assure l'envoi SMTP. L'acceptation du message par le relais ne garantit pas son arrivée dans la boîte de réception.}
+\note{RECETTE À EFFECTUER}{Avec un récit fictif, vérifier le suivi avant publication, la décision du réviseur, la réception du courriel puis le retrait. Contrôler ensuite la fiche et les exports publics.}
+\refx{src/lib/uploads.ts, src/lib/mail.ts, scripts/mail-worker.ts}
+\headpage{05}{Sécurité et habilitations}
+\lead{Le serveur distingue les droits de publication, de révision et d'administration. Les coordonnées des familles nécessitent une protection distincte des contenus diffusés.}
+\itemx{Authentification du personnel}{Les mots de passe sont vérifiés avec scrypt. Le second facteur utilise des codes temporaires TOTP via OTPAuth. Le navigateur conserve un jeton opaque dans un cookie. Le serveur recherche son empreinte SHA-256 en base et vérifie la validité de la session et l'activité du compte.}
+\itemx{Permissions par rôle}{La matrice ci-dessous reprend les permissions définies dans \texttt{perms.ts}. Le serveur doit les contrôler à chaque action protégée.}
+\begin{center}\sffamily\small\renewcommand{\arraystretch}{1.47}
+\begin{tabular}{@{}lccc@{}}\hline
+\textbf{Opération} & \textbf{Admin} & \textbf{Éditeur} & \textbf{Réviseur}\\\hline
+Modifier les fiches et les lieux & Oui & Oui & ---\\
+Examiner les contributions & Oui & --- & Oui\\
+Consulter les statistiques & Oui & Oui & Oui\\
+Importer des données & Oui & --- & ---\\
+Gérer les comptes & Oui & --- & ---\\
+Lire le journal d'audit & Oui & --- & ---\\\hline
+\end{tabular}\end{center}
+\itemx{Confidentialité et traçabilité}{Le module de protection des coordonnées emploie AES-256-GCM. La clé doit être sauvegardée séparément des données. Le journal d'audit permet de retracer les opérations du personnel. Les alertes de sécurité disposent d'un mode d'envoi réservé à l'administration.}
+\itemx{Protection du trafic}{Caddy applique les limites de taille. Coraza analyse les requêtes avec les règles OWASP CRS. L'application complète ces contrôles par des limites de fréquence et des contrôles de connexion.}
+\note{CONFIGURATION PAR DÉFAUT}{En mode \texttt{DetectionOnly}, Coraza signale les correspondances sans les bloquer. Avant d'activer le blocage, vérifier les formulaires multilingues et les téléversements. La protection contre la saturation du réseau relève aussi de l'hébergeur.}
+\refx{src/lib/auth.ts, src/lib/perms.ts, src/lib/contact-crypto.ts, docs/waf.md}
+\headpage{06}{Livraison et exploitation}
+\lead{GitHub Actions prépare une version identifiable par sa révision Git. L'installation sur un serveur et la validation de l'environnement restent des opérations distinctes.}
+\itemx{Intégration continue}{Le flux \texttt{ci.yml} installe les dépendances verrouillées, valide Compose et vérifie les types. Il génère des clés temporaires, applique les migrations et charge des données fictives avant les tests Vitest.}
+\itemx{Construction et livraison}{Le flux construit les images applicative et Caddy avec Coraza, puis teste les modes de détection et de blocage sur des cas privés. L'archive Linux AMD64 porte l'identifiant de la révision. Sa production ne confirme aucun déploiement public.}
+\itemx{Procédure de validation locale}{Depuis la racine du dépôt, préparer la configuration selon le README. Utiliser une base isolée pour les tests et un relais de test pour les courriels.}
+\begin{center}\small\renewcommand{\arraystretch}{1.55}
+\begin{tabular}{@{}ll@{}}\hline
+\texttt{docker compose config --quiet} & Valider la configuration résolue\\
+\texttt{docker compose up -d --build} & Construire et démarrer la pile\\
+\texttt{docker compose ps} & Examiner les services lancés\\
+\texttt{npm run typecheck} & Vérifier les types TypeScript\\
+\texttt{npm test} & Exécuter la suite Vitest\\
+\texttt{npm run test:a11y} & Tester le site actif avec Playwright et axe\\\hline
+\end{tabular}\end{center}
+\itemx{Sauvegarde et reprise}{Prévoir une sauvegarde cohérente de PostgreSQL et du volume des fichiers. Restaurer dans un environnement isolé avec les clés requises. Ouvrir une fiche, son média et un dossier de test avant de valider la reprise.}
+\note{AVANT LA PRÉSENTATION}{Vérifier le domaine HTTPS, scanner un QR imprimé depuis un autre téléphone et parcourir le registre en grand texte. Confirmer la livraison des courriels avec une adresse de test autorisée. Le protocole détaillé figure dans \texttt{docs/audit-jury.md}.}
+\refx{.github/workflows/ci.yml, docs/deployment.md, docs/audit-jury.md}
+\end{document}

@@ -1,6 +1,6 @@
 import { gmailSettings } from "../scripts/gmail";
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { familyNotice, isEmail, mailContent, mailQueue } from "@/lib/mail";
+import { familyNotice, isEmail, mailContent, mailQueue, securityQueue, securitySubjects } from "@/lib/mail";
 
 describe("Mailpit notifications", () => {
   it("accepts only a single mailbox", () => {
@@ -25,6 +25,29 @@ describe("Mailpit notifications", () => {
   it("rejects external destinations", () => {
     expect(() => mailContent({ kind: "testimony.new", message: "", link: "//example.org" },
       "http://localhost:3210")).toThrow();
+  });
+});
+
+describe("Security-only delivery", () => {
+  afterEach(() => vi.unstubAllEnvs());
+  it("isolates security alerts from family and legacy queues", () => {
+    vi.stubEnv("MAIL_DELIVERY", undefined);
+    vi.stubEnv("MAILPIT_ENABLED", "true");
+    vi.stubEnv("SECURITY_MAIL_DELIVERY", "gmail");
+    expect(securityQueue()).toBe("security_gmail_queued");
+    expect(mailQueue()).toBe("queued");
+    vi.stubEnv("SECURITY_MAIL_DELIVERY", "mailpit");
+    expect(securityQueue()).toBe("security_queued");
+    vi.stubEnv("SECURITY_MAIL_DELIVERY", "off");
+    expect(securityQueue()).toBe("stored");
+  });
+  it("gives each incident a distinct subject and keeps local links private", () => {
+    const subjects = Object.keys(securitySubjects).map(kind => {
+      const mail = mailContent({ kind, message: "alert", link: "/admin/security" }, "http://127.0.0.1:3212", true);
+      expect(mail.text).toBe("alert");
+      return mail.subject;
+    });
+    expect(new Set(subjects).size).toBe(6);
   });
 });
 

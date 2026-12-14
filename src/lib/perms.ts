@@ -15,7 +15,8 @@ export const ROLE_PERMS: Record<Role, Perm[]> = {
 };
 
 export function can(role: Role | string | undefined | null, perm: Perm): boolean {
-  return !!role && (ROLE_PERMS[role as Role]?.includes(perm) ?? false);
+  if (typeof role !== "string" || !Object.hasOwn(ROLE_PERMS, role)) return false;
+  return ROLE_PERMS[role as Role].includes(perm);
 }
 
 export const ROLE_LABEL: Record<Role, string> = {

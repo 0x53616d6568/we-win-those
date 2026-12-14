@@ -44,7 +44,13 @@ export async function currentUser(): Promise<User | null> {
 export async function requireUser(perm?: Perm): Promise<User> {
   const user = await currentUser();
   if (!user) redirect("/admin/login");
-  if (perm && !can(user.role, perm)) redirect("/admin?denied=1");
+  if (perm && !can(user.role, perm)) {
+    await logAudit({
+      actor: user, action: "access.denied", summary: "رفض الوصول إلى وظيفة مقيّدة",
+      details: { permission: perm }, ipHash: await loginIpHash(),
+    });
+    redirect("/admin?denied=1");
+  }
   return user;
 }
 
@@ -185,4 +191,9 @@ export async function logout() {
     if (user) await logAudit({ actor: user, action: "logout", summary: `خروج: ${user.email}` });
   }
   jar.delete(COOKIE);
+  const challenge = jar.get(CHALLENGE)?.value;
+  if (challenge) {
+    await db.delete(adminChallenges).where(eq(adminChallenges.id, sha256(challenge)));
+    jar.set(CHALLENGE, "", { path: "/admin", maxAge: 0 });
+  }
 }

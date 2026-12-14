@@ -2,6 +2,7 @@ import "server-only";
 import { asc, desc, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { auditLog, type User } from "@/db/schema";
+import { detectSignal } from "./security-signals";
 import { sha256 } from "./crypto";
 
 type Entry = {
@@ -49,6 +50,7 @@ export async function logAudit(e: Entry): Promise<void> {
     };
     const hash = entryHash(prevHash, { ...row, at: at.toISOString(), details: canonical(details) });
     await tx.insert(auditLog).values({ ...row, hash });
+    await detectSignal(tx, row.action, row.actorId, at);
   });
 }
 

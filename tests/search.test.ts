@@ -36,6 +36,32 @@ describe.skipIf(!dbUp)("search engine (database)", async () => {
     expect(await ids({ q: "شابي" })).toContain(FX.manel);
   });
 
+  it("ranks Arabic-only profiles first in search and autocomplete for French variants", async () => {
+    const { db } = await import("@/db");
+    const { martyrs } = await import("@/db/schema");
+    const { buildSearchColumns } = await import("@/lib/names");
+    const { inArray } = await import("drizzle-orm");
+    const pairs = [
+      ["عبد القادر", "القاسمي", "Abdelkader", "Gasmi"],
+      ["أسامة", "المرزوقي", "Oussama", "Marzougui"],
+    ];
+    const fixtures = pairs.map(([firstNameAr, lastNameAr], i) => {
+      const names = { firstNameAr, lastNameAr };
+      return { ...names, ...buildSearchColumns(names), publicId: "ATH-VAR" + i, isDemo: true, status: "published" as const };
+    });
+    const inserted = await db.insert(martyrs).values(fixtures).returning({ id: martyrs.id });
+    try {
+      for (const [i, [first, last, frFirst, frLast]] of pairs.entries()) {
+        for (const q of [frLast, frFirst + " " + frLast, first + " " + last]) {
+          expect((await ids({ q }))[0], q).toBe(fixtures[i].publicId);
+          expect((await suggest(q))[0]?.publicId, q).toBe(fixtures[i].publicId);
+        }
+      }
+    } finally {
+      await db.delete(martyrs).where(inArray(martyrs.id, inserted.map(r => r.id)));
+    }
+  });
+
   it("finds by a single name", async () => {
     expect(await ids({ q: "Tlili" })).toContain(FX.wassim);
     expect(await ids({ q: "الطرابلسي" })).toContain(FX.abdelkader);

@@ -67,7 +67,11 @@ function latinWordKey(w: string): string {
   let s = w;
   // glued article: elhaj, alhaj
   s = s.replace(/^(el|al)(?=[bcdfghjklmnpqrstvwxz]{1}[a-z]{2,})/, "");
+  // Tunisian variants are word-specific: keep gh (غ) and consonantal ou (و) elsewhere.
   s = s
+    .replace(/^ga(s+)m[iy]$/, "ka$1mi")
+    .replace(/^marz(?:ou|u)gu?[iy]$/, "marzouki")
+    .replace(/^ou(s+)ama$/, "o$1ama")
     .replace(/^ou/, "w")
     .replace(/^y/, "Y") // protect initial y
     .replace(/^w/, "W")
@@ -108,9 +112,12 @@ export function nameKey(input: string): string {
     if (!chunk) continue;
     if (isArabic(chunk)) {
       // ta marbuta is the silent final "a" (فاطمة / Fatma): it never reaches the skeleton
-      for (const w of normalizeArabic(chunk.replace(/ة/g, "")).split(" ")) parts.push(arabicWordKey(w));
+      const words = normalizeArabic(chunk.replace(/ة/g, "")).replace(/^عبدال(?=.{2,})/, "عبد ال");
+      for (const w of words.split(" ")) parts.push(arabicWordKey(w));
     } else {
-      for (const w of normalizeLatin(chunk).split(" ")) parts.push(latinWordKey(w));
+      // Split the article in compounds before deriving keys, including Abdel-Kader.
+      const words = normalizeLatin(chunk).replace(/\babd(?:el|al)(?=[bcdfghjkmnpqrstvwxz]| |$)/g, "abd ");
+      for (const w of words.split(" ")) parts.push(latinWordKey(w));
     }
   }
   return parts.filter(Boolean).join(" ");

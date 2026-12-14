@@ -1,4 +1,4 @@
-# Athar — complete stack.   cp .env.example .env   (set all passwords and keys)   then:
+# Athar â€” complete stack.   cp .env.example .env   (set all passwords and keys)   then:
 #
 #     docker compose up -d --build
 #
@@ -20,6 +20,33 @@ services:
       timeout: 5s
       retries: 20
 
+  setup:
+    image: ${ATHAR_IMAGE:-athar-app:local}
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_TILE_URL: ${NEXT_PUBLIC_TILE_URL:-}
+    restart: "no"
+    entrypoint: ["sh", "scripts/entrypoint.sh"]
+    healthcheck:
+      disable: true
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-athar}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-athar}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      ATHAR_WEB_PASSWORD: ${ATHAR_WEB_PASSWORD}
+      ATHAR_VIDEO_PASSWORD: ${ATHAR_VIDEO_PASSWORD}
+      APP_SECRET: ${APP_SECRET:?set APP_SECRET}
+      CONTACT_ENCRYPTION_KEY: ${CONTACT_ENCRYPTION_KEY:?set CONTACT_ENCRYPTION_KEY}
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:-admin@athar.tn}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?set SEED_ADMIN_PASSWORD}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
   app:
     image: ${ATHAR_IMAGE:-athar-app:local}
     build:
@@ -27,10 +54,21 @@ services:
       args:
         NEXT_PUBLIC_TILE_URL: ${NEXT_PUBLIC_TILE_URL:-}
     restart: unless-stopped
-    env_file: .env
     environment:
-      # built here from the POSTGRES_* values so the password lives in one place
-      DATABASE_URL: postgres://${POSTGRES_USER:-athar}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-athar}
+      DATABASE_URL: postgres://athar_web:${ATHAR_WEB_PASSWORD:?generate a separate hex password}@db:5432/${POSTGRES_DB:-athar}
+      APP_SECRET: ${APP_SECRET:?set APP_SECRET}
+      CONTACT_ENCRYPTION_KEY: ${CONTACT_ENCRYPTION_KEY:?set CONTACT_ENCRYPTION_KEY}
+      SITE_URL: ${SITE_URL:-https://localhost}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      DPO_EMAIL: ${DPO_EMAIL:-}
+      DEMO_MODE: ${DEMO_MODE:-false}
+      OPEN_DATA_INCLUDE_NAMES: ${OPEN_DATA_INCLUDE_NAMES:-false}
+      MAX_VIDEO_MB: ${MAX_VIDEO_MB:-150}
+      COOKIE_SECURE: "true"
+      MAILPIT_ENABLED: ${MAILPIT_ENABLED:-false}
+      MAIL_DELIVERY: ${MAIL_DELIVERY:-}
+      SECURITY_MAIL_DELIVERY: ${SECURITY_MAIL_DELIVERY:-}
+      NEXT_PUBLIC_TILE_URL: ${NEXT_PUBLIC_TILE_URL:-}
       UPLOAD_DIR: /data/uploads
       TRUST_CADDY: "true"
       CLAMAV_HOST: clamav
@@ -38,8 +76,8 @@ services:
     depends_on:
       clamav:
         condition: service_started
-      db:
-        condition: service_healthy
+      setup:
+        condition: service_completed_successfully
     volumes:
       - uploads:/data/uploads
     expose:
@@ -56,7 +94,7 @@ services:
     healthcheck:
       disable: true
     environment:
-      DATABASE_URL: postgres://${POSTGRES_USER:-athar}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-athar}
+      DATABASE_URL: postgres://athar_video:${ATHAR_VIDEO_PASSWORD:?generate a separate hex password}@db:5432/${POSTGRES_DB:-athar}
       UPLOAD_DIR: /data/uploads
     volumes:
       - uploads:/data/uploads
@@ -65,10 +103,14 @@ services:
         condition: service_healthy
 
   caddy:
-    image: caddy:2-alpine
+    image: athar-caddy:waf
+    build:
+      context: ./docker
+      dockerfile: Caddy.Dockerfile
     restart: unless-stopped
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:-localhost}
+      ATHAR_WAF_MODE: "${ATHAR_WAF_MODE:-DetectionOnly}"
     ports:
       - "80:80"
       - "443:443"
@@ -78,7 +120,8 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - app
+      app:
+        condition: service_healthy
 
   clamav:
     build:

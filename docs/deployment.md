@@ -40,7 +40,7 @@ openssl rand -hex 32   # → APP_SECRET
 | `CONTACT_EMAIL`, `DPO_EMAIL` | adresses de la fondation |
 | `OPEN_DATA_INCLUDE_NAMES` | `false` sauf décision contraire de la fondation |
 | `MAX_VIDEO_MB` | 150 par défaut (Caddy plafonne à 200) |
-| `COOKIE_SECURE` | `true` |
+| `COOKIE_SECURE` | Toujours actif dans Compose. Le param?tre ne concerne que les lancements hors Compose. |
 
 Protéger le fichier : `chmod 600 .env`. Il ne doit jamais être versionné (il est dans `.gitignore` et `.dockerignore`).
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { limits } from "@/lib/testimony-rules";
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
@@ -55,7 +56,7 @@ export type WithdrawState = { done: boolean; error: "" | "bad" | "rate" };
 
 const WithdrawInput = z.object({
   code: Code,
-  contact: z.string().trim().min(5).max(160),
+  contact: z.string().trim().min(limits.contact.min).max(limits.contact.max),
   locale: z.enum(["ar", "fr", "en"]),
 });
 

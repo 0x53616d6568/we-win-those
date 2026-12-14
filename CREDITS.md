@@ -41,7 +41,9 @@ Tout est libre et open source. Aucun service payant, aucune clé d'API, aucun CD
 | [Caddy](https://caddyserver.com) 2 | Apache-2.0 | serveur frontal HTTPS |
 | [Docker](https://www.docker.com) / Docker Compose | Apache-2.0 | conteneurs |
 | [Node.js](https://nodejs.org) 22 | MIT | environnement d'exécution |
-| [ClamAV](https://www.clamav.net) (optionnel) | GPL-2.0 | analyse antivirus des fichiers envoyés |
+| [Coraza pour Caddy](https://github.com/corazawaf/coraza-caddy) | Apache-2.0 | inspection des requêtes HTTP |
+| [OWASP Core Rule Set](https://coreruleset.org/) | Apache-2.0 | règles de détection web |
+| [ClamAV](https://www.clamav.net) | GPL-2.0 | analyse antivirus des fichiers envoyés |
 
 ## Polices (hébergées sur le serveur, dans `public/fonts`, aucun appel à un service de polices)
 

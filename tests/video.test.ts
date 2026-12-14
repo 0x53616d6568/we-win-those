@@ -55,6 +55,8 @@ it.skipIf(!dbUp || process.env.TEST_VIDEO !== "true")("processes a queued video 
     await pool.query("UPDATE testimonies SET status='published' WHERE tracking_code=$1", [code]);
     const response = await request(source);
     expect(response.status).toBe(206);
+    expect(response.headers.get("Cache-Control")).toContain("no-store");
+    expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(response.headers.get("Content-Type")).toBe("video/mp4");
     expect(Buffer.from(await response.arrayBuffer()).equals(output.subarray(0, 32))).toBe(true);
     expect((await request(source, "?original=1")).status).toBe(404);

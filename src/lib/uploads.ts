@@ -1,5 +1,6 @@
 import "server-only";
 import { mkdir, writeFile } from "node:fs/promises";
+import { logAudit } from "./audit";
 import { scanUpload } from "./clamav";
 import path from "node:path";
 import sharp from "sharp";
@@ -11,11 +12,19 @@ export const UPLOAD_DIR = path.resolve(process.env.UPLOAD_DIR ?? "./data/uploads
 export type UploadKind = "image" | "audio" | "video" | "pdf";
 
 const MB = 1024 * 1024;
+export function videoLimitBytes(value = "150"): number {
+  const mb = Number(value);
+  if (!Number.isFinite(mb) || mb <= 0 || mb > 200 || Math.floor(mb * MB) < 1) {
+    throw Error("MAX_VIDEO_MB must be positive and at most 200");
+  }
+  return Math.floor(mb * MB);
+}
+
 export const LIMITS: Record<UploadKind, number> = {
   image: 12 * MB,
   pdf: 15 * MB,
   audio: 40 * MB,
-  video: Number(process.env.MAX_VIDEO_MB ?? 150) * MB,
+  video: videoLimitBytes(process.env.MAX_VIDEO_MB),
 };
 
 /** Allow-list by *sniffed* content type: the browser-declared type and the file name are never trusted. */
@@ -64,7 +73,9 @@ export async function saveUpload(
   if (file.size > hardMax) throw new UploadError("too_large");
 
   let buf: Buffer = Buffer.from(await file.arrayBuffer());
-  const sniffed = await fileTypeFromBuffer(buf);
+  const sniffed = await fileTypeFromBuffer(buf).catch(() => {
+    throw new UploadError("corrupt");
+  });
   let entry = sniffed ? ALLOWED[sniffed.mime] : undefined;
   // a .webm / .mp4 container holds audio or video; the form tells us which one was recorded
   if (entry?.kind === "video" && opts.expectAudio && opts.allow.includes("audio")) {
@@ -78,7 +89,19 @@ export async function saveUpload(
   if (entry.kind === "audio" && entry.ext === "mp4") mime = "audio/mp4";
 
   const verdict = await scanUpload(buf);
-  if (verdict !== "clean") throw new UploadError(verdict);
+  if (verdict !== "clean") {
+    // Never retain the filename, signature, file contents or submitter details.
+    try {
+      await logAudit({
+        action: "av." + verdict,
+        summary: verdict === "infected" ? "حُظر ملف أبلغ عنه مضاد الفيروسات" : "تعذّر إتمام الفحص الأمني للملف",
+      });
+    } catch {
+      // A logging failure must not change the rejection or reveal database errors.
+      console.error("Unable to record antivirus incident", verdict);
+    }
+    throw new UploadError(verdict);
+  }
 
   if (entry.kind === "image") {
     try {
@@ -102,7 +125,7 @@ export async function saveUpload(
   );
   const abs = path.join(UPLOAD_DIR, rel);
   await mkdir(path.dirname(abs), { recursive: true });
-  await writeFile(abs, buf, { mode: 0o640 });
+  await writeFile(abs, buf, { mode: 0o640, flag: "wx" });
   return { path: rel, mime, kind: entry.kind };
 }
 

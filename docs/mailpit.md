@@ -17,3 +17,11 @@ Le fichier privé .env.smtp.local contient SMTP_HOST=smtp.gmail.com, SMTP_PORT=5
 Pour activer les envois réels, définir MAIL_DELIVERY=gmail dans l’environnement du serveur web. Démarrer `npm run mail:gmail` dans un terminal disposant de DATABASE_URL, CONTACT_ENCRYPTION_KEY et SITE_URL. Seuls les nouveaux messages marqués gmail_queued sont traités. Le code de suivi reste dans le message même sans URL publique HTTPS. Les décisions de modération et les alertes sont également envoyées. Ne saisir que des destinataires consentants.
 
 Pour revenir au mode local, arrêter le worker Gmail, retirer MAIL_DELIVERY et conserver MAILPIT_ENABLED=true avec `npm run mail:worker`. Les messages gmail_queued en attente resteront réservés au worker Gmail et seront repris au prochain lancement. Les anciens messages Mailpit ne sont jamais envoyés par Gmail.
+
+## Alertes de sécurité uniquement
+
+Pour isoler les alertes du personnel, définir SECURITY_MAIL_DELIVERY=gmail dans l’environnement du serveur web et lancer `npm run mail:security:gmail` avec DATABASE_URL et SITE_URL correspondant à cette instance. Seul ce processus charge .env.smtp.local. Le destinataire est ADMIN_ALERT_EMAIL. Les six types autorisés couvrent les limites par compte et par source, le second facteur, les refus d’accès, les fichiers suspects et les erreurs de contrôle antivirus.
+
+Pour un essai local, définir SECURITY_MAIL_DELIVERY=mailpit et lancer `npm run mail:security`. Pour suspendre les envois, arrêter le processus et définir SECURITY_MAIL_DELIVERY=off. Sans variable spécifique, les alertes suivent le mode de messagerie général. Le processus dédié ignore les files générales et les anciennes alertes conservées sans envoi. Les alertes en attente de sa propre file seront reprises au prochain démarrage.
+
+Le centre de sécurité affiche l’état de chaque notification. Le statut accepté indique la prise en charge par Gmail. Le processus doit rester actif et être relancé après un redémarrage de la machine.

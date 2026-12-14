@@ -256,6 +256,11 @@ export function NightMap({ lights, events, locale, wall }: { lights: NightLight[
           className="mt-1 w-full accent-[var(--color-flame)]"
         />
 
+        <div className="home-actions mt-4 flex flex-wrap gap-3">
+          <Link href={`/${locale}/martyrs`} className="btn btn-primary">{tc("findName")}</Link>
+          <Link href={`/${locale}/testify`} className="btn btn-ghost">{tc("navTestify")}</Link>
+        </div>
+
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <button type="button" className="btn btn-primary" onClick={togglePlay}>
             {playing ? t("pause") : day >= LAST ? t("replay") : t("play")}

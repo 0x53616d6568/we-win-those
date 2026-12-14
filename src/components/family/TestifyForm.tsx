@@ -21,6 +21,7 @@ const SERVER_ERRORS = ["invalid", "rate", "origin", "empty", "too_large", "type"
 export function TestifyForm({ locale, initial }: { locale: Locale; initial: PickedMartyr | null }) {
   const t = tTestify(locale);
   const uid = useId();
+  const [copyStatus, setCopyStatus] = useState<"copied" | "copyHelp" | null>(null);
   const [step, setStep] = useState(1);
   const [picked, setPicked] = useState<PickedMartyr | null>(initial);
   const [hint, setHint] = useState("");
@@ -106,13 +107,13 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
     const e: Record<string, string> = {};
     if (s === 1 && !picked && hint.trim().length < 3) e.who = t("errWho");
     if (s === 2) {
-      if (["text", "audio", "video"].includes(kind) && body.trim().length < 10) e.body = t("required");
+      if (["text", "audio", "video"].includes(kind) && body.trim().length < 10) e.body = t("shortStory");
       if (kind !== "text" && !file && !recorded) e.file = t("errFile");
     }
     if (s === 3) {
-      if (authorName.trim().length < 2) e.authorName = t("required");
+      if (authorName.trim().length < 2) e.authorName = t("shortName");
       if (!relation) e.relation = t("required");
-      if (contact.trim().length < 5) e.contact = t("required");
+      if (contact.trim().length < 5) e.contact = t("shortContact");
       if (!consent) e.consent = t("errConsent");
     }
     setErrors(e);
@@ -176,6 +177,11 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
         </div>
         <div className="no-print mt-6 flex flex-wrap gap-3">
           <Link href={`/${locale}/track?code=${done.code}`} className="btn btn-primary">{t("goTrack")}</Link>
+          <button type="button" className="btn btn-ghost" onClick={async () => {
+            try { await navigator.clipboard.writeText(done.code); setCopyStatus("copied"); }
+            catch { setCopyStatus("copyHelp"); }
+          }}>{t("copyCode")}</button>
+          <span role="status" className="self-center">{copyStatus && t(copyStatus)}</span>
           <button type="button" className="btn btn-ghost" onClick={() => window.print()}>{t("print")}</button>
         </div>
         <div className="mt-8 border-t border-line pt-6 text-sm" aria-label={t("receiptTitle")}>
@@ -357,7 +363,7 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
           <button type="button" className="btn btn-ghost" onClick={() => setStep(step - 1)} disabled={progress !== null}>{t("prev")}</button>
         ) : <span />}
         {step < 3 ? (
-          <button key="next" type="button" className="btn btn-primary" onClick={() => { if (validate(step)) setStep(step + 1); }}>{t("next")}</button>
+          <button key="next" type="button" className="btn btn-primary" onClick={() => { if (validate(step)) setStep(step + 1); }}>{t(step === 1 ? "nextStory" : "nextConsent")}</button>
         ) : (
           <button key="submit" type="submit" className="btn btn-primary" disabled={progress !== null}>
             {progress !== null ? t("sending", { p: progress }) : t("submit")}

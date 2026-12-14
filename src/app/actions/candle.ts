@@ -1,13 +1,13 @@
 "use server";
 
 import { z } from "zod";
-import { and, eq } from "drizzle-orm";
+import { cookies } from "next/headers";
+import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
-import { candles, martyrs } from "@/db/schema";
+import { candles, martyrs, rateHits } from "@/db/schema";
 import { clientIp } from "@/lib/auth";
-import { hashIp } from "@/lib/crypto";
-import { rateLimit } from "@/lib/rate";
+import { hashIp, randomToken, sha256 } from "@/lib/crypto";
 import { logAudit } from "@/lib/audit";
 import { notifyStaff } from "@/lib/notify";
 import { moderate, tidy } from "@/lib/moderation";
@@ -50,18 +50,43 @@ export async function lightCandle(raw: z.input<typeof Input>): Promise<CandleRes
   }
 
   const ipHash = hashIp(await clientIp());
-  if (!(await rateLimit(`candle:${ipHash}:${martyrId ?? "all"}`, 1, 12 * 3600))) return { ok: false, reason: "already" };
-  if (!(await rateLimit(`candle-day:${ipHash}`, 20, 86_400))) return { ok: false, reason: "too_many" };
+  const jar = await cookies();
+  const token = jar.get("athar_candle")?.value;
+  const visitor = token && /^[A-Za-z0-9_-]{43}$/.test(token) ? token : randomToken();
+  const target = `candle-browser:${sha256(visitor)}:${martyrId ?? "all"}`;
+  const network = `candle-day:${ipHash}`;
 
   const hasWords = message.length > 0;
   const flags = hasWords || name ? moderate(`${name} ${message}`).flags : [];
   // a name alone is harmless only if it passes the filter; anything flagged waits for review
   const pending = hasWords || flags.length > 0;
 
-  const [row] = await db
-    .insert(candles)
-    .values({ martyrId, name: pending || name ? name : "", message, status: pending ? "pending" : "approved", ipHash })
-    .returning({ id: candles.id });
+  const result = await db.transaction(async tx => {
+    // Always lock the network first, then the browser/target, even across IP changes.
+    for (const key of [network, target]) {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${key}, 0))`);
+    }
+    const now = Date.now();
+    const count = async (key: string, hours: number) => {
+      const [row] = await tx.select({ n: sql<number>`count(*)::int` }).from(rateHits)
+        .where(and(eq(rateHits.bucket, key), gt(rateHits.at, new Date(now - hours * 3600_000))));
+      return row.n;
+    };
+    if (await count(target, 12)) return "already" as const;
+    if ((await count(network, 24)) >= 20) return "too_many" as const;
+    await tx.insert(rateHits).values([{ bucket: target }, { bucket: network }]);
+    if (Math.random() < 0.02) await tx.delete(rateHits).where(lt(rateHits.at, new Date(now - 86_400_000)));
+    const [row] = await tx.insert(candles)
+      .values({ martyrId, name, message, status: pending ? "pending" : "approved", ipHash })
+      .returning({ id: candles.id });
+    return row;
+  });
+  if (typeof result === "string") return { ok: false, reason: result };
+  const row = result;
+  jar.set("athar_candle", visitor, {
+    httpOnly: true, sameSite: "lax", path: "/", maxAge: 86400,
+    secure: process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false",
+  });
 
   if (pending) {
     await logAudit({

@@ -37,6 +37,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           )}
           {(can(role, "users.manage") || can(role, "audit.read") || can(role, "import")) && <p className="a-nav-title">المنظومة</p>}
           {can(role, "users.manage") && <NavLink href="/admin/users" label="المستخدمون والصلاحيات" />}
+          {can(role, "audit.read") && <NavLink href="/admin/security" label="مركز الأمن" />}
           {can(role, "audit.read") && <NavLink href="/admin/audit" label="سجل التدقيق" />}
           {can(role, "import") && <NavLink href="/admin/import" label="استيراد المعطيات" />}
           <p className="a-nav-title">الحساب</p>

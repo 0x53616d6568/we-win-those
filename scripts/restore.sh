@@ -19,10 +19,10 @@ if [ "${ATHAR_RESTORE_CONFIRM:-}" != "yes" ]; then
 fi
 
 echo "[restore] stopping the application"
-docker compose stop app
+docker compose stop video-worker app
 
 echo "[restore] database ← $DUMP"
-docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner --single-transaction' < "$DUMP"
+docker compose exec -T db sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --clean --if-exists --no-owner --no-acl --single-transaction' < "$DUMP"
 
 if [ -n "$UPLOADS" ]; then
   echo "[restore] uploads  ← $UPLOADS"
@@ -30,5 +30,5 @@ if [ -n "$UPLOADS" ]; then
 fi
 
 echo "[restore] starting the application (pending migrations are applied at start)"
-docker compose up -d app
+docker compose up -d app video-worker
 echo "[restore] done. Check the audit journal integrity badge in the back office."

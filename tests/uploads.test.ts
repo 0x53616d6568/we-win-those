@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
@@ -7,9 +7,11 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 // the module reads UPLOAD_DIR when it is first imported
 const dir = mkdtempSync(path.join(tmpdir(), "athar-uploads-"));
 process.env.UPLOAD_DIR = dir;
+vi.mock("@/lib/audit", () => ({ logAudit: vi.fn(async () => {}) }));
+const { logAudit } = await import("@/lib/audit");
 vi.mock("@/lib/clamav", () => ({ scanUpload: vi.fn(async () => "clean") }));
 const { scanUpload } = await import("@/lib/clamav");
-const { saveUpload, resolveUpload, UploadError, UPLOAD_DIR, LIMITS } = await import("@/lib/uploads");
+const { saveUpload, resolveUpload, UploadError, UPLOAD_DIR, LIMITS, videoLimitBytes } = await import("@/lib/uploads");
 
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -18,12 +20,40 @@ const codeOf = async (p: Promise<unknown>) => {
   try { await p; return "accepted"; } catch (e) { return e instanceof UploadError ? e.code : `unexpected: ${e}`; }
 };
 
+describe("video size configuration", () => {
+  it("uses the default when omitted and respects smaller limits", () => {
+    expect(videoLimitBytes()).toBe(150 * 1024 * 1024);
+    expect(videoLimitBytes("2.5")).toBe(2621440);
+  });
+
+  it.each(["", "0", "-1", "invalid", "Infinity", "201"])("refuses invalid limit %s", limit => {
+    expect(() => videoLimitBytes(limit)).toThrow("MAX_VIDEO_MB");
+  });
+});
+
 describe("upload validation", () => {
   it.each(["infected", "scanner_unavailable"] as const)("blocks %s before image decoding", async verdict => {
     const bytes = Buffer.from("89504e470d0a1a0a0000000d4948445200000001000000010802", "hex");
+    const before = readdirSync(dir, { recursive: true });
     vi.mocked(scanUpload).mockResolvedValueOnce(verdict);
     expect(await codeOf(saveUpload(file(bytes, "x.png", "image/png"), { allow: ["image"], prefix: "t" }))).toBe(verdict);
     expect(scanUpload).toHaveBeenCalledWith(bytes);
+    expect(readdirSync(dir, { recursive: true })).toEqual(before);
+    expect(logAudit).toHaveBeenLastCalledWith({ action: "av." + verdict, summary: expect.any(String) });
+  });
+
+  it("still refuses a file when the incident cannot be recorded", async () => {
+    const bytes = Buffer.from("89504e470d0a1a0a0000000d4948445200000001000000010802", "hex");
+    vi.mocked(scanUpload).mockResolvedValueOnce("scanner_unavailable");
+    vi.mocked(logAudit).mockRejectedValueOnce(new Error("private failure"));
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      expect(await codeOf(saveUpload(file(bytes, "private.png", "image/png"), { allow: ["image"], prefix: "t" })))
+        .toBe("scanner_unavailable");
+      expect(error).toHaveBeenCalledWith("Unable to record antivirus incident", "scanner_unavailable");
+    } finally {
+      error.mockRestore();
+    }
   });
 
   it("uses the temporary directory of this test run", () => {
