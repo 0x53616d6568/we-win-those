@@ -1,5 +1,6 @@
 import "server-only";
 import { mkdir, writeFile } from "node:fs/promises";
+import { logAudit } from "./audit";
 import { scanUpload } from "./clamav";
 import path from "node:path";
 import sharp from "sharp";
@@ -78,7 +79,19 @@ export async function saveUpload(
   if (entry.kind === "audio" && entry.ext === "mp4") mime = "audio/mp4";
 
   const verdict = await scanUpload(buf);
-  if (verdict !== "clean") throw new UploadError(verdict);
+  if (verdict !== "clean") {
+    // Never retain the filename, signature, file contents or submitter details.
+    try {
+      await logAudit({
+        action: "av." + verdict,
+        summary: verdict === "infected" ? "حُظر ملف أبلغ عنه مضاد الفيروسات" : "تعذّر إتمام الفحص الأمني للملف",
+      });
+    } catch {
+      // A logging failure must not change the rejection or reveal database errors.
+      console.error("Unable to record antivirus incident", verdict);
+    }
+    throw new UploadError(verdict);
+  }
 
   if (entry.kind === "image") {
     try {

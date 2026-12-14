@@ -7,6 +7,8 @@ import { afterAll, describe, expect, it, vi } from "vitest";
 // the module reads UPLOAD_DIR when it is first imported
 const dir = mkdtempSync(path.join(tmpdir(), "athar-uploads-"));
 process.env.UPLOAD_DIR = dir;
+vi.mock("@/lib/audit", () => ({ logAudit: vi.fn(async () => {}) }));
+const { logAudit } = await import("@/lib/audit");
 vi.mock("@/lib/clamav", () => ({ scanUpload: vi.fn(async () => "clean") }));
 const { scanUpload } = await import("@/lib/clamav");
 const { saveUpload, resolveUpload, UploadError, UPLOAD_DIR, LIMITS } = await import("@/lib/uploads");
@@ -24,6 +26,21 @@ describe("upload validation", () => {
     vi.mocked(scanUpload).mockResolvedValueOnce(verdict);
     expect(await codeOf(saveUpload(file(bytes, "x.png", "image/png"), { allow: ["image"], prefix: "t" }))).toBe(verdict);
     expect(scanUpload).toHaveBeenCalledWith(bytes);
+    expect(logAudit).toHaveBeenLastCalledWith({ action: "av." + verdict, summary: expect.any(String) });
+  });
+
+  it("still refuses a file when the incident cannot be recorded", async () => {
+    const bytes = Buffer.from("89504e470d0a1a0a0000000d4948445200000001000000010802", "hex");
+    vi.mocked(scanUpload).mockResolvedValueOnce("scanner_unavailable");
+    vi.mocked(logAudit).mockRejectedValueOnce(new Error("private failure"));
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      expect(await codeOf(saveUpload(file(bytes, "private.png", "image/png"), { allow: ["image"], prefix: "t" })))
+        .toBe("scanner_unavailable");
+      expect(error).toHaveBeenCalledWith("Unable to record antivirus incident", "scanner_unavailable");
+    } finally {
+      error.mockRestore();
+    }
   });
 
   it("uses the temporary directory of this test run", () => {

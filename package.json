@@ -6,6 +6,8 @@
     "video:worker": "tsx scripts/video-worker.ts",
     "mail:verify": "node --env-file=.env.smtp.local --import tsx scripts/mail-worker.ts --gmail --verify",
     "mail:gmail": "node --env-file=.env.smtp.local --import tsx scripts/mail-worker.ts --gmail",
+    "mail:security": "tsx scripts/mail-worker.ts --security-only",
+    "mail:security:gmail": "node --env-file=.env.smtp.local --import tsx scripts/mail-worker.ts --gmail --security-only",
     "mail:worker": "tsx scripts/mail-worker.ts",
     "dev": "next dev",
     "build": "next build",

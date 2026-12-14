@@ -44,7 +44,13 @@ export async function currentUser(): Promise<User | null> {
 export async function requireUser(perm?: Perm): Promise<User> {
   const user = await currentUser();
   if (!user) redirect("/admin/login");
-  if (perm && !can(user.role, perm)) redirect("/admin?denied=1");
+  if (perm && !can(user.role, perm)) {
+    await logAudit({
+      actor: user, action: "access.denied", summary: "رفض الوصول إلى وظيفة مقيّدة",
+      details: { permission: perm }, ipHash: await loginIpHash(),
+    });
+    redirect("/admin?denied=1");
+  }
   return user;
 }
 

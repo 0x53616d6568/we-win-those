@@ -34,6 +34,24 @@ export function mailQueue(eligible = true) {
   return process.env.MAILPIT_ENABLED === "true" ? "queued" : "stored";
 }
 
+export const securitySubjects: Record<string, string> = {
+  "security.account": "محاولات دخول متكررة لحساب واحد",
+  "security.ip": "محاولات دخول متكررة من مصدر واحد",
+  "security.mfa": "تكرار فشل التحقق بخطوتين",
+  "security.access": "تكرار رفض الوصول",
+  "security.infected": "حظر ملف مشبوه",
+  "security.scanner_unavailable": "تعذّر فحص ملف مرفوع",
+};
+
+export function securityQueue() {
+  switch (process.env.SECURITY_MAIL_DELIVERY) {
+    case "gmail": return "security_gmail_queued";
+    case "mailpit": return "security_queued";
+    case undefined: case "": return mailQueue();
+    default: return "stored";
+  }
+}
+
 export function familyNotice(locale: string, stage: Stage, code: string, note = "") {
   const lang = locale === "fr" || locale === "en" ? locale : "ar";
   const t = copy[lang];
@@ -47,7 +65,7 @@ export function familyNotice(locale: string, stage: Stage, code: string, note = 
 
 export function mailContent(row: { kind: string; message: string; link: string }, origin: string, external = false) {
   const lang = row.link.startsWith("/fr/") ? "fr" : row.link.startsWith("/en/") ? "en" : "ar";
-  const subject = row.kind.startsWith("security.") ? "تنبيه أمني — محاولات دخول متكرّرة" :
+  const subject = row.kind.startsWith("security.") ? "تنبيه أمني — " + (securitySubjects[row.kind] ?? "مركز الأمن") :
     row.kind === "testimony.new" ? "شهادة جديدة في انتظار المراجعة" : copy[lang].title;
   const url = new URL(row.link, origin);
   if (url.origin !== new URL(origin).origin) throw Error("Invalid notification link");

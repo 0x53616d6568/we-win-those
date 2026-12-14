@@ -54,6 +54,10 @@ jobs:
         run: npm test
       - name: Build production image
         run: docker build -t athar-app:${{ github.sha }} .
+      - name: Build Caddy with Coraza
+        run: docker build -t athar-caddy:waf -f docker/Caddy.Dockerfile docker
+      - name: Test WAF detection and prevention with private fixtures
+        run: WAF_TEST_NODE_IMAGE=athar-app:${{ github.sha }} node scripts/test-waf.mjs
       - name: Package tested revision
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: docker save athar-app:${{ github.sha }} | gzip -1 > athar.tar.gz

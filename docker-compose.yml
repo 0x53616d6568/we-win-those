@@ -65,10 +65,14 @@ services:
         condition: service_healthy
 
   caddy:
-    image: caddy:2-alpine
+    image: athar-caddy:waf
+    build:
+      context: ./docker
+      dockerfile: Caddy.Dockerfile
     restart: unless-stopped
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:-localhost}
+      ATHAR_WAF_MODE: "${ATHAR_WAF_MODE:-DetectionOnly}"
     ports:
       - "80:80"
       - "443:443"

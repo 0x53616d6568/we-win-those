@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, gt, sql } from "drizzle-orm";
 import type { db } from "@/db";
 import { loginAttempts, notifications, rateHits } from "@/db/schema";
-import { mailQueue } from "./mail";
+import { securityQueue } from "./mail";
 import { sha256 } from "./crypto";
 
 type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -34,7 +34,7 @@ export async function loginLimits(tx: Tx, email: string, ipHash: string) {
       : "تنبيه أمني: 5 محاولات دخول فاشلة لحساب واحد خلال 15 دقيقة. راجع سجل التدقيق.";
     await tx.insert(notifications).values({
       role: "admin", kind: "security." + scope, message, link: "/admin/audit",
-      mailStatus: mailQueue(),
+      mailStatus: securityQueue(),
     });
   }
 

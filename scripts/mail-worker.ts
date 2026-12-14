@@ -1,16 +1,17 @@
 import nodemailer from "nodemailer";
-import { and, asc, eq, lte, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, lte, sql } from "drizzle-orm";
 import { setTimeout as sleep } from "node:timers/promises";
 import { db, pool } from "../src/db";
 import { notifications as outbox } from "../src/db/schema";
-import { isEmail, mailContent } from "../src/lib/mail";
+import { isEmail, mailContent, securitySubjects } from "../src/lib/mail";
 
 import { contactKey, decryptContact, notificationContext } from "../src/lib/contact-crypto";
 
 import { verifiedGmail } from "./gmail";
 
 const gmail = process.argv.includes("--gmail");
-const queue = gmail ? "gmail_queued" : "queued";
+const securityOnly = process.argv.includes("--security-only");
+const queue = (securityOnly ? "security_" : "") + (gmail ? "gmail_queued" : "queued");
 function localTransport() {
   return {
     admin: "admin@athar.test", from: { name: "Athar", address: "notifications@athar.test" },
@@ -25,7 +26,8 @@ function localTransport() {
 async function deliver({ smtp, admin, from }: ReturnType<typeof localTransport>) {
   return db.transaction(async tx => {
     const [row] = await tx.select().from(outbox)
-      .where(and(eq(outbox.mailStatus, queue), lte(outbox.mailDue, sql`now()`)))
+      .where(and(eq(outbox.mailStatus, queue), lte(outbox.mailDue, sql`now()`),
+        securityOnly ? and(eq(outbox.role, "admin"), inArray(outbox.kind, Object.keys(securitySubjects))) : undefined))
       .orderBy(asc(outbox.mailDue), asc(outbox.id)).limit(1).for("update", { skipLocked: true });
     if (!row) return false;
     const attempts = row.mailAttempts + 1;
@@ -58,7 +60,8 @@ async function run() {
     console.log("SMTP authentication verified. No message sent.");
     return;
   }
-  contactKey();
+  if (!securityOnly) contactKey();
+  else console.log("Admin security alerts only:", gmail ? "Gmail" : "Mailpit");
   if (process.argv.includes("--once")) {
     await deliver(transport);
     return;

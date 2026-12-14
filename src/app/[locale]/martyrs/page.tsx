@@ -67,51 +67,56 @@ export default async function RegisterPage({
   }
 
   return (
-    <div className="page py-12">
+    <div className="page py-6 sm:py-12">
       <header className="max-w-2xl">
         <h1 className="display text-4xl sm:text-5xl">{t("title")}</h1>
-        <p className="lede mt-3">{t("lede")}</p>
+        <p className="lede mt-3 hidden sm:block">{t("lede")}</p>
       </header>
 
-      <form method="get" action={`/${locale}/martyrs`} role="search" aria-label={t("title")} className="card mt-8 grid gap-4 p-5 sm:p-6 md:grid-cols-6">
+      <form method="get" action={`/${locale}/martyrs`} role="search" aria-label={t("title")} className="card mt-4 grid gap-3 p-4 sm:mt-8 sm:p-6 md:grid-cols-6">
         <div className="field md:col-span-6">
           <label className="label" htmlFor="q">{t("name")}</label>
           <NameCombobox locale={locale} defaultValue={q} />
           <p id="q-hint" className="hint">{t("nameHint")}</p>
         </div>
-        <div className="field md:col-span-2">
-          <label className="label" htmlFor="region">{t("region")}</label>
-          <select id="region" name="region" className="input" defaultValue={region}>
-            <option value="">{t("allRegions")}</option>
-            {sortedRegions.map((r) => (
-              <option key={r.code} value={r.code}>{pick(r, "name", locale)}</option>
-            ))}
-          </select>
-        </div>
-        <div className="field md:col-span-2">
-          <label className="label" htmlFor="place">{t("place")}</label>
-          <input id="place" name="place" className="input" defaultValue={place} placeholder={t("placePh")} maxLength={60} />
-        </div>
-        <div className="field md:col-span-2">
-          <label className="label" htmlFor="sort">{t("sort")}</label>
-          <select id="sort" name="sort" className="input" defaultValue={sort ?? ""}>
-            <option value="">{t("sortRelevance")}</option>
-            <option value="name">{t("sortName")}</option>
-            <option value="date">{t("sortDate")}</option>
-            <option value="date_desc">{t("sortDateDesc")}</option>
-          </select>
-        </div>
-        <div className="field md:col-span-2">
-          <label className="label" htmlFor="from">{t("from")}</label>
-          <input id="from" name="from" type="date" className="input" defaultValue={from} min={REV_START} max={REV_END} />
-        </div>
-        <div className="field md:col-span-2">
-          <label className="label" htmlFor="to">{t("to")}</label>
-          <input id="to" name="to" type="date" className="input" defaultValue={to} min={REV_START} max={REV_END} />
-        </div>
-        <div className="flex items-end gap-3 md:col-span-2">
-          <button type="submit" className="btn btn-primary flex-1">{t("submit")}</button>
-          {filtered && <Link href={`/${locale}/martyrs`} className="btn btn-ghost">{t("reset")}</Link>}
+        <details className="md:col-span-6" open={!!(region || place || from || to || sort)}>
+          <summary className="cursor-pointer py-3 font-semibold text-flame-2">{t("filters")}</summary>
+          <div className="grid gap-4 md:grid-cols-6">
+            <div className="field md:col-span-2">
+              <label className="label" htmlFor="region">{t("region")}</label>
+              <select id="region" name="region" className="input" defaultValue={region}>
+                <option value="">{t("allRegions")}</option>
+                {sortedRegions.map((r) => (
+                  <option key={r.code} value={r.code}>{pick(r, "name", locale)}</option>
+                ))}
+              </select>
+            </div>
+            <div className="field md:col-span-2">
+              <label className="label" htmlFor="place">{t("place")}</label>
+              <input id="place" name="place" className="input" defaultValue={place} placeholder={t("placePh")} maxLength={60} />
+            </div>
+            <div className="field md:col-span-2">
+              <label className="label" htmlFor="sort">{t("sort")}</label>
+              <select id="sort" name="sort" className="input" defaultValue={sort ?? ""}>
+                <option value="">{t("sortRelevance")}</option>
+                <option value="name">{t("sortName")}</option>
+                <option value="date">{t("sortDate")}</option>
+                <option value="date_desc">{t("sortDateDesc")}</option>
+              </select>
+            </div>
+            <div className="field md:col-span-2">
+              <label className="label" htmlFor="from">{t("from")}</label>
+              <input id="from" name="from" type="date" className="input" defaultValue={from} min={REV_START} max={REV_END} />
+            </div>
+            <div className="field md:col-span-2">
+              <label className="label" htmlFor="to">{t("to")}</label>
+              <input id="to" name="to" type="date" className="input" defaultValue={to} min={REV_START} max={REV_END} />
+            </div>
+          </div>
+        </details>
+        <div className="flex flex-wrap items-end gap-3 md:col-span-6">
+          <button type="submit" className="btn btn-primary flex-1 md:flex-none md:min-w-44">{t("submit")}</button>
+          {(filtered || sort) && <Link href={`/${locale}/martyrs`} className="btn btn-ghost">{t("reset")}</Link>}
         </div>
       </form>
 

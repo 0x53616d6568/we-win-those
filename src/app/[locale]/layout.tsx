@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import "../globals.css";
 import { dirOf, isLocale, LOCALES } from "@/lib/i18n";
 import { tCommon } from "@/lib/messages/common";
+import { ReadingTools } from "@/components/ReadingTools";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { PwaRegister } from "@/components/PwaRegister";
@@ -45,6 +46,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             {t("demoBanner")}
           </p>
         )}
+        <ReadingTools locale={locale} />
         <Header locale={locale} />
         <main id="main" tabIndex={-1} className="relative isolate flex-1">
           <div className="page-stone no-print" aria-hidden />

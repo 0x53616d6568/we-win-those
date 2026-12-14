@@ -232,6 +232,11 @@ export function NightMap({ lights, events, locale }: { lights: NightLight[]; eve
           </h1>
           <p className="hero-lede fade-in mt-4 text-[1.05rem] leading-[1.9] text-ink" style={{ animationDelay: delay(0.12) }}>{t("intro")}</p>
 
+          <div className="home-actions mt-5 flex flex-wrap gap-3">
+            <Link href={`/${locale}/martyrs`} className="btn btn-primary">{tc("findName")}</Link>
+            <Link href={`/${locale}/testify`} className="btn btn-ghost">{tc("navTestify")}</Link>
+          </div>
+
           <div className="card fade-in mt-6 p-5" style={{ animationDelay: delay(0.16) }}>
             <div className="flex items-end justify-between gap-4">
               <div>

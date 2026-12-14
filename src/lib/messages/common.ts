@@ -8,6 +8,8 @@ const dict = {
   skip: { ar: "تجاوز إلى المحتوى", fr: "Aller au contenu", en: "Skip to content" },
   menu: { ar: "القائمة", fr: "Menu", en: "Menu" },
   navHome: { ar: "الرئيسية", fr: "Accueil", en: "Home" },
+  largeText: { ar: "خطّ كبير", fr: "Grand texte", en: "Large text" },
+  findName: { ar: "ابحث عن اسم", fr: "Chercher un nom", en: "Find a name" },
   navRegister: { ar: "السجل", fr: "Registre", en: "Register" },
   navMap: { ar: "الخريطة", fr: "Carte", en: "Map" },
   navMonuments: { ar: "النصب التذكارية", fr: "Mémoriaux", en: "Memorials" },

@@ -12,7 +12,7 @@
 
 ---
 
-[Rapport technique](docs/rapport-technique.md) · [Déploiement](docs/deployment.md) · [Sécurité](docs/security.md) · [Courriel](docs/mailpit.md)
+[Rapport technique](docs/rapport-technique.md) · [Déploiement](docs/deployment.md) · [Sécurité](docs/security.md) · [Pare-feu web](docs/waf.md) · [Courriel](docs/mailpit.md)
 
 ## Parcours de démonstration
 

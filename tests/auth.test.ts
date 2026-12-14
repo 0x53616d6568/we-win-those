@@ -62,6 +62,57 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
   const { adminChallenges, users, sessions, loginAttempts, auditLog } = await import("@/db/schema");
   const { and, desc, eq, like } = await import("drizzle-orm");
 
+  const { securityOverview } = await import("@/lib/security-center");
+  it.each(["reviewer", "editor"])("denies the security center to %s", async role => {
+    await login(mail(role), PW);
+    await expect(securityOverview()).rejects.toThrow("REDIRECT:/admin?denied=1");
+  });
+
+  it("limits the timeline but counts all admin alerts in each window", async () => {
+    await expect(securityOverview()).rejects.toThrow("REDIRECT:/admin/login");
+    const admin = await makeUser("security", "admin");
+    await login(admin.email, PW);
+    await expect(securityOverview()).rejects.toThrow("REDIRECT:/admin/login");
+    const info = (await challengeInfo())!;
+    const { authenticator } = await import("@/lib/mfa");
+    await verifyFactor(authenticator(admin.email, info.setup!.secret).generate());
+    const { logAudit } = await import("@/lib/audit");
+    vi.stubEnv("SECURITY_MAIL_DELIVERY", "mailpit");
+    const prior = await securityOverview("1h");
+    await Promise.all([
+      logAudit({ action: "av.infected" }), logAudit({ action: "av.infected" }),
+      logAudit({ action: "av.scanner_unavailable" }), logAudit({ action: "av.scanner_unavailable" }),
+    ]);
+    const baseline = await securityOverview("1h");
+    expect(baseline.infected).toBe(prior.infected + 2);
+    expect(baseline.unavailable).toBe(prior.unavailable + 2);
+    expect(baseline.alerts).toBe(prior.alerts + 2);
+    expect(baseline.rows.map(r => r.kind)).toEqual(expect.arrayContaining([
+      "security.infected", "security.scanner_unavailable",
+    ]));
+    expect(baseline.rows.filter(r => r.kind === "security.infected").at(0)?.status).toBe("security_queued");
+    const day = await securityOverview("unknown");
+    expect(day.hours).toBe(24);
+    const week = await securityOverview("7d");
+    const { notifications } = await import("@/db/schema");
+    const alert = { kind: "security.ip", role: "admin", message: mail("private") };
+    try {
+      await db.insert(notifications).values([
+        ...Array.from({ length: 33 }, () => alert),
+        { ...alert, role: "reviewer" },
+        { ...alert, createdAt: new Date(Date.now() - 48 * 3600000) },
+      ]);
+      const current = await securityOverview("1h");
+      expect(current.alerts).toBe(baseline.alerts + 33);
+      expect(current.rows).toHaveLength(30);
+      expect(JSON.stringify(current.rows)).not.toContain(alert.message);
+      expect((await securityOverview()).alerts).toBe(day.alerts + 33);
+      expect((await securityOverview("7d")).alerts).toBe(week.alerts + 34);
+    } finally {
+      await db.delete(notifications).where(eq(notifications.message, alert.message));
+    }
+  });
+
   const run = `t${Date.now().toString(36)}`;
   const PW = "Test-Password-2011!";
   const mail = (name: string) => `${name}.${run}@test.invalid`;
@@ -230,7 +281,41 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
     }
   });
 
+  it("isolates access denials by account, ignores expired hits and suppresses duplicate alerts", async () => {
+    const { notifications, rateHits } = await import("@/db/schema");
+    const { sha256 } = await import("@/lib/crypto");
+    const alerts = () => db.select().from(notifications).where(eq(notifications.kind, "security.access"));
+    const start = (await alerts()).length;
+    vi.stubEnv("SECURITY_MAIL_DELIVERY", "gmail");
+    const user = await makeUser("restricted", "reviewer");
+    const other = await makeUser("another", "editor");
+    const key = "security.access:" + sha256(String(user.id));
+    const expired = new Date(Date.now() - 16 * 60_000);
+    const denied = () => expect(requireUser("audit.read")).rejects.toThrow("REDIRECT:/admin?denied=1");
+    await login(other.email, PW);
+    await denied();
+    await logout();
+    await login(user.email, PW);
+    await db.insert(rateHits).values({ bucket: key, at: expired });
+    await denied();
+    await denied();
+    expect(await alerts()).toHaveLength(start);
+    await Promise.all([denied(), denied()]);
+    const rows = await alerts();
+    expect(rows).toHaveLength(start + 1);
+    expect(rows.at(-1)).toMatchObject({ role: "admin", link: "/admin/security", mailStatus: "security_gmail_queued" });
+    expect((await lastAudit("access.denied")).details).toEqual({ permission: "audit.read" });
+    await db.update(rateHits).set({ at: expired }).where(like(rateHits.bucket, key + "%"));
+    await denied();
+    await denied();
+    await denied();
+    expect(await alerts()).toHaveLength(start + 2);
+  });
+
   it("expires pending setup and limits incorrect second factors", async () => {
+    const { notifications } = await import("@/db/schema");
+    const alerts = () => db.select().from(notifications).where(eq(notifications.kind, "security.mfa"));
+    const before = (await alerts()).length;
     const u = await makeUser("expired", "admin");
     await login(u.email, PW);
     await db.update(adminChallenges).set({ expiresAt: new Date(0) }).where(eq(adminChallenges.userId, u.id));
@@ -241,6 +326,7 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
     const { authenticator } = await import("@/lib/mfa");
     for (let i = 0; i < 5; i++) {
       expect(await verifyFactor("wrong")).toEqual({ ok: false, reason: "invalid" });
+      expect(await alerts()).toHaveLength(before + Number(i >= 2));
     }
     expect(await verifyFactor(authenticator(u.email, info.setup!.secret).generate()))
       .toEqual({ ok: false, reason: "locked" });

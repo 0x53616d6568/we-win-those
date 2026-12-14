@@ -6,30 +6,70 @@
 # Server without Internet access or with a certificate issued by the administration:
 #   add inside the block below either   tls internal   or   tls /certs/site.crt /certs/site.key
 #   (and mount the files into the caddy service). See docs/deployment.md.
+{
+	# Bound incomplete request headers without timing out a slow video transfer.
+	servers {
+		timeouts {
+			read_header 20s
+		}
+	}
+	order coraza_waf first
+	log default {
+		exclude http.handlers.waf
+	}
+	log firewall {
+		include http.handlers.waf
+		output stdout
+		format json
+		level INFO
+	}
+}
+
 {$SITE_DOMAIN:localhost} {
 	encode zstd gzip
 
-	# Upload limits: families may send a video testimony; everything else stays small.
-	@testimonies path /api/testimonies /api/testimonies/*
-	request_body @testimonies {
-		max_size 200MB
-	}
-	@other not path /api/testimonies /api/testimonies/*
-	request_body @other {
-		max_size 25MB
-	}
+	route {
+		# Upload limits: families may send a video testimony; everything else stays small.
+		@testimonies path /api/testimonies /api/testimonies/*
+		request_body @testimonies {
+			max_size 200MB
+		}
+		@other not path /api/testimonies /api/testimonies/*
+		request_body @other {
+			max_size 25MB
+		}
 
-	# Long-lived caching of files that never change under the same name.
-	@assets path /fonts/* /geo/* /icons/* /demo/*
-	header @assets >Cache-Control "public, max-age=2592000"
-	@build path /_next/static/*
-	header @build >Cache-Control "public, max-age=31536000, immutable"
+		# Limit buffering to small request bodies. Files are scanned by ClamAV.
+		coraza_waf {
+			load_owasp_crs
+			directives `
+				SecRuleEngine {$ATHAR_WAF_MODE:DetectionOnly}
+				SecAuditEngine Off
+				SecResponseBodyAccess Off
+				SecRequestBodyAccess On
+				SecRequestBodyLimit 1048576
+				SecRequestBodyLimitAction ProcessPartial
+				SecRule REQUEST_HEADERS:Content-Type "@beginsWith multipart/" "id:10001,phase:1,pass,nolog,t:lowercase,ctl:requestBodyAccess=Off"
+				SecRule REQUEST_HEADERS:Content-Type "@beginsWith application/json" "id:10002,phase:1,pass,nolog,t:lowercase,ctl:requestBodyProcessor=JSON"
+				# The development HMR filename matches 932130. Keep all other targets.
+				SecRule REQUEST_FILENAME "@rx ^/_next/static/chunks/\[turbopack\]_browser_dev_hmr-client_hmr-client_ts_[a-zA-Z0-9_-]+[.]_[.]js$" "id:10003,phase:1,pass,nolog,t:none,t:urlDecode,ctl:ruleRemoveTargetById=932130;REQUEST_FILENAME"
+				Include @crs-setup.conf.example
+				Include @owasp_crs/*.conf
+			`
+		}
 
-	header -Server
+		# Long-lived caching of files that never change under the same name.
+		@assets path /fonts/* /geo/* /icons/* /demo/*
+		header @assets >Cache-Control "public, max-age=2592000"
+		@build path /_next/static/*
+		header @build >Cache-Control "public, max-age=31536000, immutable"
 
-	# Caddy replaces any client-supplied X-Forwarded-For, so the address the application
-	# hashes for rate limiting cannot be forged.
-	reverse_proxy app:3000 {
-		header_up X-Athar-Client-IP {remote_host}
+		header -Server
+
+		# Caddy replaces any client-supplied X-Forwarded-For, so the address the application
+		# hashes for rate limiting cannot be forged.
+		reverse_proxy {$ATHAR_UPSTREAM:app:3000} {
+			header_up X-Athar-Client-IP {remote_host}
+		}
 	}
 }

@@ -67,7 +67,7 @@ export function ColumnChart({
       <h2 id={id} className="display text-2xl">{title}</h2>
       {note && <p className="mt-1 text-sm text-ink-2">{note}</p>}
       {/* dates read left to right in every locale */}
-      <div className="mt-5 overflow-x-auto" dir="ltr">
+      <div className="mt-5 overflow-x-auto" dir="ltr" role="group" aria-labelledby={id} tabIndex={0}>
         <svg viewBox={`0 0 ${width} ${H + PAD_T + PAD_B}`} className="h-48 w-full min-w-[34rem]" preserveAspectRatio="none" aria-hidden>
           <line x1="0" x2={width} y1={PAD_T + H + 0.5} y2={PAD_T + H + 0.5} className="stroke-line" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           {rows.map((r, i) => {

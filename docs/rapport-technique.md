@@ -20,7 +20,7 @@ Athar conserve les dossiers de la mémoire de la révolution tunisienne. Une fam
 
 ```mermaid
 flowchart LR
-  U[Public et administration] --> C[Caddy HTTPS] --> A[Next.js]
+  U[Public et administration] --> C[Caddy HTTPS + Coraza] --> A[Next.js]
   A --> D[(PostgreSQL)]
   A --> S[ClamAV]
   A --> F[(Volume médias)]
@@ -41,7 +41,7 @@ Pour la démo, récupérer le code du même commit, préparer le fichier local c
 ```bash
 docker load -i athar.tar.gz
 export ATHAR_IMAGE="athar-app:$(git rev-parse HEAD)"
-docker compose build clamav
+docker compose build clamav caddy
 docker compose up -d --no-build
 docker compose ps
 ```
