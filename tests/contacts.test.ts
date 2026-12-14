@@ -56,6 +56,9 @@ describe.skipIf(!dbUp)("legacy contacts", () => {
       await expect(migrateContacts(client)).rejects.toThrow();
       expect((await client.query("SELECT recipient FROM notifications")).rows[0].recipient).toBe(row.recipient);
     } finally {
+      // The temp tables must not outlive the client: a pooler (Neon) keeps the
+      // server session alive and would leak them into later suites.
+      await client.query("DROP TABLE IF EXISTS testimonies, notifications").catch(() => {});
       await client.end();
     }
   });
