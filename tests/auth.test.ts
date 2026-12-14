@@ -312,6 +312,20 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
     expect(await alerts()).toHaveLength(start + 2);
   });
 
+  it("logout cancels pending admin verification on the server and in the browser", async () => {
+    const u = await makeUser("cancelled", "admin");
+    expect(await login(u.email, PW)).toEqual({ ok: false, reason: "challenge" });
+    const pending = ctx.jar.get("athar_challenge")!;
+    expect(await challengeInfo()).not.toBeNull();
+    await logout();
+    expect(ctx.jar.get("athar_challenge")).toMatchObject({
+      value: "", options: { path: "/admin", maxAge: 0 },
+    });
+    ctx.jar.set("athar_challenge", pending);
+    expect(await challengeInfo()).toBeNull();
+    expect(await currentUser()).toBeNull();
+  });
+
   it("expires pending setup and limits incorrect second factors", async () => {
     const { notifications } = await import("@/db/schema");
     const alerts = () => db.select().from(notifications).where(eq(notifications.kind, "security.mfa"));

@@ -9,22 +9,22 @@ import { rateLimit } from "@/lib/rate";
 import { logAudit } from "@/lib/audit";
 import { notifyFamily, notifyStaff } from "@/lib/notify";
 import { saveUpload, UploadError, type UploadKind } from "@/lib/uploads";
-import { tidy } from "@/lib/moderation";
+import { KINDS, RELATIONS, SCOPES, cleanBody, cleanLine, limits, needsBody } from "@/lib/testimony-rules";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
 
 const Fields = z.object({
   martyrId: z.string().trim().max(32).regex(/^[A-Za-z0-9-]*$/).default(""),
-  martyrNameHint: z.string().max(160).default(""),
-  kind: z.enum(["text", "photo", "audio", "video", "document"]),
-  title: z.string().max(160).default(""),
-  body: z.string().max(20_000).default(""),
-  authorName: z.string().min(2).max(120),
-  relation: z.enum(["mother", "father", "sibling", "spouse", "child", "relative", "friend", "other"]),
-  contact: z.string().min(5).max(160),
+  martyrNameHint: z.string().max(limits.hint.max).default(""),
+  kind: z.enum(KINDS),
+  title: z.string().max(limits.title.max).default(""),
+  body: z.string().max(limits.body.max).default(""),
+  authorName: z.string().max(limits.authorName.max),
+  relation: z.enum(RELATIONS),
+  contact: z.string().max(limits.contact.max),
   consent: z.literal("yes"),
-  scope: z.enum(["public", "researchers", "archive"]),
+  scope: z.enum(SCOPES),
   locale: z.enum(["ar", "fr", "en"]).default("ar"),
   recorded: z.string().max(1).default(""),
   website: z.string().max(200).default(""),
@@ -66,25 +66,31 @@ export async function POST(req: NextRequest) {
   } catch {
     return fail("invalid");
   }
-  const raw: Record<string, string> = {};
-  for (const [k, v] of form.entries()) if (typeof v === "string") raw[k] = v;
+  // Each field has one value, including consent and publication scope.
+  const raw: Record<string, string> = Object.create(null);
+  const seen = new Set<string>();
+  for (const [key, value] of form.entries()) {
+    if (seen.has(key)) return fail("invalid");
+    seen.add(key);
+    if (typeof value === "string") raw[key] = value;
+    else if (key !== "file") return fail("invalid");
+  }
   const parsed = Fields.safeParse(raw);
   if (!parsed.success) return fail("invalid");
   const f = parsed.data;
   if (f.website.trim() !== "") return NextResponse.json({ ok: true, trackingCode: randomCode(10) }); // honeypot
 
-  const title = tidy(f.title, 160);
-  const body = f.body.replace(/\r\n/g, "\n").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
-  const hint = tidy(f.martyrNameHint, 160);
-  const authorName = tidy(f.authorName, 120);
-  const contact = tidy(f.contact, 160);
-  if (authorName.length < 2 || contact.length < 5) return fail("invalid");
-  // the text is the testimony itself, or the companion text that makes a recording readable by everyone
-  if (["text", "audio", "video"].includes(f.kind) && body.length < 10) return fail("invalid");
+  const title = cleanLine("title", f.title);
+  const body = cleanBody(f.body);
+  const hint = cleanLine("hint", f.martyrNameHint);
+  const authorName = cleanLine("authorName", f.authorName);
+  const contact = cleanLine("contact", f.contact);
+  if (authorName.length < limits.authorName.min || contact.length < limits.contact.min) return fail("invalid");
+  if (needsBody(f.kind) && body.length < limits.body.min) return fail("invalid");
 
   const file = form.get("file");
   const hasFile = file instanceof File && file.size > 0;
-  if (f.kind !== "text" && !hasFile) return fail("invalid");
+  if (f.kind === "text" ? file !== null : !hasFile) return fail("invalid");
 
   let martyrId: number | null = null;
   if (f.martyrId) {
@@ -95,7 +101,7 @@ export async function POST(req: NextRequest) {
       .limit(1);
     if (!m) return fail("invalid");
     martyrId = m.id;
-  } else if (hint.length < 3) {
+  } else if (hint.length < limits.hint.min) {
     return fail("invalid");
   }
 

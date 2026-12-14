@@ -191,4 +191,9 @@ export async function logout() {
     if (user) await logAudit({ actor: user, action: "logout", summary: `خروج: ${user.email}` });
   }
   jar.delete(COOKIE);
+  const challenge = jar.get(CHALLENGE)?.value;
+  if (challenge) {
+    await db.delete(adminChallenges).where(eq(adminChallenges.id, sha256(challenge)));
+    jar.set(CHALLENGE, "", { path: "/admin", maxAge: 0 });
+  }
 }

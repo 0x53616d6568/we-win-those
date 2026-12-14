@@ -105,22 +105,22 @@ describe("nameKey: one key for every spelling", () => {
     expect(nameKeyCompact(fr)).toBe(nameKeyCompact(ar));
   });
 
-  /*
-   * Known gaps of the rule set, kept visible on purpose. `it.fails` passes while the gap exists and
-   * turns red the day the normaliser is improved, so the case can then move to the table above.
-   * The search still finds these people through trigram similarity (see search.test.ts).
-   */
-  it.fails("gap: the article glued inside a compound (عبد القادر / Abdelkader → bdkdr vs bdlkdr)", () => {
-    expect(nameKeyCompact("Abdelkader")).toBe(nameKeyCompact("عبد القادر"));
+  it.each([
+    ["عبد القادر", "Abdelkader"], ["عبدالقادر", "Abdel-Kader"],
+    ["عبد القادر", "Abd el Kader"], ["عبد القادر", "Abdel Kader"],
+    ["القاسمي", "Gasmi"], ["القاسمي", "El Gassmi"],
+    ["المرزوقي", "Marzougui"], ["المرزوقي", "Marzougi"],
+    ["أسامة", "Oussama"], ["أُسَامَة", "Ousama"],
+  ])("matches %s and %s without fuzzy scoring", (ar, fr) => {
+    expect(nameKey(fr)).toBe(nameKey(ar));
+    expect(nameKeyCompact(fr)).toBe(nameKeyCompact(ar));
   });
-  it.fails("gap: ق pronounced and written g (القاسمي / Gasmi → ksm vs gsm)", () => {
-    expect(nameKey("Gasmi")).toBe(nameKey("القاسمي"));
-  });
-  it.fails("gap: ق written gu (المرزوقي / Marzougui → mrzk vs mrzg)", () => {
-    expect(nameKey("Marzougui")).toBe(nameKey("المرزوقي"));
-  });
-  it.fails("gap: initial Ou for أُ (أسامة / Oussama → sm vs wsm)", () => {
-    expect(nameKey("Oussama")).toBe(nameKey("أسامة"));
+
+  it("preserves consonantal ou and distinguishes gh from q", () => {
+    expect(nameKey("Oualid")).toBe("wld");
+    expect(nameKey("Ghassen")).toBe("gsn");
+    expect(nameKey("Ghassmi")).not.toBe(nameKey("Gasmi"));
+    expect(nameKey("Wassim")).not.toBe(nameKey("Oussama"));
   });
 });
 

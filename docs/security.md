@@ -45,7 +45,7 @@ Ce document relie chaque risque du **OWASP Top 10 (2021)** à ce que le code fai
 - **Aucune publication automatique** : un témoignage arrive à l'état `proposed` ; seul un relecteur peut le publier, et la publication est refusée sans consentement enregistré, après un retrait, ou sans dossier lié. Les transitions d'état sont une machine à états explicite ; deux relecteurs simultanés ne peuvent pas appliquer deux transitions (condition sur l'état dans le `WHERE`).
 - **Messages de bougie** toujours modérés par une personne ; le filtre automatique ne fait que signaler (liens, téléphones, insultes…).
 - **Minimisation par défaut** : l'export en masse ne contient pas les noms (`OPEN_DATA_INCLUDE_NAMES=false`), les statistiques masquent les tranches d'âge de moins de 3 personnes (k-anonymat), les coordonnées exportées sont arrondies à ~1 km.
-- **Limitation de débit** stockée dans PostgreSQL (`src/lib/rate.ts`) : API 120 req/min par client, dépôt de témoignage 5 par jour, suivi 20 par heure, bougie 1 par dossier et par 12 h et 20 par jour, « Interroger Athar » 30 par minute. Champ « pot de miel » contre les robots sur le formulaire de témoignage.
+- **Limitation de débit** stockée dans PostgreSQL (`src/lib/rate.ts`) : API 120 req/min par client, dépôt de témoignage 5 par jour, suivi 20 par heure, bougie 1 par navigateur et par destinataire sur 12 h et 20 par IP sur 24 h, « Interroger Athar » 30 par minute. Champ « pot de miel » contre les robots sur le formulaire de témoignage.
 
 ### A05 — Mauvaise configuration de sécurité
 

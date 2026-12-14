@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: ["127.0.0.1"],
   poweredByHeader: false,
   // hosted demo (Vercel): ship the fictional demo media with the function that serves /media
   outputFileTracingIncludes: { "/media/[...path]": ["./data/uploads/m/demo/**"] },

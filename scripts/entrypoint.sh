@@ -1,5 +1,5 @@
 #!/bin/sh
-# Container start: wait for PostgreSQL, apply migrations, seed, then start the web server.
+# Container start: wait for PostgreSQL, apply migrations, seed and configure runtime roles.
 set -eu
 
 # Placeholders from .env.example must not reach real operation.
@@ -14,6 +14,8 @@ case "${APP_SECRET:-}${POSTGRES_PASSWORD:-}${SEED_ADMIN_PASSWORD:-}" in
     fi ;;
 esac
 
+node --import tsx scripts/db-roles.ts --validate
+
 echo "[athar] applying database migrations (waits for the database)…"
 npm run --silent db:migrate
 
@@ -25,5 +27,4 @@ else
   npm run --silent db:seed
 fi
 
-echo "[athar] starting on port ${PORT:-3000}"
-exec npm run --silent start
+node --import tsx scripts/db-roles.ts

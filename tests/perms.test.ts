@@ -34,15 +34,10 @@ describe("role-based access control", () => {
     }
   });
 
-  /*
-   * Known gap, kept visible: a role named like a property of Object.prototype makes can() throw a
-   * TypeError instead of returning false. Access is still refused (nothing is granted) and roles come
-   * from a database enum, so this is not reachable today. Fix: look the role up with Object.hasOwn().
-   * `it.fails` turns red once the fix is in, and the case can then join the test above.
-   */
-  it.fails("gap: answers false (rather than throwing) for a role named like an Object.prototype property", () => {
-    expect(can("constructor", "review")).toBe(false);
-    expect(can("__proto__", "review")).toBe(false);
+  it("denies inherited property names for every permission", () => {
+    for (const role of Object.getOwnPropertyNames(Object.prototype)) {
+      for (const perm of ALL) expect(can(role, perm)).toBe(false);
+    }
   });
 
   it("has a label for every role and no role outside the matrix", () => {

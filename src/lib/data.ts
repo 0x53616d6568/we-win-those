@@ -116,6 +116,12 @@ export async function suggest(q: string) {
 /** One light per published martyr: everything the night map and the timeline need. */
 export async function getLights() {
   const since = new Date(Date.now() - 86_400_000);
+  const recent = db.select({
+    record: candles.martyrId,
+    n: sql<number>`count(*)::int`.as("recent_count"),
+  }).from(candles)
+    .where(sql`${candles.createdAt} > ${since} and ${candles.status} <> 'rejected'`)
+    .groupBy(candles.martyrId).as("recent");
   return db
     .select({
       id: martyrs.publicId,
@@ -125,9 +131,10 @@ export async function getLights() {
       date: martyrs.deathDate,
       placeAr: martyrs.deathPlaceAr, placeFr: martyrs.deathPlaceFr,
       region: regions.code,
-      glow: sql<number>`(select count(*)::int from candles c where c.martyr_id = ${martyrs.id} and c.created_at > ${since} and c.status <> 'rejected')`,
+      glow: sql<number>`coalesce(${recent.n}, 0)`,
     })
     .from(martyrs)
+    .leftJoin(recent, eq(recent.record, martyrs.id))
     .leftJoin(regions, eq(regions.id, martyrs.regionId))
     .where(and(published, sql`${martyrs.deathLat} is not null`))
     .orderBy(asc(martyrs.deathDate), asc(martyrs.id));
