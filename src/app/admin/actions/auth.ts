@@ -23,7 +23,9 @@ export async function loginAction(_prev: FormState, fd: FormData): Promise<FormS
   redirect("/admin");
 }
 
-export async function logoutAction(): Promise<void> {
+// Keep FormData in the server action request so the WAF sees a form, not text/plain.
+export async function logoutAction(fd: FormData): Promise<void> {
+  if (fd.get("intent") !== "logout") throw new Error("Invalid logout form");
   await logout();
   redirect("/admin/login");
 }

@@ -49,6 +49,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
             <span>{ROLE_LABEL[role] ?? user.role}</span>
           </div>
           <form action={logoutAction}>
+            <input type="hidden" name="intent" value="logout" />
             <button type="submit" className="a-btn a-btn-sm w-full">تسجيل الخروج</button>
           </form>
         </div>

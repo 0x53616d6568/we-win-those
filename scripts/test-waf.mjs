@@ -8,7 +8,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import assert from "node:assert/strict";
 
 const docker = (...args) => execFileSync("docker", args, { encoding: "utf8" }).trim();
-const image = "athar-caddy:waf";
+const image = process.env.WAF_TEST_CADDY_IMAGE || "athar-caddy:waf";
 for (const mode of ["DetectionOnly", "On"]) await check(mode);
 
 async function check(mode) {
@@ -46,7 +46,7 @@ async function check(mode) {
     start("--network", "container:" + name, "-e", "SITE_DOMAIN=http://:8080", "-e", "ATHAR_WAF_MODE=" + mode,
       "-e", "ATHAR_UPSTREAM=127.0.0.1:3000", "-v", config + ":/etc/caddy/Caddyfile:ro", image);
     const base = "http://localhost:" + docker("port", name, "8080/tcp").split(":").at(-1);
-    const request = (path, init) => fetch(base + path, { signal: AbortSignal.timeout(12000), ...init });
+    const request = (path, init, timeoutMs = 12000) => fetch(base + path, { signal: AbortSignal.timeout(timeoutMs), ...init });
     let ready = false;
     for (let i = 0; i < 50; i++) {
       if (docker("inspect", "-f", "{{.State.Running}}", containers[1]) !== "true") break;
@@ -71,10 +71,19 @@ async function check(mode) {
     const { ip } = await asset.json();
     assert.ok(ip && ip !== "not-a-peer");
     for (const body of [JSON.stringify({ text: "ذاكرة تونس — témoignage" }), "text=" + "a".repeat(1200000)]) {
+      // The 1.2 MB form exercises partial inspection and can exceed 12 s on Docker Desktop.
+      const largeForm = body.length > 1048576;
+      const started = performance.now();
       const r = await request("/demo", { method: "POST", body,
-        headers: { "Content-Type": body.startsWith("{") ? "application/json" : "application/x-www-form-urlencoded" } });
+        headers: { "Content-Type": body.startsWith("{") ? "application/json" : "application/x-www-form-urlencoded" } },
+        largeForm ? 45000 : undefined);
       expectStatus(r, 200, "body " + body.length);
       assert.equal((await r.json()).bytes, Buffer.byteLength(body));
+      if (largeForm) {
+        const ms = Math.round(performance.now() - started);
+        console.log(`WAF ${mode}: 1.2 MB form took ${ms} ms`);
+        if (ms > 12000) console.warn("Slow form inspection exceeded 12 seconds");
+      }
     }
     // The test header deadline expires while a legitimate body is still arriving.
     async function* slowForm() {
