@@ -679,7 +679,7 @@ export async function buildWall(view: HTMLElement, canvas: HTMLCanvasElement): P
     await new Promise((r) => requestAnimationFrame(r));
   }
 
-  const render = () => { const a = performance.now(); renderer.render(scene, camera); const pp = (renderer.info.programs ?? []).filter((q) => q.name === 'potted_plant_01_pot'); if (pp.length === 2) { const A = pp[0].cacheKey.split(','), B = pp[1].cacheKey.split(','); const d = []; A.forEach((x, i) => { if (x !== B[i]) d.push(i + ':' + x + '=>' + B[i]); }); console.log('T diff', A.length, B.length, d.join(' ; ')); } };
+  const render = () => { renderer.render(scene, camera); };
   return {
     render,
     resize() {
