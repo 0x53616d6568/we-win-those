@@ -4,6 +4,9 @@ Assets in this folder:
   CC0 1.0 (public domain). Simplified, meshopt-compressed and textures converted to WebP for Athar.
 - sky.hdr: "Kloofendal 43d Clear (Pure Sky)" from Poly Haven
   (https://polyhaven.com/a/kloofendal_43d_clear_puresky), CC0 1.0, 1k resolution. Used for lighting only.
-- tiles.png, stucco.png, crown.png, jasmine-tree.png: drawn for Athar (rasterised from public/wall/*.svg).
+- stucco.png: drawn for Athar (rasterised from public/wall/stucco.svg).
+- stone/: limestone (ashlar, trim, honed), zellige and the flag of Tunisia, generated for Athar
+  by scripts/wall-stone/stonegen.js and baked with scripts/wall-stone/bake.mjs. No third-party
+  material. The flag follows its official construction (law 99-56, 1999).
 
 https://polyhaven.com/license

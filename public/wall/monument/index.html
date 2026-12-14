@@ -1,0 +1,2763 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>جدار الشهداء | MUR DES MARTYRS 2010 - 2011 — Monument 3D</title>
+  <link rel="stylesheet" href="tailwind.css">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  
+  <!-- Three.js r128 & OrbitControls -->
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #1c1917;
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+    }
+    .font-arabic { font-family: 'Amiri', serif; }
+    .font-cinzel { font-family: 'Cinzel', serif; }
+
+    /* Glassmorphic HUD panels */
+    .glass-panel {
+      background: rgba(24, 20, 17, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(235, 213, 179, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Hide scrollbar for horizontal date pills */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Loader fade */
+    #loader-overlay {
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+    .loader-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.5; }
+    #loader-overlay > :not(.loader-poster) { position: relative; }
+    .no-gl-note { margin: 10px 14px 0; font-size: 12px; color: #d6c2a5; }
+    #loader-overlay.hidden-loader {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Simplified HUD: one search field, one name navigator, one list */
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .hud {
+      position: fixed; z-index: 20;
+      background: rgba(24, 20, 17, 0.78);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(235, 213, 179, 0.2);
+      color: #f3e7d3;
+    }
+    .hud button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+    .hud button:focus-visible, .hud input:focus-visible, .names-list button:focus-visible {
+      outline: 2px solid #e2b85c; outline-offset: 2px;
+    }
+
+    #searchBox { top: 14px; left: 50%; transform: translateX(-50%); width: min(420px, calc(100% - 28px)); border-radius: 12px; }
+    .search-field { display: flex; align-items: center; gap: 8px; padding: 0 12px; color: #c9b493; }
+    .search-field input {
+      flex: 1; min-width: 0; padding: 10px 0; background: none; border: 0; outline: none;
+      color: #f3e7d3; font: 14px 'Inter', sans-serif; user-select: text;
+    }
+    .search-field input::placeholder { color: #a89882; }
+    .results { list-style: none; margin: 0; padding: 4px; max-height: 50vh; overflow-y: auto; border-top: 1px solid rgba(235, 213, 179, 0.14); }
+    .results li { display: flex; align-items: baseline; gap: 10px; padding: 7px 10px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+    .results li[aria-selected="true"], .results li:hover { background: rgba(226, 184, 92, 0.18); }
+    .results .r-num { color: #a89882; font-variant-numeric: tabular-nums; min-width: 2.6em; }
+    .results .r-ar { font-family: 'Amiri', serif; font-size: 16px; }
+    .results .r-latin { color: #d6c2a5; }
+    .results .r-empty { color: #a89882; cursor: default; }
+
+    #navigator {
+      bottom: 34px; left: 50%; transform: translateX(-50%);
+      display: flex; align-items: center; gap: 4px; padding: 6px;
+      border-radius: 16px; max-width: calc(100% - 20px);
+      font: 13px 'Inter', sans-serif;
+    }
+    .nav-arrow { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: #e2b85c !important; flex-shrink: 0; }
+    .nav-arrow:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); }
+    .nav-arrow:disabled { opacity: 0.3; cursor: default; }
+    .name-card { display: flex; align-items: center; gap: 12px; width: 340px; padding: 0 6px; min-height: 44px; }
+    .card-number { color: #a89882; font-variant-numeric: tabular-nums; min-width: 2.6em; text-align: right; }
+    .card-names { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.25; }
+    .card-ar { font-family: 'Amiri', serif; font-size: 19px; font-weight: 700; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-latin { color: #d6c2a5; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-date { color: #a89882; font-size: 12px; white-space: nowrap; }
+    .nav-divider { width: 1px; height: 28px; background: rgba(235, 213, 179, 0.18); margin: 0 4px; }
+    .nav-text { padding: 0 12px; height: 44px; border-radius: 12px; white-space: nowrap; }
+    .nav-text:hover { background: rgba(255, 255, 255, 0.08); }
+    .nav-text[aria-expanded="true"] { background: rgba(226, 184, 92, 0.2); }
+    .card-link {
+      display: inline-flex; align-items: center; color: #181411 !important; background: #e2b85c;
+      font-weight: 600; text-decoration: none;
+    }
+    .card-link:hover { background: #ecc878; }
+    .card-link[hidden] { display: none; }
+    .demo-note {
+      position: fixed; z-index: 20; bottom: 10px; left: 0; right: 0; margin: 0; text-align: center;
+      font: 11px 'Inter', sans-serif; color: #f3e7d3; pointer-events: none;
+    }
+
+    .demo-note span { background: rgba(24, 20, 17, 0.72); padding: 2px 10px; border-radius: 999px; }
+    .names-panel {
+      top: 14px; right: 14px; bottom: 110px; width: 300px; border-radius: 14px;
+      display: flex; flex-direction: column; font: 13px 'Inter', sans-serif;
+    }
+    .names-panel[hidden] { display: none; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 4px 14px; border-bottom: 1px solid rgba(235, 213, 179, 0.14); color: #d6c2a5; }
+    .names-list { overflow-y: auto; padding: 4px 6px 10px; }
+    .names-list h3 { margin: 12px 8px 4px; font: 600 11px 'Inter', sans-serif; color: #a89882; letter-spacing: 0.02em; }
+    .names-list button {
+      display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 6px 8px; border-radius: 8px; text-align: left;
+    }
+    .names-list button:hover { background: rgba(255, 255, 255, 0.07); }
+    .names-list button[aria-current="true"] { background: rgba(226, 184, 92, 0.22); }
+    .names-list .r-num { color: #a89882; font-variant-numeric: tabular-nums; min-width: 2.2em; }
+    .names-list .r-ar { font-family: 'Amiri', serif; font-size: 16px; }
+    .names-list .r-latin { color: #c9b493; font-size: 12px; margin-left: auto; }
+
+    @media (max-width: 640px) {
+      #navigator { flex-wrap: wrap; justify-content: center; bottom: 30px; width: calc(100% - 20px); }
+      .name-card { width: auto; flex: 1; }
+      .card-date { display: none; }
+      .nav-divider { display: none; }
+      .nav-text { flex: 1; height: 38px; }
+      .names-panel { left: 10px; right: 10px; width: auto; top: 64px; bottom: 150px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #loader-overlay { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Loading Screen while Fonts & High-Res Stone Textures Render -->
+  <div id="loader-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#181411] text-[#f3e7d3]">
+    <img id="loaderPoster" class="loader-poster" src="baked/poster.webp" alt="" onerror="this.remove()">
+    <div class="w-14 h-14 border-2 border-[#d4af37]/30 border-t-[#d4af37] rounded-full animate-spin mb-5"></div>
+    <h2 class="font-arabic text-3xl font-bold tracking-wide mb-1">جِدَارُ الشُّهَدَاء</h2>
+    <p class="font-cinzel text-sm tracking-[0.25em] text-[#d6c2a5] uppercase mb-3">Mur des Martyrs 2010 - 2011</p>
+    <p id="loaderStatus" class="text-xs text-[#a89882]">Sculpture des 8 stèles et gravure des 109 noms en cours...</p>
+  </div>
+
+  <!-- 3D WebGL Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Search: one field, matches open as a list under it -->
+  <div id="searchBox" class="hud">
+    <label class="search-field">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+      </svg>
+      <span class="sr-only">Rechercher un nom</span>
+      <input id="searchInput" type="search" autocomplete="off" spellcheck="false"
+        placeholder="Rechercher un nom, une date ou un numéro"
+        role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list" />
+    </label>
+    <ul id="searchResults" class="results" role="listbox" aria-label="Résultats" hidden></ul>
+  </div>
+
+  <!-- Name navigator: previous / current name / next -->
+  <nav id="navigator" class="hud" aria-label="Parcourir les noms">
+    <button id="prevBtn" type="button" class="nav-arrow" aria-label="Nom précédent">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+    <div id="nameCard" class="name-card" aria-live="polite">
+      <span id="cardNumber" class="card-number"></span>
+      <span class="card-names">
+        <span id="cardAr" class="card-ar" dir="rtl" lang="ar"></span>
+        <span id="cardLatin" class="card-latin"></span>
+      </span>
+      <span id="cardDate" class="card-date"></span>
+    </div>
+    <button id="nextBtn" type="button" class="nav-arrow" aria-label="Nom suivant">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
+    <a id="cardLink" class="nav-text card-link" target="_top" hidden>Voir la fiche</a>
+    <span class="nav-divider" aria-hidden="true"></span>
+    <button id="listBtn" type="button" class="nav-text" aria-expanded="false" aria-controls="namesPanel">Tous les noms</button>
+    <button id="overviewBtn" type="button" class="nav-text">Vue d'ensemble</button>
+  </nav>
+  <p class="demo-note"><span>Noms fictifs de démonstration · أسماء تجريبية</span></p>
+
+  <!-- All names, grouped by date -->
+  <aside id="namesPanel" class="hud names-panel" aria-label="Tous les noms" hidden>
+    <div class="panel-head">
+      <span>109 noms</span>
+      <button id="closeListBtn" type="button" class="nav-text" aria-label="Fermer la liste">Fermer</button>
+    </div>
+    <p id="noGlNote" class="no-gl-note" hidden>La vue 3D n'est pas disponible sur cet appareil. Voici la liste des noms.</p>
+    <div id="namesList" class="names-list"></div>
+  </aside>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT 109 DEMO NAMES IN EXACT WALL ORDER (1 TO 109)
+    // =========================================================================
+    const MEMORIAL_ENTRIES = [
+      // 22 décembre 2010
+      { id: 1, date: "22 décembre 2010", ar: "عماد بن رمضان", latin: "Imed Ben Romdhane" },
+
+      // 24 décembre 2010
+      { id: 2, date: "24 décembre 2010", ar: "هيثم الغربي", latin: "Haythem Gharbi" },
+      { id: 3, date: "24 décembre 2010", ar: "عبد الباسط بن سالم", latin: "Abdelbasset Ben Salem" },
+      { id: 4, date: "24 décembre 2010", ar: "صابر الصغيري", latin: "Saber Sghaier" },
+
+      // 26 décembre 2010
+      { id: 5, date: "26 décembre 2010", ar: "نزار الخميري", latin: "Nizar Khemiri" },
+      { id: 6, date: "26 décembre 2010", ar: "عبد الباسط الورغمي", latin: "Abdelbasset Ouerghemmi" },
+
+      // 31 décembre 2010
+      { id: 7, date: "31 décembre 2010", ar: "وسيم التليلي", latin: "Wassim Tlili" },
+
+      // 6 janvier 2011
+      { id: 8, date: "6 janvier 2011", ar: "وسيم بن علية", latin: "Wassim Ben Alaya" },
+
+      // 7 janvier 2011
+      { id: 9, date: "7 janvier 2011", ar: "غسان العكرمي", latin: "Ghassen Akermi" },
+
+      // 8 janvier 2011
+      { id: 10, date: "8 janvier 2011", ar: "صابر النصري", latin: "Saber Nasri" },
+      { id: 11, date: "8 janvier 2011", ar: "نزار الماجري", latin: "Nizar Mejri" },
+      { id: 12, date: "8 janvier 2011", ar: "أنيس الرحموني", latin: "Anis Rahmouni" },
+      { id: 13, date: "8 janvier 2011", ar: "رمزي الزريبي", latin: "Ramzi Zribi" },
+      { id: 14, date: "8 janvier 2011", ar: "محمد أمين التليلي", latin: "Mohamed Amine Tlili" },
+      { id: 15, date: "8 janvier 2011", ar: "عبد القادر الجلاصي", latin: "Abdelkader Jlassi" },
+      { id: 16, date: "8 janvier 2011", ar: "سلمى بن عبد الله", latin: "Salma Ben Abdallah" },
+      { id: 17, date: "8 janvier 2011", ar: "زياد الرحموني", latin: "Zied Rahmouni" },
+      { id: 18, date: "8 janvier 2011", ar: "بشير الخضراوي", latin: "Bechir Khadhraoui" },
+      { id: 19, date: "8 janvier 2011", ar: "شكري المباركي", latin: "Chokri Mbarki" },
+      { id: 20, date: "8 janvier 2011", ar: "ماهر بن يحيى", latin: "Maher Ben Yahia" },
+
+      // 9 janvier 2011
+      { id: 21, date: "9 janvier 2011", ar: "لطفي الزريبي", latin: "Lotfi Zribi" },
+      { id: 22, date: "9 janvier 2011", ar: "رؤوف العبيدي", latin: "Raouf Abidi" },
+      { id: 23, date: "9 janvier 2011", ar: "نجلاء الشابي", latin: "Najla Chebbi" },
+      { id: 24, date: "9 janvier 2011", ar: "زياد الدريدي", latin: "Zied Dridi" },
+      { id: 25, date: "9 janvier 2011", ar: "حمزة الدريدي", latin: "Hamza Dridi" },
+      { id: 26, date: "9 janvier 2011", ar: "عبد الباسط السالمي", latin: "Abdelbasset Salmi" },
+      { id: 27, date: "9 janvier 2011", ar: "عبد القادر بن يحيى", latin: "Abdelkader Ben Yahia" },
+      { id: 28, date: "9 janvier 2011", ar: "فتحي بن رمضان", latin: "Fathi Ben Romdhane" },
+      { id: 29, date: "9 janvier 2011", ar: "رؤوف المرزوقي", latin: "Raouf Marzougui" },
+      { id: 30, date: "9 janvier 2011", ar: "هاجر القاسمي", latin: "Hajer Gasmi" },
+      { id: 31, date: "9 janvier 2011", ar: "حمزة الهمامي", latin: "Hamza Hammami" },
+      { id: 32, date: "9 janvier 2011", ar: "فتحي الخضراوي", latin: "Fathi Khadhraoui" },
+      { id: 33, date: "9 janvier 2011", ar: "حاتم الخميري", latin: "Hatem Khemiri" },
+      { id: 34, date: "9 janvier 2011", ar: "لطفي بن خليفة", latin: "Lotfi Ben Khalifa" },
+      { id: 35, date: "9 janvier 2011", ar: "رؤوف الهمامي", latin: "Raouf Hammami" },
+      { id: 36, date: "9 janvier 2011", ar: "أسامة العيادي", latin: "Oussama Ayadi" },
+      { id: 37, date: "9 janvier 2011", ar: "مهدي المحمدي", latin: "Mehdi Mhamdi" },
+
+      // 10 janvier 2011
+      { id: 38, date: "10 janvier 2011", ar: "صابر بن عمر", latin: "Saber Ben Amor" },
+      { id: 39, date: "10 janvier 2011", ar: "بشير الورغمي", latin: "Bechir Ouerghemmi" },
+      { id: 40, date: "10 janvier 2011", ar: "صلاح الدين السعيدي", latin: "Slaheddine Saidi" },
+      { id: 41, date: "10 janvier 2011", ar: "رجاء الغربي", latin: "Raja Gharbi" },
+      { id: 42, date: "10 janvier 2011", ar: "عبد القادر الطرابلسي", latin: "Abdelkader Trabelsi" },
+      { id: 43, date: "10 janvier 2011", ar: "طارق بن علية", latin: "Tarek Ben Alaya" },
+
+      // 11 janvier 2011
+      { id: 44, date: "11 janvier 2011", ar: "غسان البوغانمي", latin: "Ghassen Boughanmi" },
+      { id: 45, date: "11 janvier 2011", ar: "محمد أمين الماجري", latin: "Mohamed Amine Mejri" },
+      { id: 46, date: "11 janvier 2011", ar: "أسامة بن خليفة", latin: "Oussama Ben Khalifa" },
+      { id: 47, date: "11 janvier 2011", ar: "حاتم الحاجي", latin: "Hatem Hajji" },
+      { id: 48, date: "11 janvier 2011", ar: "عبد القادر السعيدي", latin: "Abdelkader Saidi" },
+      { id: 49, date: "11 janvier 2011", ar: "سفيان الشابي", latin: "Sofiene Chebbi" },
+      { id: 50, date: "11 janvier 2011", ar: "لطفي الجلاصي", latin: "Lotfi Jlassi" },
+      { id: 51, date: "11 janvier 2011", ar: "مروان بن سالم", latin: "Marouane Ben Salem" },
+      { id: 52, date: "11 janvier 2011", ar: "رؤوف بن عمر", latin: "Raouf Ben Amor" },
+      { id: 53, date: "11 janvier 2011", ar: "طارق الرحموني", latin: "Tarek Rahmouni" },
+      { id: 54, date: "11 janvier 2011", ar: "عبد القادر الصغيري", latin: "Abdelkader Sghaier" },
+      { id: 55, date: "11 janvier 2011", ar: "أسامة الخميري", latin: "Oussama Khemiri" },
+      { id: 56, date: "11 janvier 2011", ar: "مهدي بن منصور", latin: "Mehdi Ben Mansour" },
+      { id: 57, date: "11 janvier 2011", ar: "يوسف العلوي", latin: "Youssef Aloui" },
+
+      // 12 janvier 2011
+      { id: 58, date: "12 janvier 2011", ar: "نزار القفصي", latin: "Nizar Gafsi" },
+      { id: 59, date: "12 janvier 2011", ar: "مروان الصغيري", latin: "Marouane Sghaier" },
+      { id: 60, date: "12 janvier 2011", ar: "غسان المباركي", latin: "Ghassen Mbarki" },
+      { id: 61, date: "12 janvier 2011", ar: "طارق البوغانمي", latin: "Tarek Boughanmi" },
+      { id: 62, date: "12 janvier 2011", ar: "وسيم الجلاصي", latin: "Wassim Jlassi" },
+      { id: 63, date: "12 janvier 2011", ar: "قيس الصغيري", latin: "Kais Sghaier" },
+      { id: 64, date: "12 janvier 2011", ar: "رؤوف بن رمضان", latin: "Raouf Ben Romdhane" },
+      { id: 65, date: "12 janvier 2011", ar: "غسان النصري", latin: "Ghassen Nasri" },
+      { id: 66, date: "12 janvier 2011", ar: "منير الطرابلسي", latin: "Mounir Trabelsi" },
+      { id: 67, date: "12 janvier 2011", ar: "حاتم البوغانمي", latin: "Hatem Boughanmi" },
+      { id: 68, date: "12 janvier 2011", ar: "فتحي الجلاصي", latin: "Fathi Jlassi" },
+      { id: 69, date: "12 janvier 2011", ar: "أنيس السالمي", latin: "Anis Salmi" },
+      { id: 70, date: "12 janvier 2011", ar: "بلال الرياحي", latin: "Bilel Riahi" },
+      { id: 71, date: "12 janvier 2011", ar: "لطفي الفرشيشي", latin: "Lotfi Ferchichi" },
+      { id: 72, date: "12 janvier 2011", ar: "طارق القاسمي", latin: "Tarek Gasmi" },
+      { id: 73, date: "12 janvier 2011", ar: "زياد الفرشيشي", latin: "Zied Ferchichi" },
+      { id: 74, date: "12 janvier 2011", ar: "وسيم العلوي", latin: "Wassim Aloui" },
+      { id: 75, date: "12 janvier 2011", ar: "خليل الخضراوي", latin: "Khalil Khadhraoui" },
+      { id: 76, date: "12 janvier 2011", ar: "رجاء الورغمي", latin: "Raja Ouerghemmi" },
+      { id: 77, date: "12 janvier 2011", ar: "وسيم العبيدي", latin: "Wassim Abidi" },
+
+      // 13 janvier 2011
+      { id: 78, date: "13 janvier 2011", ar: "لطفي الصغيري", latin: "Lotfi Sghaier" },
+      { id: 79, date: "13 janvier 2011", ar: "منير بن منصور", latin: "Mounir Ben Mansour" },
+      { id: 80, date: "13 janvier 2011", ar: "بشير الصغيري", latin: "Bechir Sghaier" },
+      { id: 81, date: "13 janvier 2011", ar: "مروان الزريبي", latin: "Marouane Zribi" },
+      { id: 82, date: "13 janvier 2011", ar: "وفاء الرياحي", latin: "Wafa Riahi" },
+      { id: 83, date: "13 janvier 2011", ar: "زياد الشابي", latin: "Zied Chebbi" },
+      { id: 84, date: "13 janvier 2011", ar: "أيمن التليلي", latin: "Aymen Tlili" },
+      { id: 85, date: "13 janvier 2011", ar: "أسامة القفصي", latin: "Oussama Gafsi" },
+      { id: 86, date: "13 janvier 2011", ar: "فتحي الهمامي", latin: "Fathi Hammami" },
+      { id: 87, date: "13 janvier 2011", ar: "قيس الدريدي", latin: "Kais Dridi" },
+      { id: 88, date: "13 janvier 2011", ar: "لطفي بن عمر", latin: "Lotfi Ben Amor" },
+      { id: 89, date: "13 janvier 2011", ar: "مهدي النصري", latin: "Mehdi Nasri" },
+      { id: 90, date: "13 janvier 2011", ar: "وسيم المباركي", latin: "Wassim Mbarki" },
+      { id: 91, date: "13 janvier 2011", ar: "رؤوف الخميري", latin: "Raouf Khemiri" },
+      { id: 92, date: "13 janvier 2011", ar: "يوسف الورغمي", latin: "Youssef Ouerghemmi" },
+      { id: 93, date: "13 janvier 2011", ar: "يوسف الخضراوي", latin: "Youssef Khadhraoui" },
+      { id: 94, date: "13 janvier 2011", ar: "أيمن الدريدي", latin: "Aymen Dridi" },
+      { id: 95, date: "13 janvier 2011", ar: "سفيان بن خليفة", latin: "Sofiene Ben Khalifa" },
+
+      // 14 janvier 2011
+      { id: 96, date: "14 janvier 2011", ar: "صلاح الدين بن عمر", latin: "Slaheddine Ben Amor" },
+      { id: 97, date: "14 janvier 2011", ar: "شكري القاسمي", latin: "Chokri Gasmi" },
+      { id: 98, date: "14 janvier 2011", ar: "قيس الفرشيشي", latin: "Kais Ferchichi" },
+      { id: 99, date: "14 janvier 2011", ar: "حمزة الزريبي", latin: "Hamza Zribi" },
+      { id: 100, date: "14 janvier 2011", ar: "مهدي العكرمي", latin: "Mehdi Akermi" },
+      { id: 101, date: "14 janvier 2011", ar: "محمد أمين بن علية", latin: "Mohamed Amine Ben Alaya" },
+      { id: 102, date: "14 janvier 2011", ar: "عبد القادر السالمي", latin: "Abdelkader Salmi" },
+      { id: 103, date: "14 janvier 2011", ar: "حمزة الطرابلسي", latin: "Hamza Trabelsi" },
+      { id: 104, date: "14 janvier 2011", ar: "حاتم الزريبي", latin: "Hatem Zribi" },
+      { id: 105, date: "14 janvier 2011", ar: "بشير الزيدي", latin: "Bechir Zidi" },
+      { id: 106, date: "14 janvier 2011", ar: "غسان الهمامي", latin: "Ghassen Hammami" },
+      { id: 107, date: "14 janvier 2011", ar: "رمزي الصغيري", latin: "Ramzi Sghaier" },
+      { id: 108, date: "14 janvier 2011", ar: "مهدي الماجري", latin: "Mehdi Mejri" },
+      { id: 109, date: "14 janvier 2011", ar: "يوسف الغربي", latin: "Youssef Gharbi" }
+    ];
+
+    /**
+     * Distribution of the 109 names across the 8 Stone Steles (4 on Left Wing, 4 on Right Wing)
+     * Preserves chronological wall order 1 -> 109 without splitting any date across wings.
+     */
+    const STELE_DEFINITIONS = [
+      // Left Wing (Steles 0..3) — Entries 1 to 43
+      { index: 0, wing: "left", label: "22 – 31 déc. 2010", startId: 1, endId: 7 },
+      { index: 1, wing: "left", label: "6 – 8 janv. 2011", startId: 8, endId: 20 },
+      { index: 2, wing: "left", label: "9 janv. 2011", startId: 21, endId: 37 },
+      { index: 3, wing: "left", label: "10 janv. 2011", startId: 38, endId: 43 },
+      // Right Wing (Steles 4..7) — Entries 44 to 109
+      { index: 4, wing: "right", label: "11 janv. 2011", startId: 44, endId: 57 },
+      { index: 5, wing: "right", label: "12 janv. 2011", startId: 58, endId: 77 },
+      { index: 6, wing: "right", label: "13 janv. 2011", startId: 78, endId: 95 },
+      { index: 7, wing: "right", label: "14 janv. 2011", startId: 96, endId: 109 }
+    ];
+
+    // =========================================================================
+    // 2. PHOTOREAL PROCEDURAL STONE (PBR): albedo + normal + AO/roughness maps
+    //    Everything is generated here, offline, seamless and at real-world scale.
+    // =========================================================================
+    const StoneGen = (() => {
+      function mulberry32(a) {
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const fade = t => t * t * t * (t * (t * 6 - 15) + 10);
+      const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+      // One octave of seamless (tileable) value noise added into `out`
+      function addNoise(out, W, H, cx, cy, amp, rand) {
+        const grid = new Float32Array(cx * cy);
+        for (let i = 0; i < grid.length; i++) grid[i] = rand() * 2 - 1;
+        const xi0 = new Int32Array(W), xi1 = new Int32Array(W), xf = new Float32Array(W);
+        for (let x = 0; x < W; x++) {
+          const g = (x / W) * cx, i = Math.floor(g);
+          xi0[x] = i % cx; xi1[x] = (i + 1) % cx; xf[x] = fade(g - i);
+        }
+        for (let y = 0; y < H; y++) {
+          const g = (y / H) * cy, j = Math.floor(g), fy = fade(g - j);
+          const r0 = (j % cy) * cx, r1 = ((j + 1) % cy) * cx, row = y * W;
+          for (let x = 0; x < W; x++) {
+            const u = xf[x];
+            const a0 = grid[r0 + xi0[x]], b0 = grid[r0 + xi1[x]];
+            const a1 = grid[r1 + xi0[x]], b1 = grid[r1 + xi1[x]];
+            const t0 = a0 + (b0 - a0) * u, t1 = a1 + (b1 - a1) * u;
+            out[row + x] += amp * (t0 + (t1 - t0) * fy);
+          }
+        }
+      }
+
+      // Fractal noise. cy0 = lattice cells across the height; sx > 1 stretches features horizontally
+      function fbm(W, H, cy0, octaves, gain, rand, sx = 1) {
+        const out = new Float32Array(W * H);
+        const aspect = W / H;
+        let amp = 1, cy = cy0, norm = 0;
+        for (let o = 0; o < octaves; o++) {
+          const cyi = Math.max(1, Math.round(cy));
+          const cxi = Math.max(1, Math.round((cyi * aspect) / sx));
+          if (cyi > H / 2 || cxi > W / 2) break;
+          addNoise(out, W, H, cxi, cyi, amp, rand);
+          norm += amp; amp *= gain; cy = cy * 2.03 + 1;
+        }
+        const inv = 1.6 / norm;
+        for (let i = 0; i < out.length; i++) out[i] *= inv;
+        return out;
+      }
+
+      // Separable box blur (wrap = seamless tile, otherwise clamped edges)
+      function blur(src, W, H, r, passes, wrap) {
+        const a = Float32Array.from(src), b = new Float32Array(src.length);
+        const inv = 1 / (2 * r + 1);
+        const ixW = new Int32Array(W + 2 * r + 2), ixH = new Int32Array(H + 2 * r + 2);
+        for (let k = 0; k < ixW.length; k++) { const v = k - r - 1; ixW[k] = wrap ? ((v % W) + W) % W : Math.min(W - 1, Math.max(0, v)); }
+        for (let k = 0; k < ixH.length; k++) { const v = k - r - 1; ixH[k] = wrap ? ((v % H) + H) % H : Math.min(H - 1, Math.max(0, v)); }
+        const o = r + 1;
+        for (let p = 0; p < passes; p++) {
+          for (let y = 0; y < H; y++) {
+            const row = y * W; let s = 0;
+            for (let k = -r; k <= r; k++) s += a[row + ixW[k + o]];
+            for (let x = 0; x < W; x++) {
+              b[row + x] = s * inv;
+              s += a[row + ixW[x + r + 1 + o]] - a[row + ixW[x - r + o]];
+            }
+          }
+          const col = new Float32Array(H);
+          for (let x = 0; x < W; x++) {
+            for (let y = 0; y < H; y++) col[y] = b[y * W + x];
+            let s = 0;
+            for (let k = -r; k <= r; k++) s += col[ixH[k + o]];
+            for (let y = 0; y < H; y++) {
+              a[y * W + x] = s * inv;
+              s += col[ixH[y + r + 1 + o]] - col[ixH[y - r + o]];
+            }
+          }
+        }
+        return a;
+      }
+
+      // Height field (mm) -> tangent-space normal map (OpenGL convention, canvas rows top->bottom)
+      function heightToNormal(h, W, H, pxmm, strength, wrap) {
+        const out = new Uint8ClampedArray(W * H * 4);
+        const k = strength / (2 * pxmm) * 0.25;
+        for (let y = 0; y < H; y++) {
+          const ym = wrap ? (y - 1 + H) % H : Math.max(0, y - 1);
+          const yp = wrap ? (y + 1) % H : Math.min(H - 1, y + 1);
+          const rm = ym * W, r0 = y * W, rp = yp * W;
+          for (let x = 0; x < W; x++) {
+            const xm = wrap ? (x - 1 + W) % W : Math.max(0, x - 1);
+            const xp = wrap ? (x + 1) % W : Math.min(W - 1, x + 1);
+            const tl = h[rm + xm], tc = h[rm + x], tr = h[rm + xp];
+            const ml = h[r0 + xm], mr = h[r0 + xp];
+            const bl = h[rp + xm], bc = h[rp + x], br = h[rp + xp];
+            const nx = -((tr + 2 * mr + br) - (tl + 2 * ml + bl)) * k;
+            const ny = ((bl + 2 * bc + br) - (tl + 2 * tc + tr)) * k;
+            const inv = 1 / Math.sqrt(nx * nx + ny * ny + 1);
+            const o = (r0 + x) * 4;
+            out[o] = (nx * inv * 0.5 + 0.5) * 255;
+            out[o + 1] = (ny * inv * 0.5 + 0.5) * 255;
+            out[o + 2] = (inv * 0.5 + 0.5) * 255;
+            out[o + 3] = 255;
+          }
+        }
+        return out;
+      }
+
+      // Tunisian limestone palette (sRGB 0..1): cream, buff, honey, grey-beige, near-white
+      const LIMESTONE = [
+        [0.835, 0.775, 0.665, 0.32],
+        [0.820, 0.752, 0.632, 0.22],
+        [0.828, 0.748, 0.612, 0.12],
+        [0.800, 0.770, 0.705, 0.14],
+        [0.852, 0.808, 0.720, 0.20]
+      ];
+      function pickColor(rand, palette) {
+        let t = rand(), acc = 0;
+        for (const c of palette) { acc += c[3]; if (t <= acc) return c; }
+        return palette[0];
+      }
+
+      /**
+       * Seamless ashlar limestone wall (or plain dressed stone when joints:false).
+       * Tile = tileW x tileH metres. Returns RGBA byte arrays: albedo (sRGB), normal, orm (AO, rough, metal).
+       */
+      function ashlar(o) {
+        const W = o.W, H = o.H, N = W * H;
+        const ppm = W / o.tileW, pxmm = 1000 / ppm;
+        const rand = mulberry32(o.seed || 1);
+        const joints = o.joints !== false;
+        const courses = o.courses || 5;
+        const rowH = H / courses;
+        const minLen = o.minLen || 0.6, maxLen = o.maxLen || 1.35;
+
+        // ---------- Masonry layout (staggered joints, wraps seamlessly) ----------
+        const rows = [];
+        const blocks = [];
+        for (let r = 0; r < courses; r++) {
+          let chosen = null;
+          for (let attempt = 0; attempt < 80; attempt++) {
+            const lens = []; let sum = 0;
+            while (sum < W) { const l = ppm * (minLen + rand() * (maxLen - minLen)); lens.push(l); sum += l; }
+            const s = W / sum; let x = 0;
+            const shift = rand() * W;
+            const pos = lens.map(l => { const p = (x + shift) % W; x += l * s; return p; }).sort((a, b) => a - b);
+            chosen = pos;
+            const okWith = prev => !prev || pos.every(p => prev.every(q => { const d = Math.abs(p - q); return Math.min(d, W - d) > 0.24 * ppm; }));
+            if (okWith(rows[r - 1] && rows[r - 1].pos) && (r < courses - 1 || okWith(rows[0].pos))) break;
+          }
+          const n = chosen.length;
+          const blkX = new Int32Array(W), dX = new Float32Array(W), cX = new Float32Array(W);
+          for (let x = 0; x < W; x++) {
+            const px = x + 0.5;
+            let k = n - 1;
+            for (let j = 0; j < n; j++) { if (chosen[j] <= px) k = j; else break; }
+            let left = chosen[k], right = k + 1 < n ? chosen[k + 1] : chosen[0] + W;
+            if (px < chosen[0]) { left = chosen[n - 1] - W; right = chosen[0]; k = n - 1; }
+            blkX[x] = k; dX[x] = Math.min(px - left, right - px); cX[x] = (left + right) / 2;
+          }
+          const base = blocks.length;
+          for (let k = 0; k < n; k++) {
+            const c = pickColor(rand, o.palette || LIMESTONE);
+            const v = 0.97 + rand() * 0.06;
+            blocks.push({
+              r: c[0] * v, g: c[1] * v, b: c[2] * v,
+              off: (rand() - 0.5) * 1.6,
+              tx: (rand() - 0.5) * 2.2, ty: (rand() - 0.5) * 2.2,
+              pores: Math.pow(rand(), 2.2),
+              stain: rand() < 0.22 ? 0.4 + rand() * 0.6 : 0,
+              rough: (rand() - 0.5) * 0.06,
+              chippy: 0.5 + rand() * 0.9,
+              seams: joints && rand() < 0.35 ? 0.5 + rand() * 0.5 : 0
+            });
+          }
+          rows.push({ pos: chosen, blkX, dX, cX, base });
+        }
+
+        // ---------- Noise fields ----------
+        const mottle = fbm(W, H, 5, 7, 0.58, rand);
+        const cloud = fbm(W, H, 18, 5, 0.62, rand);
+        const hue = fbm(W, H, 3, 4, 0.5, rand);
+        const bedding = fbm(W, H, 36, 3, 0.5, rand, 9);
+        const stylo = fbm(W, H, 6, 4, 0.5, rand, 5);
+        const micro = fbm(W, H, 50, 4, 0.62, rand);
+        const fine = fbm(W, H, 260, 2, 0.6, rand);
+        const grain = fbm(W, H, 340, 2, 0.7, rand);
+        const wobble = joints ? fbm(W, H, 40, 2, 0.5, rand) : null;
+        const chip = joints ? fbm(W, H, 46, 3, 0.55, rand) : null;
+
+        const h = new Float32Array(N);
+        const R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N);
+        const rough = new Float32Array(N);
+        const zone = new Uint8Array(N); // 0 face, 1 arris, 2 mortar
+        const mortarHalf = (o.jointMM || 6) / 2 / pxmm;
+        const bev = 10 / pxmm;
+        const blockOf = new Int32Array(N);
+
+        for (let y = 0; y < H; y++) {
+          const r = Math.min(courses - 1, Math.floor(y / rowH));
+          const row = rows[r];
+          const yl = y + 0.5 - r * rowH;
+          const dY = Math.min(yl, rowH - yl);
+          for (let x = 0; x < W; x++) {
+            const i = y * W + x;
+            const bi = joints ? row.base + row.blkX[x] : 0;
+            const b = blocks[bi];
+            blockOf[i] = bi;
+            const sp = rand();
+            let face = (joints ? b.off + b.tx * (x - row.cX[x]) / ppm + b.ty * (yl - rowH / 2) / ppm : 0) + micro[i] * 0.75 + fine[i] * 0.28;
+            // cloudy patches with soft but defined edges, fine sandy grain, faint bedding
+            const patch = Math.max(0, cloud[i] - 0.12) * 0.16 - Math.max(0, -cloud[i] - 0.25) * 0.08;
+            const seam = Math.pow(clamp01(1 - Math.abs(stylo[i]) * 9), 6) * b.seams;
+            const v = 1 + mottle[i] * 0.06 - patch + bedding[i] * 0.03 + grain[i] * 0.05 + (sp - 0.5) * 0.04 - seam * 0.16;
+            const warm = hue[i] * 0.04;
+            let cr = b.r * v + warm * 0.55, cg = b.g * v + warm * 0.12, cb = b.b * v - warm * 0.5;
+            if (b.stain > 0) {
+              const s = clamp01((hue[i] - 0.18) * 3.5) * b.stain;
+              cr += (0.70 - cr) * 0.22 * s; cg += (0.53 - cg) * 0.22 * s; cb += (0.36 - cb) * 0.22 * s;
+            }
+            if (sp < 0.0035) { cr *= 0.72; cg *= 0.70; cb *= 0.68; }
+            else if (sp > 0.997) { cr = cr * 1.1 + 0.02; cg = cg * 1.1 + 0.02; cb = cb * 1.1 + 0.02; }
+            let ro = 0.84 + b.rough + mottle[i] * 0.04 + fine[i] * 0.035;
+            let hh = face, z = 0;
+
+            if (joints) {
+              const d0 = Math.min(row.dX[x], dY) + wobble[i] * 1.1;
+              const bite = Math.max(0, chip[i] - 0.2) * 14 * b.chippy;
+              const d = d0 - bite;
+              if (d0 < mortarHalf) {
+                z = 2;
+                hh = -6.5 + micro[i] * 0.6 + (sp - 0.5) * 0.9;
+                const mv = 0.93 + mottle[i] * 0.05 + (sp - 0.5) * 0.12;
+                cr = 0.745 * mv; cg = 0.720 * mv; cb = 0.660 * mv;
+                ro = 0.95;
+              } else if (d < mortarHalf + bev) {
+                z = 1;
+                const t = clamp01((d - mortarHalf) / bev);
+                const prof = Math.sqrt(1 - (1 - t) * (1 - t));
+                hh = -4.5 + (face + 4.5) * prof + (bite > 0 ? (fine[i] - 0.2) * 0.8 : 0);
+                const lift = bite > 0 ? 1.05 : 1.025;
+                cr *= lift; cg *= lift; cb *= lift;
+                ro -= 0.03;
+              }
+            }
+            h[i] = hh; zone[i] = z;
+            R[i] = cr; G[i] = cg; B[i] = cb; rough[i] = ro;
+          }
+        }
+
+        // ---------- Pores / vugs (travertine-like, elongated along the bedding) ----------
+        const poreCount = Math.round((W * H) / (ppm * ppm) * (o.poreDensity || 1400));
+        for (let p = 0; p < poreCount; p++) {
+          const px = rand() * W, py = rand() * H;
+          const ii = (Math.floor(py) % H) * W + (Math.floor(px) % W);
+          const bk = blocks[blockOf[ii]];
+          if (rand() > 0.15 + bk.pores * 0.85) continue;
+          const big = Math.pow(rand(), 4);
+          const rx = (0.6 + big * 5.5) * (ppm / 512), ry = rx * (0.4 + rand() * 0.45);
+          const depth = 0.6 + big * 3.0;
+          const dark = 0.10 + big * 0.22 + rand() * 0.06;
+          const ph1 = rand() * 6.28, ph2 = rand() * 6.28, w1 = 0.06 + rand() * 0.12, w2 = rand() * 0.1;
+          const x0 = Math.floor(px - rx * 1.5 - 1), x1 = Math.ceil(px + rx * 1.5 + 1), y0 = Math.floor(py - ry * 1.5 - 1), y1 = Math.ceil(py + ry * 1.5 + 1);
+          for (let yy = y0; yy <= y1; yy++) {
+            const wy = ((yy % H) + H) % H;
+            for (let xx = x0; xx <= x1; xx++) {
+              const wx = ((xx % W) + W) % W;
+              const dx = (xx + 0.5 - px) / rx, dy = (yy + 0.5 - py) / ry;
+              const th = Math.atan2(dy, dx);
+              const edge = 1 + w1 * Math.sin(2 * th + ph1) + w2 * Math.sin(4 * th + ph2);
+              const f = 1 - Math.sqrt(dx * dx + dy * dy) / edge;
+              if (f <= 0) continue;
+              const k = wy * W + wx;
+              if (zone[k] === 2) continue;
+              const s = Math.sqrt(clamp01(f * 2));
+              h[k] -= depth * s;
+              const dk = 1 - dark * s;
+              R[k] *= dk; G[k] *= dk * 0.99; B[k] *= dk * 0.975;
+              rough[k] = Math.max(rough[k], 0.9);
+            }
+          }
+        }
+
+        // ---------- Fossil shell fragments (calcite arcs) ----------
+        const fossils = Math.round((W * H) / (ppm * ppm) * (o.fossils || 40));
+        for (let f = 0; f < fossils; f++) {
+          const cx = rand() * W, cy = rand() * H, rad = (2 + rand() * 7) * (ppm / 512);
+          const a0 = rand() * Math.PI * 2, span = 0.8 + rand() * 2.2;
+          const steps = Math.ceil(rad * span * 2);
+          for (let s = 0; s <= steps; s++) {
+            const a = a0 + (span * s) / steps;
+            const xx = Math.round(cx + Math.cos(a) * rad * 1.3), yy = Math.round(cy + Math.sin(a) * rad * 0.7);
+            const k = (((yy % H) + H) % H) * W + (((xx % W) + W) % W);
+            if (zone[k] === 2) continue;
+            R[k] = R[k] * 0.9 + 0.1; G[k] = G[k] * 0.9 + 0.095; B[k] = B[k] * 0.9 + 0.085;
+            h[k] += 0.25;
+          }
+        }
+
+        // ---------- Cavity / ambient occlusion ----------
+        const hA = blur(h, W, H, Math.max(2, Math.round(4 * ppm / 512)), 2, true);
+        const hB = blur(h, W, H, Math.max(6, Math.round(20 * ppm / 512)), 2, true);
+        const albedo = new Uint8ClampedArray(N * 4);
+        const orm = new Uint8ClampedArray(N * 4);
+        for (let i = 0; i < N; i++) {
+          const cav = Math.max(0, hA[i] - h[i]) * 0.085 + Math.max(0, hB[i] - h[i]) * 0.03;
+          const ao = Math.max(0.32, 1 - cav);
+          const dirt = 0.6 + 0.4 * ao;
+          const o4 = i * 4;
+          albedo[o4] = clamp01(R[i] * dirt) * 255;
+          albedo[o4 + 1] = clamp01(G[i] * dirt * 0.995) * 255;
+          albedo[o4 + 2] = clamp01(B[i] * dirt * 0.985) * 255;
+          albedo[o4 + 3] = 255;
+          orm[o4] = ao * 255;
+          orm[o4 + 1] = clamp01(rough[i]) * 255;
+          orm[o4 + 2] = 0;
+          orm[o4 + 3] = 255;
+        }
+        const normal = heightToNormal(h, W, H, pxmm, o.normalStrength || 1.7, true);
+        return { W, H, albedo, normal, orm };
+      }
+
+      /**
+       * Honed (smooth-polished) limestone slab base for the engraved steles & header plaque.
+       * Returns float layers so engraving can be composited before encoding.
+       */
+      function honed(o) {
+        const W = o.W, H = o.H, N = W * H;
+        const rand = mulberry32(o.seed || 3);
+        const mottle = fbm(W, H, 6, 7, 0.55, rand);
+        const hue = fbm(W, H, 3, 4, 0.5, rand);
+        const bedding = fbm(W, H, 60, 3, 0.5, rand, 10);
+        const micro = fbm(W, H, 90, 4, 0.6, rand);
+        const cloud = fbm(W, H, 14, 5, 0.6, rand);
+        const base = o.color || [0.875, 0.825, 0.725];
+        const R = new Float32Array(N), G = new Float32Array(N), B = new Float32Array(N);
+        const h = new Float32Array(N), rough = new Float32Array(N);
+        for (let i = 0; i < N; i++) {
+          const sp = rand();
+          const v = 1 + mottle[i] * 0.05 + bedding[i] * 0.03 + cloud[i] * 0.014 + (sp - 0.5) * 0.03;
+          const warm = hue[i] * 0.04;
+          let r = base[0] * v + warm * 0.5, g = base[1] * v + warm * 0.12, b = base[2] * v - warm * 0.45;
+          if (sp < 0.0025) { r *= 0.78; g *= 0.76; b *= 0.74; }
+          else if (sp > 0.9975) { r += 0.04; g += 0.04; b += 0.035; }
+          R[i] = r; G[i] = g; B[i] = b;
+          h[i] = micro[i] * 0.16 + cloud[i] * 0.1;
+          rough[i] = 0.5 + mottle[i] * 0.05 + micro[i] * 0.03;
+        }
+        // sparse tiny pores
+        const pores = Math.round(N / 900);
+        for (let p = 0; p < pores; p++) {
+          const px = rand() * W, py = rand() * H, rx = 0.6 + Math.pow(rand(), 3) * 2.2, ry = rx * (0.5 + rand() * 0.4);
+          for (let yy = Math.floor(py - ry - 1); yy <= Math.ceil(py + ry + 1); yy++) {
+            if (yy < 0 || yy >= H) continue;
+            for (let xx = Math.floor(px - rx - 1); xx <= Math.ceil(px + rx + 1); xx++) {
+              if (xx < 0 || xx >= W) continue;
+              const dx = (xx + 0.5 - px) / rx, dy = (yy + 0.5 - py) / ry, f = 1 - dx * dx - dy * dy;
+              if (f <= 0) continue;
+              const k = yy * W + xx, s = Math.sqrt(f);
+              h[k] -= 0.7 * s; const d = 1 - 0.3 * s; R[k] *= d; G[k] *= d; B[k] *= d * 0.97; rough[k] = 0.85;
+            }
+          }
+        }
+        return { W, H, R, G, B, h, rough };
+      }
+
+      /**
+       * Cuts V-groove letters & recessed panels into a honed slab.
+       * groove/recess: Uint8 alpha masks (0..255) drawn with canvas text.
+       */
+      function engrave(base, groove, recess, o) {
+        const { W, H } = base, N = W * H;
+        const M = new Float32Array(N), Rm = new Float32Array(N);
+        for (let i = 0; i < N; i++) { M[i] = groove[i] / 255; Rm[i] = recess ? recess[i] / 255 : 0; }
+        const Bm = blur(M, W, H, o.grooveBlur || 2, 2, false);
+        const Rb = recess ? blur(Rm, W, H, o.recessBlur || 3, 1, false) : Rm;
+        const pxmm = o.pxmm;
+        const h = new Float32Array(N);
+        const depth = new Float32Array(N);
+        for (let i = 0; i < N; i++) {
+          const d = M[i] * (0.38 + 0.62 * clamp01((Bm[i] - 0.42) / 0.5));
+          depth[i] = d;
+          h[i] = base.h[i] - d * (o.grooveMM || 3.2) - Rb[i] * (o.recessMM || 2.2);
+        }
+        const normal = heightToNormal(h, W, H, pxmm, o.normalStrength || 1.5, false);
+        const albedo = new Uint8ClampedArray(N * 4);
+        const orm = new Uint8ClampedArray(N * 4);
+        const fill = o.fill || [0.235, 0.18, 0.125];
+        const fillAmt = o.fillAmt == null ? 0.86 : o.fillAmt;
+        for (let i = 0; i < N; i++) {
+          const d = depth[i], rb = Rb[i];
+          let r = base.R[i], g = base.G[i], b = base.B[i];
+          const rk = 1 - 0.05 * rb;
+          r *= rk; g *= rk; b *= rk;
+          // weathered dark patina inside the cut: follows the letter mask so names stay legible
+          const t = (0.68 * M[i] + 0.32 * Math.pow(d, 0.6)) * fillAmt;
+          r += (fill[0] - r) * t; g += (fill[1] - g) * t; b += (fill[2] - b) * t;
+          const o4 = i * 4;
+          albedo[o4] = clamp01(r) * 255; albedo[o4 + 1] = clamp01(g) * 255; albedo[o4 + 2] = clamp01(b) * 255; albedo[o4 + 3] = 255;
+          orm[o4] = (1 - 0.5 * d - 0.12 * rb * (1 - rb) * 4) * 255;
+          orm[o4 + 1] = clamp01(base.rough[i] + (0.86 - base.rough[i]) * d) * 255;
+          orm[o4 + 2] = 0; orm[o4 + 3] = 255;
+        }
+        return { W, H, albedo, normal, orm };
+      }
+
+      return { ashlar, honed, engrave, mulberry32, fbm, blur, heightToNormal };
+    })();
+
+    // ---------- Texture helpers (sRGB colour maps, linear data maps) ----------
+    let MAX_ANISO = 8;
+
+    // Rendering budget. Phones and tablets get a smaller one; slow devices step down further at runtime.
+    const IS_TOUCH = window.matchMedia("(pointer: coarse)").matches;
+    const QUALITY = IS_TOUCH
+      ? { maxPixelRatio: 1.5, anisotropy: 4, shadowMap: 1024 }
+      : { maxPixelRatio: 1.5, anisotropy: 8, shadowMap: 2048 };
+    const srgb = hex => new THREE.Color(hex).convertSRGBToLinear();
+    // Yield so the loader can repaint (falls back to a timer when the tab is in the background)
+    const nextFrame = () => new Promise(r => {
+      let done = false;
+      const go = () => { if (!done) { done = true; setTimeout(r, 0); } };
+      requestAnimationFrame(go);
+      setTimeout(go, 60);
+    });
+
+    function rgbaToCanvas(rgba, W, H) {
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      c.getContext("2d").putImageData(new ImageData(rgba, W, H), 0, 0);
+      return c;
+    }
+    function canvasTex(canvas, { srgbColor = false, repeat = false } = {}) {
+      const t = new THREE.CanvasTexture(canvas);
+      if (srgbColor) t.encoding = THREE.sRGBEncoding;
+      if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.anisotropy = MAX_ANISO;
+      return t;
+    }
+    function pbrSet(gen, repeat) {
+      return {
+        map: canvasTex(rgbaToCanvas(gen.albedo, gen.W, gen.H), { srgbColor: true, repeat }),
+        normalMap: canvasTex(rgbaToCanvas(gen.normal, gen.W, gen.H), { repeat }),
+        ormMap: canvasTex(rgbaToCanvas(gen.orm, gen.W, gen.H), { repeat })
+      };
+    }
+
+    // Real-world tile size of the stone textures (metres). Courses are 0.40 m high.
+    const STONE_TILE = { w: 4.0, h: 2.0 };
+    let STONE_LIB = null;
+
+    function buildStoneLibrary() {
+      const wall = StoneGen.ashlar({ W: 2048, H: 1024, tileW: STONE_TILE.w, tileH: STONE_TILE.h, courses: 5, seed: 11 });
+      const trim = StoneGen.ashlar({
+        W: 2048, H: 1024, tileW: STONE_TILE.w, tileH: STONE_TILE.h, seed: 29, joints: false,
+        poreDensity: 650, fossils: 25, palette: [[0.850, 0.800, 0.705, 1]]
+      });
+      STONE_LIB = { wall: pbrSet(wall, true), trim: pbrSet(trim, true) };
+    }
+
+    /**
+     * Gives a stone mesh real-world UVs (metres / tile) so every block has the same physical size,
+     * vertical faces share continuous courses from the ground up, and nothing is stretched.
+     */
+    const uvRand = StoneGen.mulberry32(99);
+    function applyStoneUV(mesh) {
+      const g = mesh.geometry;
+      if (g.userData.stoneUV) return;
+      g.userData.stoneUV = true;
+      const pos = g.attributes.position, nrm = g.attributes.normal;
+      let uv = g.attributes.uv;
+      const type = g.type;
+      const ou = uvRand() * STONE_TILE.w;
+      const m = mesh.matrixWorld;
+      const p = new THREE.Vector3(), w = new THREE.Vector3();
+
+      if (type === "ExtrudeGeometry" || type === "TorusGeometry") {
+        let su = 1, sv = 1;
+        if (type === "TorusGeometry") {
+          const pr = g.parameters;
+          su = pr.arc * pr.radius; sv = Math.PI * 2 * pr.tube;
+        }
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * su + ou) / STONE_TILE.w, (uv.getY(i) * sv) / STONE_TILE.h);
+      } else {
+        if (!uv) { uv = new THREE.BufferAttribute(new Float32Array(pos.count * 2), 2); g.setAttribute("uv", uv); }
+        const cyl = type === "CylinderGeometry" || type === "LatheGeometry";
+        for (let i = 0; i < pos.count; i++) {
+          p.fromBufferAttribute(pos, i);
+          w.copy(p).applyMatrix4(m);
+          const ax = Math.abs(nrm.getX(i)), ay = Math.abs(nrm.getY(i)), az = Math.abs(nrm.getZ(i));
+          let u, v;
+          if (type === "PlaneGeometry") { u = p.x; v = p.y; }
+          else if (cyl && ay < 0.8) { u = Math.atan2(p.x, p.z) * Math.max(0.05, Math.hypot(p.x, p.z)); v = w.y; }
+          else if (ay >= ax && ay >= az) { u = p.x; v = p.z; }
+          else if (ax >= az) { u = p.z; v = w.y; }
+          else { u = p.x; v = w.y; }
+          uv.setXY(i, (u + ou) / STONE_TILE.w, v / STONE_TILE.h);
+        }
+      }
+      uv.needsUpdate = true;
+      g.setAttribute("uv2", uv);
+    }
+
+    // ---------- Weathering shader: rising damp, rain-wash streaks, macro tone (kills tiling) ----------
+    const WEATHER_COMMON = `
+      uniform float W_DAMP;
+      uniform float W_STREAK;
+      uniform float W_MACRO;
+      uniform float W_GROUND;
+      varying vec3 vWPos;
+      varying vec3 vWNrm;
+      // Noise comes from a small pre-computed image (WEATHER_NOISE) instead of being computed per pixel:
+      // r, g = 4-octave fbm (two seeds), b = single-octave noise, a = 4-octave fbm (third seed).
+      // One period of the image = 16 noise units; surfaces read it in the plane they face.
+      uniform sampler2D wTex;
+      vec2 wPlane(vec3 p) { vec3 n = abs(vWNrm); return n.y > max(n.x, n.z) ? p.xz : (n.x > n.z ? p.zy : p.xy); }
+    `;
+    const WEATHER_ALBEDO = `
+      vec2 wP = wPlane(vWPos);
+      float wM = texture2D(wTex, wP * (0.32 / 16.0)).r;
+      float wM2 = texture2D(wTex, wP * (1.35 / 16.0) + 0.37).g;
+      float wVert = 1.0 - abs(vWNrm.y);
+      diffuseColor.rgb *= mix(1.0, mix(0.87, 1.07, wM) * mix(0.96, 1.035, wM2), W_MACRO);
+      float wDamp = (1.0 - smoothstep(0.0, 0.32 + 0.6 * wM2, vWPos.y - W_GROUND)) * W_DAMP * wVert;
+      diffuseColor.rgb *= mix(vec3(1.0), vec3(0.72, 0.69, 0.64), wDamp);
+      float wH = vWPos.x * 4.3 + vWPos.z * 4.3;
+      float wS = smoothstep(0.58, 0.93, texture2D(wTex, vec2(wH, vWPos.y * 0.2) / 16.0).b);
+      wS *= smoothstep(0.38, 0.78, texture2D(wTex, vec2(wH * 0.14, vWPos.y * 0.12) / 16.0 + 0.61).a);
+      diffuseColor.rgb *= 1.0 - wS * W_STREAK * wVert;
+      diffuseColor.rgb *= 1.0 - smoothstep(0.8, 1.0, vWNrm.y) * 0.08 * wM2 * W_MACRO;
+      float wRough = (wM2 - 0.5) * 0.07 + wDamp * 0.05 - wS * W_STREAK * 0.2;
+    `;
+    // Tileable value noise (same smoothstep interpolation as before), computed once: 256 px = 16 noise units.
+    let WEATHER_NOISE = null;
+    function weatherNoise() {
+      if (WEATHER_NOISE) return WEATHER_NOISE;
+      const N = 256, P = 16;
+      const lattice = (seed, period) => {
+        const r = StoneGen.mulberry32(seed), v = new Float32Array(period * period);
+        for (let i = 0; i < v.length; i++) v[i] = r();
+        return v;
+      };
+      const noiseAt = (lat, period, x, y) => {
+        const xi = Math.floor(x), yi = Math.floor(y);
+        let fx = x - xi, fy = y - yi;
+        fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+        const x0 = ((xi % period) + period) % period, y0 = ((yi % period) + period) % period;
+        const x1 = (x0 + 1) % period, y1 = (y0 + 1) % period;
+        const a = lat[y0 * period + x0], b = lat[y0 * period + x1], c = lat[y1 * period + x0], d = lat[y1 * period + x1];
+        return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fy;
+      };
+      const fbm = seed => {
+        const lats = [0, 1, 2, 3].map(o => lattice(seed + o * 101, P << o));
+        return (x, y) => {
+          let s = 0, a = 0.5;
+          for (let o = 0; o < 4; o++) { s += a * noiseAt(lats[o], P << o, x * (1 << o), y * (1 << o)); a *= 0.5; }
+          return s / 0.9375;
+        };
+      };
+      const fR = fbm(11), fG = fbm(23), fA = fbm(47), single = lattice(37, P);
+      const data = new Uint8Array(N * N * 4);
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          const u = (x / N) * P, v = (y / N) * P, o = (y * N + x) * 4;
+          data[o] = fR(u, v) * 255;
+          data[o + 1] = fG(u, v) * 255;
+          data[o + 2] = noiseAt(single, P, u, v) * 255;
+          data[o + 3] = fA(u, v) * 255;
+        }
+      }
+      const t = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.magFilter = THREE.LinearFilter;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
+      t.generateMipmaps = true;
+      t.needsUpdate = true;
+      WEATHER_NOISE = t;
+      return t;
+    }
+
+    // One shader program for every weathered stone: the four amounts are uniforms, not defines
+    function weatherCompile(shader) {
+      const w = this.userData.weather;
+      shader.uniforms.W_DAMP = { value: w.damp };
+      shader.uniforms.W_STREAK = { value: w.streak };
+      shader.uniforms.W_MACRO = { value: w.macro };
+      shader.uniforms.W_GROUND = { value: w.ground };
+      shader.uniforms.wTex = { value: weatherNoise() };
+      shader.vertexShader = shader.vertexShader
+        .replace("#include <common>", "#include <common>\nvarying vec3 vWPos;\nvarying vec3 vWNrm;")
+        .replace("#include <project_vertex>", "#include <project_vertex>\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWNrm = normalize(mat3(modelMatrix) * objectNormal);");
+      shader.fragmentShader = shader.fragmentShader
+        .replace("#include <common>", "#include <common>\n" + WEATHER_COMMON)
+        .replace("#include <map_fragment>", "#include <map_fragment>\n" + WEATHER_ALBEDO)
+        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + wRough, 0.04, 1.0);");
+    }
+    function addWeathering(mat, { damp = 0.5, streak = 0.12, macro = 1.0, ground = 0.0 } = {}) {
+      mat.userData.weather = { damp, streak, macro, ground };
+      mat.onBeforeCompile = weatherCompile;
+      mat.customProgramCacheKey = () => "weathered-stone";
+      return mat;
+    }
+
+    function stoneMaterial(set, extra = {}) {
+      return new THREE.MeshStandardMaterial(Object.assign({
+        map: set.map,
+        normalMap: set.normalMap,
+        normalScale: new THREE.Vector2(1, 1),
+        aoMap: set.ormMap,
+        aoMapIntensity: 1,
+        roughnessMap: set.ormMap,
+        roughness: 1,
+        metalness: 0
+      }, extra));
+    }
+
+    /**
+     * Glazed Tunisian zellige frieze: cut glazed pieces, recessed lime grout, glossy uneven glaze.
+     */
+    function createZelligeSet() {
+      const S = 2, LW = 1024, LH = 128, w = LW * S, h = LH * S;
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.scale(S, S);
+
+      ctx.fillStyle = "#efe4cf";
+      ctx.fillRect(0, 0, LW, LH);
+      ctx.fillStyle = "#163a6c";
+      ctx.fillRect(0, 0, LW, 14);
+      ctx.fillRect(0, LH - 14, LW, 14);
+      ctx.fillStyle = "#c98a2c";
+      ctx.fillRect(0, 16, LW, 5);
+      ctx.fillRect(0, LH - 21, LW, 5);
+
+      const step = 64;
+      for (let x = 0; x <= LW; x += step) {
+        const cx = x + step / 2, cy = LH / 2;
+        ctx.save();
+        ctx.translate(cx, cy);
+        for (let rot = 0; rot < 2; rot++) {
+          ctx.save();
+          ctx.rotate((rot * Math.PI) / 4);
+          ctx.fillStyle = rot === 0 ? "#1b4d89" : "#247ba0";
+          ctx.fillRect(-19, -19, 38, 38);
+          ctx.restore();
+        }
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = "#d99226";
+        ctx.fillRect(-9, -9, 18, 18);
+        ctx.fillStyle = "#faf5eb";
+        ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        ctx.fillStyle = "#163a6c";
+        ctx.beginPath();
+        ctx.moveTo(x, cy - 14); ctx.lineTo(x + 10, cy); ctx.lineTo(x, cy + 14); ctx.lineTo(x - 10, cy);
+        ctx.closePath(); ctx.fill();
+      }
+      // vertical cuts between the cream field tiles
+      const img = ctx.getImageData(0, 0, w, h).data;
+      const N = w * h;
+      const edge = new Float32Array(N);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = y * w + x, o = i * 4;
+          const xr = (x + 1) % w, yd = Math.min(h - 1, y + 1);
+          const o2 = (y * w + xr) * 4, o3 = (yd * w + x) * 4;
+          const d1 = Math.abs(img[o] - img[o2]) + Math.abs(img[o + 1] - img[o2 + 1]) + Math.abs(img[o + 2] - img[o2 + 2]);
+          const d2 = Math.abs(img[o] - img[o3]) + Math.abs(img[o + 1] - img[o3 + 1]) + Math.abs(img[o + 2] - img[o3 + 2]);
+          if (d1 > 90 || d2 > 90) edge[i] = 1;
+        }
+        // square field tiles every 32 logical px
+        for (let x = 0; x < w; x += 32 * S) edge[y * w + x] = Math.max(edge[y * w + x], 0.8);
+      }
+      const grout = StoneGen.blur(edge, w, h, 1, 1, true);
+      const rand = StoneGen.mulberry32(41);
+      const wave = StoneGen.fbm(w, h, 6, 4, 0.55, rand);
+      const glazeVar = StoneGen.fbm(w, h, 20, 3, 0.5, rand);
+      const hgt = new Float32Array(N);
+      const albedo = new Uint8ClampedArray(N * 4), orm = new Uint8ClampedArray(N * 4);
+      for (let i = 0; i < N; i++) {
+        const g = Math.min(1, grout[i] * 2.2);
+        hgt[i] = (1.3 + wave[i] * 0.45) * (1 - g) - 0.8 * g;
+        const o = i * 4;
+        const gv = 1 + glazeVar[i] * 0.05;
+        const gr = 0.78 + glazeVar[i] * 0.03;
+        albedo[o] = (img[o] / 255 * gv * (1 - g) + gr * g) * 255;
+        albedo[o + 1] = (img[o + 1] / 255 * gv * (1 - g) + gr * 0.97 * g) * 255;
+        albedo[o + 2] = (img[o + 2] / 255 * gv * (1 - g) + gr * 0.91 * g) * 255;
+        albedo[o + 3] = 255;
+        orm[o] = (1 - 0.45 * g) * 255;
+        orm[o + 1] = (0.1 + Math.abs(wave[i]) * 0.08 + g * 0.82) * 255;
+        orm[o + 2] = 0; orm[o + 3] = 255;
+      }
+      const hs = StoneGen.blur(hgt, w, h, 1, 1, true);
+      const pxmm = (LW / LH * 0.62 * 1000) / w;
+      const set = pbrSet({ W: w, H: h, albedo, orm, normal: StoneGen.heightToNormal(hs, w, h, pxmm, 1.0, true) }, true);
+      set.aspect = LW / LH;
+      return set;
+    }
+
+    // ---------- Carved inscriptions (honed limestone + V-cut letters) ----------
+    function honedVariant(base, idx) {
+      const { W, H } = base, N = W * H;
+      const fx = idx & 1, fy = (idx >> 1) & 1;
+      const sx = Math.floor(((idx * 0.373) % 1) * W), sy = Math.floor(((idx * 0.617) % 1) * H);
+      const out = { W, H, R: new Float32Array(N), G: new Float32Array(N), B: new Float32Array(N), h: new Float32Array(N), rough: new Float32Array(N) };
+      for (let y = 0; y < H; y++) {
+        const ys = ((fy ? H - 1 - y : y) + sy) % H;
+        for (let x = 0; x < W; x++) {
+          const j = ys * W + (((fx ? W - 1 - x : x) + sx) % W), i = y * W + x;
+          out.R[i] = base.R[j]; out.G[i] = base.G[j]; out.B[i] = base.B[j]; out.h[i] = base.h[j]; out.rough[i] = base.rough[j];
+        }
+      }
+      return out;
+    }
+
+    function maskCanvas(W, H) {
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const ctx = c.getContext("2d", { willReadFrequently: true });
+      ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#fff";
+      return { c, ctx };
+    }
+    function readMask(ctx, W, H) {
+      const d = ctx.getImageData(0, 0, W, H).data, out = new Uint8Array(W * H);
+      for (let i = 0; i < out.length; i++) out[i] = d[i * 4];
+      return out;
+    }
+
+    /** Header inscription: "جدار الشهداء / MUR DES MARTYRS 2010 - 2011" + bilingual demo notice, carved */
+    function createPedimentHeaderSet() {
+      const W = 2048, H = 668;                      // 7.5 m x 2.45 m at true proportions
+      const pxmm = 7500 / W;
+      const base = StoneGen.honed({ W, H, seed: 17, color: [0.862, 0.808, 0.705] });
+      const g = maskCanvas(W, H), r = maskCanvas(W, H);
+      const gc = g.ctx;
+      gc.lineWidth = 7; gc.strokeRect(30, 30, W - 60, H - 60);
+      gc.lineWidth = 2.5; gc.strokeRect(46, 46, W - 92, H - 92);
+      const text = (t, y, font) => { gc.font = font; gc.textAlign = "center"; gc.textBaseline = "middle"; gc.fillText(t, W / 2, y); };
+      text("جِدَارُ الشُّهَدَاء", 140, "bold 112px 'Amiri', serif");
+      text("MUR DES MARTYRS", 266, "bold 68px 'Cinzel', serif");
+      text("2010 - 2011", 346, "600 46px 'Cinzel', serif");
+      gc.lineWidth = 3;
+      gc.beginPath(); gc.moveTo(300, 408); gc.lineTo(W / 2 - 26, 408); gc.moveTo(W / 2 + 26, 408); gc.lineTo(W - 300, 408); gc.stroke();
+      gc.save(); gc.translate(W / 2, 408); gc.rotate(Math.PI / 4); gc.fillRect(-9, -9, 18, 18); gc.restore();
+      // recessed panel holding the demo notice
+      r.ctx.fillRect(250, 432, W - 500, 186);
+      text("قائمة رمزية - أسماء تجريبية", 474, "bold 44px 'Amiri', serif");
+      text("LISTE SYMBOLIQUE - NOMS DE DÉMONSTRATION", 536, "bold 29px 'Cinzel', serif");
+      text("Noms fictifs de démonstration — Sources officielles vérifiées requises avant lancement", 584, "500 23px 'Inter', sans-serif");
+      const res = StoneGen.engrave(base, readMask(gc, W, H), readMask(r.ctx, W, H), {
+        pxmm, grooveBlur: 3, grooveMM: 5, recessMM: 4, recessBlur: 4, normalStrength: 1.4
+      });
+      return pbrSet(res, false);
+    }
+
+    // Stele slab: 2.22 m x 5.05 m
+    const STELE_W = 1024, STELE_H = 2330;
+    const STELE_PXMM = 2220 / STELE_W;
+
+    function layoutStele(def) {
+      const entries = MEMORIAL_ENTRIES.filter(e => e.id >= def.startId && e.id <= def.endId);
+      const groups = [];
+      let cur = null;
+      entries.forEach(e => {
+        if (!cur || cur.date !== e.date) { cur = { date: e.date, items: [] }; groups.push(cur); }
+        cur.items.push(e);
+      });
+      const w = STELE_W, h = STELE_H;
+      const topMargin = 88, bottomMargin = 78;
+      const usable = h - topMargin - bottomMargin;
+      const slotHeight = Math.min(138, usable / (groups.length * 1.15 + entries.length));
+      let y = topMargin;
+      const headers = [], rows = [];
+      groups.forEach((grp, gi) => {
+        if (gi > 0) y += slotHeight * 0.15;
+        const headerH = Math.max(54, slotHeight * 0.85);
+        headers.push({ date: grp.date, y, h: headerH, font: Math.round(Math.min(36, headerH * 0.56)) });
+        y += headerH + slotHeight * 0.22;
+        grp.items.forEach(person => {
+          const rowH = slotHeight * 0.94;
+          rows.push({
+            person, y, rowH,
+            numFont: Math.round(Math.min(30, rowH * 0.34)),
+            arFont: Math.round(Math.min(44, rowH * 0.48)),
+            latFont: Math.round(Math.min(25, rowH * 0.27))
+          });
+          y += rowH;
+        });
+      });
+      return { headers, rows };
+    }
+
+    function drawRowGlyphs(ctx, row, withSeparator) {
+      const w = STELE_W;
+      ctx.font = `700 ${row.numFont}px 'Cinzel', serif`;
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(`${row.person.id}.`, 84, row.y + row.rowH * 0.46);
+      ctx.font = `bold ${row.arFont}px 'Amiri', serif`;
+      ctx.textAlign = "right"; ctx.textBaseline = "alphabetic";
+      ctx.fillText(row.person.ar, w - 84, row.y + row.rowH * 0.47);
+      ctx.font = `500 ${row.latFont}px 'Inter', sans-serif`;
+      ctx.fillText(row.person.latin, w - 84, row.y + row.rowH * 0.81);
+      if (withSeparator) {
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(150, row.y + row.rowH - 5); ctx.lineTo(w - 84, row.y + row.rowH - 5); ctx.stroke();
+      }
+    }
+
+    let HONED_BASES = null;
+    function buildSteleSurface(def) {
+      const W = STELE_W, H = STELE_H;
+      if (!HONED_BASES) {
+        HONED_BASES = [
+          StoneGen.honed({ W, H, seed: 5, color: [0.872, 0.822, 0.722] }),
+          StoneGen.honed({ W, H, seed: 23, color: [0.862, 0.812, 0.708] })
+        ];
+      }
+      const base = honedVariant(HONED_BASES[def.index % 2], def.index);
+      const layout = layoutStele(def);
+      const g = maskCanvas(W, H), r = maskCanvas(W, H);
+      const gc = g.ctx;
+      gc.lineWidth = 7; gc.strokeRect(30, 30, W - 60, H - 60);
+      gc.lineWidth = 2.5; gc.strokeRect(46, 46, W - 92, H - 92);
+      layout.headers.forEach(hd => {
+        r.ctx.fillRect(68, hd.y, W - 136, hd.h);
+        gc.font = `bold ${hd.font}px 'Cinzel', serif`;
+        gc.textAlign = "center"; gc.textBaseline = "middle";
+        gc.fillText(hd.date, W / 2, hd.y + hd.h / 2);
+      });
+      layout.rows.forEach(row => drawRowGlyphs(gc, row, true));
+      const res = StoneGen.engrave(base, readMask(gc, W, H), readMask(r.ctx, W, H), {
+        pxmm: STELE_PXMM, grooveBlur: 2, grooveMM: 3.4, recessMM: 3, recessBlur: 3, normalStrength: 1.5
+      });
+
+      const albedoBase = rgbaToCanvas(res.albedo, W, H);
+      const ormFull = rgbaToCanvas(res.orm, W, H);
+      const ormBase = document.createElement("canvas");
+      ormBase.width = W / 2; ormBase.height = Math.round(H / 2);
+      ormBase.getContext("2d").drawImage(ormFull, 0, 0, ormBase.width, ormBase.height);
+
+      const albedoLive = document.createElement("canvas");
+      albedoLive.width = W; albedoLive.height = H;
+      albedoLive.getContext("2d").drawImage(albedoBase, 0, 0);
+      const ormLive = document.createElement("canvas");
+      ormLive.width = ormBase.width; ormLive.height = ormBase.height;
+      ormLive.getContext("2d").drawImage(ormBase, 0, 0);
+
+      return {
+        layout, albedoBase, ormBase, albedoLive, ormLive,
+        map: canvasTex(albedoLive, { srgbColor: true }),
+        normalMap: canvasTex(rgbaToCanvas(res.normal, W, H)),
+        ormMap: canvasTex(ormLive)
+      };
+    }
+
+    /** Search highlight: the matched names become gilded (gold-leaf) letters inside their carved grooves */
+    // Sends rows [y0, y1) of a canvas texture to the GPU in place of a full re-upload (~10 MB per stone).
+    // Falls back to a full upload if the texture has not reached the GPU yet.
+    const BAND = document.createElement("canvas");
+    function uploadRows(tex, canvas, bands) {
+      const props = renderer && renderer.properties.get(tex);
+      if (!props || !props.__webglTexture) { tex.needsUpdate = true; return; }
+      const gl = renderer.getContext();
+      renderer.state.bindTexture(gl.TEXTURE_2D, props.__webglTexture);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, tex.flipY);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, tex.premultiplyAlpha);
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, tex.unpackAlignment);
+      for (const [y0, y1] of bands) {
+        const h = y1 - y0;
+        if (h <= 0) continue;
+        BAND.width = canvas.width;
+        BAND.height = h;
+        BAND.getContext("2d").drawImage(canvas, 0, y0, canvas.width, h, 0, 0, canvas.width, h);
+        const yGL = tex.flipY ? canvas.height - y1 : y0;
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, yGL, gl.RGBA, gl.UNSIGNED_BYTE, BAND);
+      }
+      gl.generateMipmap(gl.TEXTURE_2D);
+    }
+
+    function paintSteleHighlight(surf, ids) {
+      const W = STELE_W;
+      const prev = surf.litIds || new Set();
+      surf.litIds = new Set(ids);
+      const changed = surf.layout.rows.filter(rw => ids.has(rw.person.id) !== prev.has(rw.person.id));
+      if (!changed.length) return;
+      const a = surf.albedoLive.getContext("2d");
+      const o = surf.ormLive.getContext("2d");
+      const sx = surf.ormLive.width / W, sy = surf.ormLive.height / STELE_H;
+      const baseA = surf.albedoBase.naturalHeight || surf.albedoBase.height;
+      const baseO = surf.ormBase.naturalHeight || surf.ormBase.height;
+      const aBands = [], oBands = [];
+      // restore the changed rows from the plain stone
+      changed.forEach(rw => {
+        const y0 = Math.max(0, Math.floor(rw.y - 8)), y1 = Math.min(STELE_H, Math.ceil(rw.y + rw.rowH + 6));
+        const kA = baseA / STELE_H;
+        a.drawImage(surf.albedoBase, 0, y0 * kA, surf.albedoBase.naturalWidth || surf.albedoBase.width, (y1 - y0) * kA, 0, y0, W, y1 - y0);
+        aBands.push([y0, y1]);
+        const oy0 = Math.max(0, Math.floor(y0 * sy)), oy1 = Math.min(surf.ormLive.height, Math.ceil(y1 * sy));
+        const kO = baseO / surf.ormLive.height;
+        o.setTransform(1, 0, 0, 1, 0, 0);
+        o.drawImage(surf.ormBase, 0, oy0 * kO, surf.ormBase.naturalWidth || surf.ormBase.width, (oy1 - oy0) * kO, 0, oy0, surf.ormLive.width, oy1 - oy0);
+        oBands.push([oy0, oy1]);
+      });
+      const rows = changed.filter(rw => ids.has(rw.person.id));
+      if (rows.length) {
+        rows.forEach(rw => {
+          a.fillStyle = "rgba(226, 168, 64, 0.2)";
+          a.fillRect(62, rw.y - 4, W - 124, rw.rowH);
+          const grad = a.createLinearGradient(0, rw.y, 0, rw.y + rw.rowH);
+          grad.addColorStop(0, "#f2d28c"); grad.addColorStop(0.5, "#d9ad5c"); grad.addColorStop(1, "#ecc77a");
+          a.fillStyle = grad; a.strokeStyle = grad;
+          drawRowGlyphs(a, rw, false);
+        });
+        const sx = surf.ormLive.width / W, sy = surf.ormLive.height / STELE_H;
+        o.setTransform(sx, 0, 0, sy, 0, 0);
+        o.fillStyle = "rgb(255, 70, 255)";   // AO 1, roughness 0.27, metalness 1
+        rows.forEach(rw => drawRowGlyphs(o, rw, false));
+        o.setTransform(1, 0, 0, 1, 0, 0);
+      }
+      uploadRows(surf.map, surf.albedoLive, aBands);
+      uploadRows(surf.ormMap, surf.ormLive, oBands);
+    }
+
+    const STELE_SURFACES = [];
+    let PEDIMENT_SET = null, ZELLIGE_SET = null;
+
+    // Images made once by scripts/wall-stone/bake-monument.mjs (same generator, saved as WebP).
+    // ?generate forces the in-browser generator, which is also the fallback when the files are missing.
+    const BAKED_DIR = "baked/";
+
+    async function loadBakedTextures(progress) {
+      if (new URLSearchParams(location.search).has("generate")) return false;
+      let manifest;
+      try {
+        const res = await fetch(BAKED_DIR + "manifest.json", { cache: "no-cache" });
+        if (!res.ok) return false;
+        manifest = await res.json();
+      } catch (e) {
+        return false;
+      }
+      progress("Chargement de la pierre gravée…");
+      const load = name => new Promise((resolve, reject) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("missing " + name));
+        img.src = `${BAKED_DIR}${name}.webp?v=${manifest.v}`;
+      }).then(img => (img.decode ? img.decode().catch(() => {}) : null).then(() => img));
+      const names = manifest.files;
+      const imgs = {};
+      try {
+        await Promise.all(names.map(async n => { imgs[n] = await load(n); }));
+      } catch (e) {
+        console.warn("Baked stone images unavailable, generating them instead", e);
+        return false;
+      }
+      const tex = (img, { srgbColor = false, repeat = false } = {}) => {
+        const t = new THREE.Texture(img);
+        if (srgbColor) t.encoding = THREE.sRGBEncoding;
+        if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        t.anisotropy = MAX_ANISO;
+        t.needsUpdate = true;
+        return t;
+      };
+      const set = (key, repeat) => ({
+        map: tex(imgs[`${key}-albedo`], { srgbColor: true, repeat }),
+        normalMap: tex(imgs[`${key}-normal`], { repeat }),
+        ormMap: tex(imgs[`${key}-orm`], { repeat })
+      });
+      const copy = (img, w, h) => {
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        return c;
+      };
+      STONE_LIB = { wall: set("wall", true), trim: set("trim", true) };
+      ZELLIGE_SET = set("zellige", true);
+      ZELLIGE_SET.aspect = 1024 / 128;
+      PEDIMENT_SET = set("pediment", false);
+      for (const def of STELE_DEFINITIONS) {
+        const k = `stele-${def.index}`;
+        const ormImg = imgs[`${k}-orm`];
+        // the live copies are repainted to gild the selected name
+        const albedoLive = copy(imgs[`${k}-albedo`], STELE_W, STELE_H);
+        const ormLive = copy(ormImg, ormImg.naturalWidth, ormImg.naturalHeight);
+        STELE_SURFACES[def.index] = {
+          layout: layoutStele(def),
+          albedoBase: imgs[`${k}-albedo`], ormBase: ormImg, albedoLive, ormLive,
+          map: canvasTex(albedoLive, { srgbColor: true }),
+          normalMap: tex(imgs[`${k}-normal`]),
+          ormMap: canvasTex(ormLive)
+        };
+      }
+      return true;
+    }
+
+    async function buildAllTextures(progress) {
+      if (await loadBakedTextures(progress)) return;
+      progress("Taille de la pierre calcaire (blocs, joints, pores)…");
+      await nextFrame();
+      buildStoneLibrary();
+      progress("Pose des zelliges émaillés…");
+      await nextFrame();
+      ZELLIGE_SET = createZelligeSet();
+      progress("Gravure de l'inscription centrale…");
+      await nextFrame();
+      PEDIMENT_SET = createPedimentHeaderSet();
+      for (const def of STELE_DEFINITIONS) {
+        progress(`Gravure des noms — stèle ${def.index + 1}/8…`);
+        await nextFrame();
+        STELE_SURFACES[def.index] = buildSteleSurface(def);
+      }
+    }
+
+    // =========================================================================
+    // 3. THREE.JS SCENE, LIGHTING & ARCHITECTURAL MONUMENT BUILDER
+    // =========================================================================
+    let scene, camera, renderer, controls;
+    const steleMeshes = []; // Stores { mesh, def, centerWorldPos, normalWorldDir }
+    const CLICK_ROOTS = [];  // groups that answer a click: the two wings and the central pavilion
+    let TITLE_PLAQUE = null; // the carved title panel on the central pavilion
+    const DEFAULT_CAM_POS = new THREE.Vector3(0, 6.2, 24.5);
+    const DEFAULT_TARGET = new THREE.Vector3(0, 4.8, 0);
+
+    // Camera glide: a critically damped spring pulls the camera and its look-at point toward their goals.
+    // A new goal mid-move keeps the current speed (no stop-and-restart), and moves ease in and out by themselves.
+    const cameraTween = {
+      active: false,
+      goalPos: new THREE.Vector3(),
+      goalTarget: new THREE.Vector3(),
+      finalPos: new THREE.Vector3(),
+      finalTarget: new THREE.Vector3(),
+      velPos: new THREE.Vector3(),
+      velTarget: new THREE.Vector3(),
+      via: false,      // heading for the mid-way point of an arc first
+      viaDist: 0,
+      smooth: 0.4,     // seconds; larger = softer, slower
+      maxAccel: 20     // m/s²
+    };
+
+    function smoothDamp(cur, goal, vel, smoothTime, dt) {
+      const omega = 2 / smoothTime, x = omega * dt;
+      const e = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+      for (const k of ["x", "y", "z"]) {
+        const change = cur[k] - goal[k];
+        const temp = (vel[k] + omega * change) * dt;
+        vel[k] = (vel[k] - omega * temp) * e;
+        cur[k] = goal[k] + (change + temp) * e;
+      }
+    }
+
+    function focusCameraTo(endPos, endTarget) {
+      const t = cameraTween;
+      t.finalPos.copy(endPos);
+      t.finalTarget.copy(endTarget);
+      const dist = camera.position.distanceTo(endPos);
+      t.smooth = Math.min(0.42, 0.22 + dist * 0.01);
+      t.maxAccel = Math.min(40, Math.max(8, dist * 2.5)); // m/s²
+      const nearWall = camera.position.distanceTo(controls.target) < 9 && endPos.distanceTo(endTarget) < 9;
+      if (nearWall && dist > 5) {
+        // sideways along the wall: ease back a little at mid-way so the move reads as a glide, not a slide
+        const midPos = camera.position.clone().lerp(endPos, 0.5);
+        const midTarget = controls.target.clone().lerp(endTarget, 0.5);
+        const back = midPos.clone().sub(midTarget).setY(0).normalize();
+        t.goalPos.copy(midPos).addScaledVector(back, Math.min(5, dist * 0.2));
+        t.goalPos.y += Math.min(1, dist * 0.04);
+        t.goalTarget.copy(midTarget);
+        t.via = true;
+        t.viaDist = camera.position.distanceTo(t.goalPos);
+      } else {
+        t.goalPos.copy(endPos);
+        t.goalTarget.copy(endTarget);
+        t.via = false;
+      }
+      t.active = true;
+    }
+
+    function stepCamera(dt) {
+      const t = cameraTween;
+      if (t.via && camera.position.distanceTo(t.goalPos) < t.viaDist * 0.5) {
+        t.goalPos.copy(t.finalPos);
+        t.goalTarget.copy(t.finalTarget);
+        t.via = false;
+      }
+      // the spring kicks hard at the start of a long move: cap how fast the speed may change so it eases in
+      const limited = (cur, goal, vel) => {
+        const p0 = cur.clone(), v0 = vel.clone();
+        smoothDamp(cur, goal, vel, t.smooth, dt);
+        const dv = vel.clone().sub(v0), maxDv = t.maxAccel * dt;
+        if (dv.length() > maxDv) {
+          vel.copy(v0).add(dv.setLength(maxDv));
+          cur.copy(p0).addScaledVector(vel, dt);
+        }
+      };
+      limited(camera.position, t.goalPos, t.velPos);
+      limited(controls.target, t.goalTarget, t.velTarget);
+      if (!t.via && camera.position.distanceTo(t.goalPos) < 0.015 && controls.target.distanceTo(t.goalTarget) < 0.015 &&
+          t.velPos.lengthSq() < 0.0025 && t.velTarget.lengthSq() < 0.0025) {
+        camera.position.copy(t.goalPos);
+        controls.target.copy(t.goalTarget);
+        stopCamera();
+      }
+    }
+
+    function stopCamera() {
+      cameraTween.active = false;
+      cameraTween.via = false;
+      cameraTween.velPos.set(0, 0, 0);
+      cameraTween.velTarget.set(0, 0, 0);
+    }
+
+    function initRenderer() {
+      const container = document.getElementById("canvas-container");
+
+      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 400);
+      camera.position.copy(DEFAULT_CAM_POS);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      BASE_PIXEL_RATIO = Math.min(window.devicePixelRatio, QUALITY.maxPixelRatio);
+      renderer.setPixelRatio(BASE_PIXEL_RATIO);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFShadowMap;
+      renderer.shadowMap.autoUpdate = false; // the monument does not move: shadows are drawn once
+      // Physically based pipeline: sRGB output + filmic tone mapping
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.64;
+      container.appendChild(renderer.domElement);
+      MAX_ANISO = Math.min(QUALITY.anisotropy, renderer.capabilities.getMaxAnisotropy());
+
+      // OrbitControls with smooth damping and architectural bounds
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.target.copy(DEFAULT_TARGET);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.065;
+      controls.minDistance = 2.4;
+      controls.maxDistance = 30;
+      controls.minPolarAngle = Math.PI / 2 - 0.55;
+      controls.maxPolarAngle = Math.PI / 2 - 0.02; // Prevent camera going underground
+      controls.minAzimuthAngle = -0.7;
+      controls.maxAzimuthAngle = 0.7;
+      controls.enablePan = false;
+      controls.rotateSpeed = 0.75;
+      controls.zoomSpeed = 1.1;
+
+      // Cancel active camera tween if user manually interacts
+      controls.addEventListener("start", () => {
+        stopCamera();
+        markMotion();
+      });
+      controls.addEventListener("change", markMotion);
+      window.addEventListener("resize", markMotion);
+    }
+
+    /**
+     * Mediterranean sky dome + matching image-based lighting (the stone picks up soft sky light
+     * and warm ground bounce, which is what makes limestone read as real).
+     */
+    // light falling on the painted plaza besides the sun (sky and ground bounce), tuned to the old floor
+    const GROUND_AMBIENT = new THREE.Color(0.30, 0.31, 0.33);
+
+    function buildSky(sunDir) {
+      const zenith = srgb("#6d9ccf"), horizon = srgb("#e7e1d7"), sunCol = srgb("#fff1d6");
+      // paintGround: the plaza is drawn here, in the background, instead of as a 400 m floor mesh.
+      // Each pixel below the horizon finds where its line of sight meets the ground (y = 0) and shows
+      // the paving stone there, lit by the sun and faded into the same haze as the scene. No shadows.
+      const make = (radius, sunDisc, ground, gain, paintGround = false) => {
+        const mat = new THREE.ShaderMaterial({
+          uniforms: {
+            sunDir: { value: sunDir }, zenith: { value: zenith }, horizon: { value: horizon },
+            ground: { value: ground }, sunCol: { value: sunCol }, sunDisc: { value: sunDisc }, gain: { value: gain },
+            paintGround: { value: paintGround ? 1 : 0 },
+            groundMap: { value: STONE_LIB.wall.map },
+            groundTint: { value: srgb("#e2d9ca") },
+            groundSun: { value: srgb("#fff0d8").multiplyScalar(2.6 * Math.max(sunDir.y, 0)) },
+            groundAmbient: { value: GROUND_AMBIENT },
+            fogDensity: { value: 0.0095 }
+          },
+          vertexShader: `varying vec3 vDir; varying vec3 vWorld;
+            void main() { vDir = position; vWorld = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+          fragmentShader: `uniform vec3 sunDir; uniform vec3 zenith; uniform vec3 horizon; uniform vec3 ground; uniform vec3 sunCol; uniform float sunDisc; uniform float gain;
+            uniform float paintGround; uniform sampler2D groundMap; uniform vec3 groundTint; uniform vec3 groundSun; uniform vec3 groundAmbient; uniform float fogDensity;
+            varying vec3 vDir; varying vec3 vWorld;
+            void main() {
+              vec3 d = normalize(vDir);
+              vec3 col = mix(horizon, zenith, pow(max(d.y, 0.0), 0.5));
+              col = mix(col, ground, smoothstep(0.0, -0.1, d.y));
+              float s = max(dot(d, sunDir), 0.0);
+              col += sunCol * (pow(s, 6.0) * 0.16 + pow(s, 48.0) * 0.4);
+              col += sunCol * smoothstep(0.99955, 0.99975, s) * sunDisc;
+              col *= gain;
+              if (paintGround > 0.5) {
+                vec3 ray = normalize(vWorld - cameraPosition);
+                // sampled outside the branch so texture filtering has valid derivatives
+                float t = min(cameraPosition.y / max(-ray.y, 1e-4), 600.0);
+                vec3 P = cameraPosition + ray * t;
+                vec3 alb = texture2D(groundMap, vec2(P.x, -P.z) / vec2(4.0, 2.0)).rgb;
+                alb = pow(alb, vec3(2.2)) * groundTint;
+                vec3 lit = alb * (groundSun + groundAmbient);
+                float f = 1.0 - exp(-pow(fogDensity * t, 2.0));
+                if (ray.y < 0.0) col = mix(lit, horizon, f);
+              }
+              gl_FragColor = vec4(col, 1.0);
+              #include <tonemapping_fragment>
+              #include <encodings_fragment>
+            }`,
+          side: THREE.BackSide, depthWrite: false, fog: false
+        });
+        const m = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 24), mat);
+        m.frustumCulled = false;
+        m.renderOrder = -10;
+        return m;
+      };
+      const sky = make(150, 20.0, horizon, 1.45, true);
+      const envScene = new THREE.Scene();
+      // sky light is ~1/5 of direct sun on a clear day: keeps the strong sun/shade contrast of real stone
+      envScene.add(make(50, 0.0, srgb("#a89a84"), 0.42));
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envMap = pmrem.fromScene(envScene, 0.03).texture;
+      pmrem.dispose();
+      return { sky, envMap, horizon };
+    }
+
+    function initScene() {
+      scene = new THREE.Scene();
+      const sunDir = new THREE.Vector3(16, 26, 22).normalize();
+      const { sky, envMap, horizon } = buildSky(sunDir);
+      scene.add(sky);
+      scene.environment = envMap;
+      scene.fog = new THREE.FogExp2(horizon, 0.0095);
+
+      // Soft sky fill (most ambient light now comes from the environment map)
+      const hemiLight = new THREE.HemisphereLight(srgb("#e4eef8"), srgb("#a8957a"), 0.1);
+      hemiLight.position.set(0, 30, 0);
+      scene.add(hemiLight);
+
+      const sunLight = new THREE.DirectionalLight(srgb("#fff0d8"), 2.6);
+      sunLight.position.copy(sunDir).multiplyScalar(39.5);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.width = QUALITY.shadowMap;
+      sunLight.shadow.mapSize.height = QUALITY.shadowMap;
+      sunLight.shadow.camera.near = 2;
+      sunLight.shadow.camera.far = 80;
+      const d = 22;
+      sunLight.shadow.camera.left = -d;
+      sunLight.shadow.camera.right = d;
+      sunLight.shadow.camera.top = d;
+      sunLight.shadow.camera.bottom = -d;
+      sunLight.shadow.bias = -0.0004;
+      sunLight.shadow.normalBias = 0.025;
+      sunLight.shadow.radius = 2;
+      scene.add(sunLight);
+
+      // Soft warm fill light inside the central arch
+      const archGlow = new THREE.PointLight(srgb("#ffdf9e"), 0.4, 9, 2);
+      archGlow.position.set(0, 4.4, 1.4);
+      scene.add(archGlow);
+
+      buildMonumentArchitecture();
+    }
+
+    function buildMonumentArchitecture() {
+      // Coursed ashlar limestone (walls) and finely dressed monolithic limestone (trim, steps, columns)
+      const stoneMat = addWeathering(stoneMaterial(STONE_LIB.wall), { damp: 0.55, streak: 0.14 });
+      const trimStoneMat = addWeathering(stoneMaterial(STONE_LIB.trim), { damp: 0.45, streak: 0.09 });
+
+      const zelligeMat = new THREE.MeshStandardMaterial({
+        map: ZELLIGE_SET.map,
+        normalMap: ZELLIGE_SET.normalMap,
+        aoMap: ZELLIGE_SET.ormMap,
+        roughnessMap: ZELLIGE_SET.ormMap,
+        roughness: 1,
+        metalness: 0
+      });
+
+      const monumentGroup = new THREE.Group();
+      scene.add(monumentGroup);
+
+      // -----------------------------------------------------------------------
+      // A. PAVED STONE PLAZA & SEMI-CIRCULAR 3-STEP FORECOURT
+      // -----------------------------------------------------------------------
+      // The plaza itself is painted by the sky background (see buildSky): no floor mesh.
+
+      // 3-Step Semi-Circular Forecourt leading up to the monument
+      const stepRadii = [9.8, 8.8, 7.8];
+      const stepHeight = 0.22;
+      stepRadii.forEach((radius, idx) => {
+        const stepGeo = new THREE.CylinderGeometry(radius, radius + 0.08, stepHeight, 48, 1, false, -Math.PI / 2, Math.PI);
+        const stepMesh = new THREE.Mesh(stepGeo, trimStoneMat);
+        stepMesh.position.set(0, stepHeight / 2 + idx * stepHeight, 1.2);
+        stepMesh.receiveShadow = true;
+        stepMesh.castShadow = true;
+        monumentGroup.add(stepMesh);
+      });
+
+      // Elevated Stone Plinth Base under the Monument Walls
+      const baseY = 3 * stepHeight; // 0.66
+      const centerPlinth = new THREE.Mesh(new THREE.BoxGeometry(8.2, baseY, 3.0), trimStoneMat);
+      centerPlinth.position.set(0, baseY / 2, 0.2);
+      centerPlinth.receiveShadow = true;
+      monumentGroup.add(centerPlinth);
+
+      // -----------------------------------------------------------------------
+      // B. CENTRAL ARCHED PAVILION + PEDIMENT + CRESCENT & STAR EMBLEM
+      // -----------------------------------------------------------------------
+      const centerGroup = new THREE.Group();
+      centerGroup.position.set(0, baseY, 0);
+      monumentGroup.add(centerGroup);
+
+      // Back wall behind the arch
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(7.6, 8.8, 0.9), stoneMat);
+      backWall.position.set(0, 4.4, -0.55);
+      backWall.castShadow = true;
+      backWall.receiveShadow = true;
+      centerGroup.add(backWall);
+
+      // Side piers framing the central arch
+      [-2.85, 2.85].forEach(xPos => {
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(1.9, 6.4, 1.4), stoneMat);
+        pier.position.set(xPos, 3.2, 0.15);
+        pier.castShadow = true;
+        pier.receiveShadow = true;
+        centerGroup.add(pier);
+
+        // Decorative Classical/Andalusian Columns flanking the niche
+        const colShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.27, 4.9, 24), trimStoneMat);
+        colShaft.position.set(xPos > 0 ? 1.88 : -1.88, 2.75, 0.72);
+        colShaft.castShadow = true;
+        centerGroup.add(colShaft);
+
+        const colBase = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.36, 0.68), trimStoneMat);
+        colBase.position.set(xPos > 0 ? 1.88 : -1.88, 0.18, 0.72);
+        centerGroup.add(colBase);
+
+        const colCap = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.34, 0.72), trimStoneMat);
+        colCap.position.set(xPos > 0 ? 1.88 : -1.88, 5.3, 0.72);
+        centerGroup.add(colCap);
+      });
+
+      // Arch Spandrel (Extruded wall with semicircular arch cutout)
+      const archShape = new THREE.Shape();
+      archShape.moveTo(-2.0, 4.8);
+      archShape.lineTo(2.0, 4.8);
+      archShape.lineTo(2.0, 6.4);
+      archShape.lineTo(-2.0, 6.4);
+      archShape.closePath();
+
+      const holePath = new THREE.Path();
+      holePath.absarc(0, 4.75, 1.78, 0, Math.PI, false);
+      archShape.holes.push(holePath);
+
+      const archExtrude = new THREE.ExtrudeGeometry(archShape, { depth: 1.1, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04 });
+      const archHeaderMesh = new THREE.Mesh(archExtrude, stoneMat);
+      archHeaderMesh.position.set(0, 0, -0.35);
+      archHeaderMesh.castShadow = true;
+      centerGroup.add(archHeaderMesh);
+
+      // Decorative Archivolts (Concentric carved rings around the arch)
+      const archRing = new THREE.Mesh(
+        new THREE.TorusGeometry(1.82, 0.13, 16, 48, Math.PI),
+        trimStoneMat
+      );
+      archRing.position.set(0, 4.75, 0.78);
+      centerGroup.add(archRing);
+
+      // Upper Inscribed Entablature Panel ("جدار الشهداء / MUR DES MARTYRS 2010 - 2011" + Demo Notice)
+      const entablatureBox = new THREE.Mesh(new THREE.BoxGeometry(8.0, 2.7, 1.55), stoneMat);
+      entablatureBox.position.set(0, 7.75, 0.2);
+      entablatureBox.castShadow = true;
+      centerGroup.add(entablatureBox);
+
+      const headerPlaqueMat = new THREE.MeshStandardMaterial({
+        map: PEDIMENT_SET.map,
+        normalMap: PEDIMENT_SET.normalMap,
+        aoMap: PEDIMENT_SET.ormMap,
+        roughnessMap: PEDIMENT_SET.ormMap,
+        roughness: 1,
+        metalness: 0
+      });
+      const headerGeo = new THREE.PlaneGeometry(7.5, 2.45);
+      headerGeo.setAttribute("uv2", headerGeo.attributes.uv);
+      const headerPlaque = new THREE.Mesh(headerGeo, headerPlaqueMat);
+      headerPlaque.position.set(0, 7.75, 0.99);
+      headerPlaque.receiveShadow = true;
+      centerGroup.add(headerPlaque);
+      TITLE_PLAQUE = headerPlaque;
+      centerGroup.userData.view = "title";
+      CLICK_ROOTS.push(centerGroup);
+
+      // Cornice Molding above Entablature
+      const cornice = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.34, 1.85), trimStoneMat);
+      cornice.position.set(0, 9.25, 0.28);
+      cornice.castShadow = true;
+      centerGroup.add(cornice);
+
+      // Arched Pediment Crown on Top
+      const pedShape = new THREE.Shape();
+      pedShape.moveTo(-3.9, 0);
+      pedShape.lineTo(3.9, 0);
+      pedShape.absarc(0, -1.9, 4.34, 0.45, Math.PI - 0.45, false);
+      pedShape.closePath();
+
+      const pedGeo = new THREE.ExtrudeGeometry(pedShape, {
+        depth: 1.25,
+        bevelEnabled: true,
+        bevelThickness: 0.06,
+        bevelSize: 0.06
+      });
+      const pedimentMesh = new THREE.Mesh(pedGeo, stoneMat);
+      pedimentMesh.position.set(0, 9.42, -0.35);
+      pedimentMesh.castShadow = true;
+      centerGroup.add(pedimentMesh);
+
+      // Carved Tunisian Crescent & Star Medallion in the Pediment
+      buildCrescentAndStarMedallion(centerGroup, trimStoneMat);
+
+      // -----------------------------------------------------------------------
+      // C. CENTRAL NICHE: LARGE TUNISIAN FLAG
+      // -----------------------------------------------------------------------
+      buildNicheFlag(centerGroup);
+
+      // -----------------------------------------------------------------------
+      // D. TWO ANGLED WINGS WITH ZELLIGE FRIEZE & 8 ENGRAVED STONE STELES (109 NAMES)
+      // -----------------------------------------------------------------------
+      buildMonumentWingsAndSteles(monumentGroup, baseY, stoneMat, trimStoneMat, zelligeMat);
+
+      // -----------------------------------------------------------------------
+      // E. FORECOURT BALUSTRADES & TERRACOTTA PLANTERS WITH BLOOMING JASMINE
+      // -----------------------------------------------------------------------
+      buildBalustrades(monumentGroup, baseY, trimStoneMat);
+
+      // F. Real-world texture scale on every stone surface (no stretching, continuous courses)
+      const stoneMats = new Set([stoneMat, trimStoneMat]);
+      scene.updateMatrixWorld(true);
+      monumentGroup.traverse(o => {
+        if (o.isMesh && stoneMats.has(o.material)) applyStoneUV(o);
+      });
+    }
+
+    /**
+     * Sculpted Crescent & Star Medallion atop the central pediment
+     */
+    function buildCrescentAndStarMedallion(parentGroup, trimMat) {
+      const emblemGroup = new THREE.Group();
+      emblemGroup.position.set(0, 10.62, 0.96);
+      parentGroup.add(emblemGroup);
+
+      // Circular carved stone medallion disk
+      const disk = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 0.14, 36), trimMat);
+      disk.rotation.x = Math.PI / 2;
+      emblemGroup.add(disk);
+
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.05, 12, 36), trimMat);
+      ring.position.z = 0.07;
+      emblemGroup.add(ring);
+
+      // Carved Crescent using Shape + circular cutout
+      const crescentShape = new THREE.Shape();
+      crescentShape.absarc(0, 0, 0.48, 0.55, Math.PI * 2 - 0.55, false);
+      crescentShape.absarc(0.14, 0, 0.37, Math.PI * 2 - 0.68, 0.68, true);
+
+      const reliefMat = new THREE.MeshStandardMaterial({
+        color: srgb("#f4ead8"),
+        roughness: 0.62,
+        metalness: 0.06
+      });
+
+      const crescentMesh = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(crescentShape, { depth: 0.08, bevelEnabled: true, bevelSize: 0.015, bevelThickness: 0.015 }),
+        reliefMat
+      );
+      crescentMesh.position.set(-0.04, 0, 0.07);
+      emblemGroup.add(crescentMesh);
+
+      // 5-Pointed Star inside Crescent
+      const starShape = new THREE.Shape();
+      const spikes = 5;
+      const outerR = 0.19;
+      const innerR = 0.08;
+      for (let i = 0; i < spikes * 2; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const angle = (i * Math.PI) / spikes - Math.PI / 2 + Math.PI / 10;
+        const sx = Math.cos(angle) * r;
+        const sy = Math.sin(angle) * r;
+        if (i === 0) starShape.moveTo(sx, sy);
+        else starShape.lineTo(sx, sy);
+      }
+      starShape.closePath();
+
+      const starMesh = new THREE.Mesh(
+        new THREE.ExtrudeGeometry(starShape, { depth: 0.08, bevelEnabled: true, bevelSize: 0.01, bevelThickness: 0.01 }),
+        reliefMat
+      );
+      starMesh.position.set(0.21, 0, 0.07);
+      emblemGroup.add(starMesh);
+    }
+
+    /**
+     * Central niche: a large Tunisian flag hanging from a brass rod, filling the opening.
+     */
+    function buildNicheFlag(parentGroup) {
+      const nicheGroup = new THREE.Group();
+      nicheGroup.position.set(0, 0, 0.05);
+      parentGroup.add(nicheGroup);
+      buildTunisianFlag(nicheGroup);
+    }
+
+    /**
+     * Flag of Tunisia to the official construction (law 99-56, 1999), drawn in its vertical form
+     * (the horizontal flag turned 90° clockwise), so a 2:3 banner fills the tall niche:
+     * white disc Ø L/3, red crescent (outer Ø L/4, inner Ø L/5), star Ø 15% L set L/30 from the disc centre.
+     */
+    function createTunisianFlagTexture() {
+      const L = 1536, Wd = 1024;               // horizontal design, length x width
+      const c = document.createElement("canvas");
+      c.width = Wd; c.height = L;              // portrait canvas (vertical flag)
+      const ctx = c.getContext("2d");
+      const RED = "#e70013";
+      ctx.fillStyle = RED;
+      ctx.fillRect(0, 0, Wd, L);
+      ctx.save();
+      ctx.translate(Wd / 2, L / 2);
+      ctx.rotate(Math.PI / 2);                 // hoist side ends up at the top
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(0, 0, L / 6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = RED;
+      ctx.beginPath(); ctx.arc(0, 0, L / 8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(L / 33, 0, L / 10, 0, Math.PI * 2); ctx.fill();
+      const sx = L / 30, R = 0.075 * L, r = R * 0.382;
+      ctx.fillStyle = RED;
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++) {
+        const a = Math.PI + (k * Math.PI) / 5;   // one point toward the crescent
+        const rad = k % 2 === 0 ? R : r;
+        const x = sx + Math.cos(a) * rad, y = Math.sin(a) * rad;
+        k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+
+      // woven-fabric grain so the cloth doesn't read as plastic
+      const img = ctx.getImageData(0, 0, Wd, L), d = img.data;
+      const rand = StoneGen.mulberry32(7);
+      for (let y = 0; y < L; y++) {
+        for (let x = 0; x < Wd; x++) {
+          const o = (y * Wd + x) * 4;
+          const n = (((x >> 1) + (y >> 1)) & 1 ? 0.985 : 1.0) * (0.985 + rand() * 0.03);
+          d[o] *= n; d[o + 1] *= n; d[o + 2] *= n;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+      return canvasTex(c, { srgbColor: true });
+    }
+
+    // Hanging flag cloth, animated every frame (soft folds + slow sway)
+    const flagCloth = { mesh: null, base: null, width: 0, height: 0 };
+
+    function buildTunisianFlag(parent) {
+      const fw = 3.1, fh = 4.65;               // 2:3, fills the niche opening
+      const topY = 4.72, z = 0.12;
+
+      // Polished brass hanging rod with finials, just under the arch lintel
+      const brass = new THREE.MeshStandardMaterial({ color: srgb("#d8b46a"), metalness: 1, roughness: 0.28 });
+      const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, fw + 0.5, 20), brass);
+      rod.rotation.z = Math.PI / 2;
+      rod.position.set(0, topY + 0.03, z);
+      rod.castShadow = true;
+      parent.add(rod);
+      [-1, 1].forEach(s => {
+        const fin = new THREE.Mesh(new THREE.SphereGeometry(0.055, 20, 14), brass);
+        fin.position.set(s * (fw / 2 + 0.27), topY + 0.03, z);
+        parent.add(fin);
+      });
+
+      const geo = new THREE.PlaneGeometry(fw, fh, 48, 72);
+      geo.translate(0, -fh / 2, 0);            // top edge at y = 0 (hangs from the rod)
+      const flagMat = new THREE.MeshStandardMaterial({
+        map: createTunisianFlagTexture(),
+        roughness: 0.8,
+        metalness: 0,
+        side: THREE.DoubleSide
+      });
+      const flag = new THREE.Mesh(geo, flagMat);
+      flag.position.set(0, topY, z);
+      flag.castShadow = true;
+      flag.receiveShadow = true;
+      parent.add(flag);
+
+      flagCloth.mesh = flag;
+      flagCloth.base = Float32Array.from(geo.attributes.position.array);
+      flagCloth.width = fw;
+      flagCloth.height = fh;
+      updateFlagCloth(0);
+    }
+
+    function updateFlagCloth(t) {
+      if (!flagCloth.mesh) return;
+      const pos = flagCloth.mesh.geometry.attributes.position;
+      const b = flagCloth.base, a = pos.array;
+      for (let i = 0; i < pos.count; i++) {
+        const x = b[i * 3], y = b[i * 3 + 1];
+        const v = -y / flagCloth.height;          // 0 at the rod, 1 at the hem
+        const hang = 0.25 + 0.75 * v;
+        const folds = Math.sin(x * 6.2 + 0.7) * 0.035 + Math.sin(x * 11.3 + 2.1) * 0.012;
+        const sway = Math.sin(t * 0.9 + x * 1.2) * 0.04 * v + Math.sin(t * 1.7 - y * 2.4 + x * 2.0) * 0.018 * v;
+        a[i * 3] = x * (1 - 0.012 * hang * (1 + Math.sin(x * 6.2 + 0.7)));
+        a[i * 3 + 1] = y;
+        a[i * 3 + 2] = folds * hang + sway;
+      }
+      pos.needsUpdate = true;
+      flagCloth.mesh.geometry.computeVertexNormals();
+    }
+
+    function buildMonumentWingsAndSteles(monumentGroup, baseY, stoneMat, trimStoneMat, zelligeMat) {
+      const wingWidth = 10.6;
+      const wingHeight = 7.4;
+      const wingAngle = 0.24; // Subtle welcoming angle (~13.7 deg) creating depth
+
+      [-1, 1].forEach(side => {
+        const wingGroup = new THREE.Group();
+        // Position wings flush beside the central pavilion
+        const centerX = side * (4.0 + (wingWidth / 2) * Math.cos(wingAngle) - 0.2);
+        const centerZ = 0.1 + (wingWidth / 2) * Math.sin(wingAngle);
+        wingGroup.position.set(centerX, baseY, centerZ);
+        wingGroup.rotation.y = -side * wingAngle;
+        monumentGroup.add(wingGroup);
+        wingGroup.userData.view = side === -1 ? "left" : "right";
+        CLICK_ROOTS.push(wingGroup);
+
+        // Wing Plinth
+        const wingPlinth = new THREE.Mesh(new THREE.BoxGeometry(wingWidth + 0.4, baseY, 1.5), trimStoneMat);
+        wingPlinth.position.set(0, -baseY / 2, 0.1);
+        wingPlinth.receiveShadow = true;
+        wingGroup.add(wingPlinth);
+
+        // Main Wing Limestone Wall
+        const wingWall = new THREE.Mesh(new THREE.BoxGeometry(wingWidth, wingHeight, 1.15), stoneMat);
+        wingWall.position.set(0, wingHeight / 2, 0);
+        wingWall.castShadow = true;
+        wingWall.receiveShadow = true;
+        wingGroup.add(wingWall);
+
+        // Blue & Ochre Tunisian Zellige Tile Frieze along the top of the wing
+        const friezeHeight = 0.62;
+        const friezeGeo = new THREE.PlaneGeometry(wingWidth - 0.3, friezeHeight);
+        friezeGeo.setAttribute("uv2", friezeGeo.attributes.uv);
+        // keep the tiles square: repeat the pattern along the frieze instead of stretching it
+        const zRepeat = Math.max(1, Math.round((wingWidth - 0.3) / (ZELLIGE_SET.aspect * friezeHeight)));
+        [ZELLIGE_SET.map, ZELLIGE_SET.normalMap, ZELLIGE_SET.ormMap].forEach(t => t.repeat.set(zRepeat, 1));
+        const friezeMesh = new THREE.Mesh(friezeGeo, zelligeMat);
+        friezeMesh.receiveShadow = true;
+        friezeMesh.position.set(0, wingHeight - 0.58, 0.59);
+        wingGroup.add(friezeMesh);
+
+        // Top Cornice Molding above the Zellige frieze
+        const wingCornice = new THREE.Mesh(new THREE.BoxGeometry(wingWidth + 0.35, 0.32, 1.45), trimStoneMat);
+        wingCornice.position.set(0, wingHeight + 0.16, 0.08);
+        wingCornice.castShadow = true;
+        wingGroup.add(wingCornice);
+
+        // Outer Corner Pilaster
+        const outerPilaster = new THREE.Mesh(new THREE.BoxGeometry(0.65, wingHeight + 0.2, 1.35), trimStoneMat);
+        outerPilaster.position.set(side * (wingWidth / 2), wingHeight / 2, 0.05);
+        outerPilaster.castShadow = true;
+        wingGroup.add(outerPilaster);
+
+        // Mount the 4 Stone Steles on this Wing (Left: 0..3, Right: 4..7)
+        const wingSteles = STELE_DEFINITIONS.filter(s => s.wing === (side === -1 ? "left" : "right"));
+        const steleWidth = 2.22;
+        const steleHeight = 5.05;
+        const spacing = 2.46;
+        const startX = -((wingSteles.length - 1) * spacing) / 2;
+
+        wingSteles.forEach((steleDef, localIdx) => {
+          const steleX = startX + localIdx * spacing;
+          const steleY = 3.25;
+
+          // Raised Stone Slab Frame
+          const slabGeo = new THREE.BoxGeometry(steleWidth + 0.1, steleHeight + 0.1, 0.12);
+          const slabMesh = new THREE.Mesh(slabGeo, trimStoneMat);
+          slabMesh.position.set(steleX, steleY, 0.61);
+          slabMesh.castShadow = true;
+          slabMesh.receiveShadow = true;
+          wingGroup.add(slabMesh);
+
+          // Honed limestone face with V-cut engraved names (albedo + normal + AO/roughness/metal maps)
+          const surf = STELE_SURFACES[steleDef.index];
+          const steleMat = new THREE.MeshStandardMaterial({
+            map: surf.map,
+            normalMap: surf.normalMap,
+            aoMap: surf.ormMap,
+            roughnessMap: surf.ormMap,
+            metalnessMap: surf.ormMap,
+            roughness: 1,
+            metalness: 1
+          });
+
+          const faceGeo = new THREE.PlaneGeometry(steleWidth, steleHeight);
+          faceGeo.setAttribute("uv2", faceGeo.attributes.uv);
+          const faceMesh = new THREE.Mesh(faceGeo, steleMat);
+          faceMesh.position.set(steleX, steleY, 0.675);
+          faceMesh.receiveShadow = true;
+          wingGroup.add(faceMesh);
+
+          // Compute World Position & Normal for smooth camera focusing
+          wingGroup.updateMatrixWorld(true);
+          const worldPos = new THREE.Vector3();
+          faceMesh.getWorldPosition(worldPos);
+
+          const normalDir = new THREE.Vector3(0, 0, 1).applyQuaternion(
+            faceMesh.getWorldQuaternion(new THREE.Quaternion())
+          ).normalize();
+
+          steleMeshes[steleDef.index] = {
+            mesh: faceMesh,
+            surf,
+            def: steleDef,
+            worldPos,
+            normalDir,
+            height: steleHeight
+          };
+        });
+      });
+    }
+
+    /**
+     * Classical Stone Balustrades framing the forecourt
+     */
+    function buildBalustrades(monumentGroup, baseY, trimStoneMat) {
+      // Low Stone Balustrades framing left & right foreground wings
+      [-1, 1].forEach(side => {
+        const railGroup = new THREE.Group();
+        railGroup.position.set(side * 9.6, 0, 2.85);
+        railGroup.rotation.y = -side * 0.24;
+        monumentGroup.add(railGroup);
+
+        const bottomRail = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.22, 0.45), trimStoneMat);
+        bottomRail.position.y = 0.11;
+        bottomRail.castShadow = true;
+        railGroup.add(bottomRail);
+
+        const topRail = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.2, 0.48), trimStoneMat);
+        topRail.position.y = 1.05;
+        topRail.castShadow = true;
+        railGroup.add(topRail);
+
+        // Turned stone balusters
+        const balusterPts = [
+          new THREE.Vector2(0.11, 0),
+          new THREE.Vector2(0.07, 0.2),
+          new THREE.Vector2(0.13, 0.42),
+          new THREE.Vector2(0.06, 0.66),
+          new THREE.Vector2(0.11, 0.75)
+        ];
+        const balusterGeo = new THREE.LatheGeometry(balusterPts, 14);
+
+        for (let bx = -3.6; bx <= 3.6; bx += 0.6) {
+          const bal = new THREE.Mesh(balusterGeo, trimStoneMat);
+          bal.position.set(bx, 0.22, 0);
+          bal.castShadow = true;
+          railGroup.add(bal);
+        }
+      });
+    }
+
+
+    // =========================================================================
+    // 4. LIVE SEARCH, HIGHLIGHTING & CAMERA NAVIGATION LOGIC
+    // =========================================================================
+
+    function normalizeArabicLatin(str) {
+      return str
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[\u064B-\u065F]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .trim();
+    }
+
+    /**
+     * Re-renders only the affected stele textures when search highlights change
+     */
+    function updateSteleHighlights(highlightedIds) {
+      STELE_DEFINITIONS.forEach(def => {
+        const steleObj = steleMeshes[def.index];
+        if (!steleObj) return;
+
+        // Check if this stele contains any highlighted ID or had one previously
+        const relevantIds = new Set();
+        highlightedIds.forEach(id => {
+          if (id >= def.startId && id <= def.endId) relevantIds.add(id);
+        });
+
+        const prevKey = steleObj.highlightKey || "";
+        const nextKey = [...relevantIds].sort().join(",");
+        if (prevKey === nextKey) return;
+
+        steleObj.highlightKey = nextKey;
+        paintSteleHighlight(steleObj.surf, relevantIds);
+      });
+    }
+
+    // ---- Name navigation: one current name, reached by arrows, list, search or a click on the stone ----
+    let currentIdx = -1; // index into MEMORIAL_ENTRIES; -1 = whole monument
+
+    function steleOf(entry) {
+      return STELE_DEFINITIONS.find(s => entry.id >= s.startId && entry.id <= s.endId);
+    }
+
+    /** Camera point straight in front of the carved row of `entry` */
+    function entryView(entry) {
+      const def = steleOf(entry);
+      const st = def && steleMeshes[def.index];
+      if (!st) return null;
+      const row = st.surf.layout.rows.find(r => r.person.id === entry.id);
+      const centerPx = row ? row.y + row.rowH * 0.55 : STELE_H / 2;
+      const target = st.worldPos.clone();
+      target.y += (0.5 - centerPx / STELE_H) * st.height;
+      // close enough to read, far enough that the stele's full width fits on narrow screens
+      const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const fitWidth = 1.3 / (halfH * camera.aspect);
+      const pos = target.clone().addScaledVector(st.normalDir, Math.max(3.4, fitWidth));
+      pos.y += 0.15;
+      return { pos, target };
+    }
+
+    // ---------- Framed views: a whole wing, or the title panel ----------
+    let currentView = null; // null | "left" | "right" | "title"
+
+    /** Camera point straight in front of `center`, far enough to show width × height (metres) */
+    function frameView(center, normal, width, height) {
+      const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+      const hudPx = 150; // search box + name bar cover about this many pixels of the height
+      const room = Math.max(0.6, 1 - hudPx / window.innerHeight);
+      const dist = Math.min(29, Math.max(height / 2 / (tanV * room), width / 2 / (tanV * camera.aspect)) * 1.06);
+      center = center.clone();
+      center.y -= dist * tanV * (40 / window.innerHeight); // the name bar is taller than the search box
+      const pos = center.clone().addScaledVector(normal, dist);
+      pos.y += dist * 0.05; // the controls keep the camera slightly above what it looks at
+      return { pos, target: center.clone() };
+    }
+
+    function wingSteles(wing) {
+      return STELE_DEFINITIONS.filter(d => d.wing === wing).map(d => steleMeshes[d.index]).filter(Boolean);
+    }
+
+    function viewFor(name) {
+      if (name === "title") {
+        if (!TITLE_PLAQUE) return null;
+        const c = TITLE_PLAQUE.getWorldPosition(new THREE.Vector3());
+        const n = new THREE.Vector3(0, 0, 1).applyQuaternion(TITLE_PLAQUE.getWorldQuaternion(new THREE.Quaternion()));
+        return frameView(c, n, 8.1, 3.0);
+      }
+      const sts = wingSteles(name);
+      if (!sts.length) return null;
+      const c = new THREE.Vector3();
+      sts.forEach(s => c.add(s.worldPos));
+      c.divideScalar(sts.length);
+      c.y += 0.45; // include the zellige frieze above the stones
+      const span = sts[0].worldPos.distanceTo(sts[sts.length - 1].worldPos);
+      return frameView(c, sts[0].normalDir, span + 2.22 + 0.7, 7.0);
+    }
+
+    function showView(name) {
+      const v = viewFor(name);
+      if (!v) return;
+      currentIdx = -1;
+      currentView = name;
+      tweenTo(v.pos, v.target);
+      updateSteleHighlights(new Set());
+      renderCard();
+    }
+
+    /** Index in MEMORIAL_ENTRIES of the first name carved on a wing */
+    function firstIdxOfWing(wing) {
+      const def = STELE_DEFINITIONS.find(d => d.wing === wing);
+      return MEMORIAL_ENTRIES.findIndex(e => e.id === def.startId);
+    }
+
+    /** Previous / next: from a wing view, start at that wing's first name */
+    function step(dir) {
+      if (currentIdx < 0 && (currentView === "left" || currentView === "right")) {
+        const first = firstIdxOfWing(currentView);
+        goTo(dir > 0 ? first : first - 1);
+      } else {
+        goTo(currentIdx + dir);
+      }
+    }
+
+    // ---------- Links to each name's record in the register (/m/ATH-xxxx) ----------
+    const LANG = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+    const LOCALE = ["ar", "fr", "en"].includes(LANG) ? LANG : "";
+    const RECORD_IDS = new Map(); // "arabic name|yyyy-mm-dd" → public id
+    const MONTHS = { "décembre": "12", "janvier": "01", "février": "02" };
+
+    function entryKey(e) {
+      const [d, m, y] = e.date.split(" ");
+      return `${e.ar}|${y}-${MONTHS[m] || "00"}-${d.padStart(2, "0")}`;
+    }
+
+    /** Reads the register once; a name without a match links to a register search instead. */
+    async function loadRecordIds() {
+      try {
+        for (let page = 1; page <= 30; page++) {
+          const r = await fetch(`/api/v1/martyrs?page_size=100&page=${page}`, { headers: { accept: "application/json" } });
+          if (!r.ok) break;
+          const j = await r.json();
+          (j.data || []).forEach(m => {
+            if (m.name && m.name.ar && m.death_date) RECORD_IDS.set(`${m.name.ar}|${m.death_date}`, m.id);
+          });
+          if (!j.meta || page >= j.meta.pages) break;
+        }
+      } catch (err) {
+        console.warn("Register not reachable; names link to a register search.", err);
+      }
+      renderCard();
+    }
+
+    function recordUrl(e) {
+      const id = RECORD_IDS.get(entryKey(e));
+      if (id) return `${LOCALE ? "/" + LOCALE : ""}/m/${encodeURIComponent(id)}`;
+      return `/${LOCALE || "ar"}/martyrs?q=${encodeURIComponent(e.ar)}`;
+    }
+
+    // Coming back from a record (browser Back) lands on the same name.
+    const RETURN_KEY = "athar-wall-return";
+    function rememberReturn() {
+      try { sessionStorage.setItem(RETURN_KEY, JSON.stringify({ idx: currentIdx, t: Date.now() })); } catch {}
+    }
+    function takeReturn() {
+      try {
+        const v = JSON.parse(sessionStorage.getItem(RETURN_KEY) || "null");
+        sessionStorage.removeItem(RETURN_KEY);
+        if (v && Date.now() - v.t < 30 * 60 * 1000 && v.idx >= 0 && v.idx < MEMORIAL_ENTRIES.length) return v.idx;
+      } catch {}
+      return -1;
+    }
+
+    function openRecord(e) {
+      rememberReturn();
+      (window.top || window).location.assign(recordUrl(e));
+    }
+
+    function tweenTo(pos, target) {
+      markMotion();
+      if (REDUCED_MOTION) {
+        camera.position.copy(pos);
+        controls.target.copy(target);
+        stopCamera();
+        return;
+      }
+      focusCameraTo(pos, target);
+    }
+
+    function renderCard() {
+      const e = MEMORIAL_ENTRIES[currentIdx];
+      const set = (id, v) => { document.getElementById(id).textContent = v; };
+      const link = document.getElementById("cardLink");
+      link.hidden = !e;
+      if (e) {
+        link.href = recordUrl(e);
+        link.setAttribute("aria-label", `Voir la fiche de ${e.latin}`);
+      }
+      if (!e && (currentView === "left" || currentView === "right")) {
+        const defs = STELE_DEFINITIONS.filter(d => d.wing === currentView);
+        const first = MEMORIAL_ENTRIES.find(x => x.id === defs[0].startId);
+        const last = MEMORIAL_ENTRIES.find(x => x.id === defs[defs.length - 1].endId);
+        set("cardNumber", "");
+        set("cardAr", currentView === "left" ? "الجناح الأيسر" : "الجناح الأيمن");
+        set("cardLatin", currentView === "left" ? "Aile gauche" : "Aile droite");
+        set("cardDate", `Noms ${first.id} à ${last.id}`);
+      } else if (!e) {
+        set("cardNumber", "");
+        set("cardAr", "جدار الشهداء");
+        set("cardLatin", `Mur des Martyrs · ${MEMORIAL_ENTRIES.length} noms`);
+        set("cardDate", "2010 – 2011");
+      } else {
+        set("cardNumber", `${e.id}`);
+        set("cardAr", e.ar);
+        set("cardLatin", e.latin);
+        set("cardDate", e.date);
+      }
+      document.getElementById("prevBtn").disabled = currentIdx <= 0 && !(currentView === "right");
+      document.getElementById("nextBtn").disabled = currentIdx >= MEMORIAL_ENTRIES.length - 1;
+      document.querySelectorAll("#namesList button").forEach(b => {
+        b.setAttribute("aria-current", String(Number(b.dataset.idx) === currentIdx));
+      });
+    }
+
+    function showWithoutGL() {
+      document.getElementById("canvas-container").remove();
+      document.getElementById("noGlNote").hidden = false;
+      document.getElementById("overviewBtn").hidden = true;
+      document.getElementById("closeListBtn").hidden = true;
+      buildNamesList();
+      renderCard();
+      setListOpen(true);
+      document.getElementById("loader-overlay").classList.add("hidden-loader");
+      const input = document.getElementById("searchInput");
+      input.addEventListener("input", () => {
+        searchMatches = findMatches(input.value);
+        searchSel = 0;
+        renderResults(input.value);
+      });
+      input.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); pickResult(searchSel); } });
+      input.addEventListener("blur", () => renderResults(""));
+      document.getElementById("prevBtn").addEventListener("click", () => goTo(currentIdx - 1));
+      document.getElementById("nextBtn").addEventListener("click", () => goTo(currentIdx + 1));
+      document.getElementById("listBtn").addEventListener("click", () => setListOpen(true));
+      document.getElementById("cardLink").addEventListener("click", rememberReturn);
+    }
+
+    function goTo(idx) {
+      currentIdx = Math.max(-1, Math.min(MEMORIAL_ENTRIES.length - 1, idx));
+      currentView = null;
+      if (!scene) {
+        renderCard();
+        const b = document.querySelector(`#namesList button[data-idx="${currentIdx}"]`);
+        if (b) b.scrollIntoView({ block: "nearest" });
+        return;
+      }
+      const e = MEMORIAL_ENTRIES[currentIdx];
+      if (e) {
+        const v = entryView(e);
+        if (v) tweenTo(v.pos, v.target);
+        updateSteleHighlights(new Set([e.id]));
+      } else {
+        tweenTo(DEFAULT_CAM_POS, DEFAULT_TARGET);
+        updateSteleHighlights(new Set());
+      }
+      renderCard();
+      const cur = document.querySelector(`#namesList button[data-idx="${currentIdx}"]`);
+      if (cur && !document.getElementById("namesPanel").hidden) cur.scrollIntoView({ block: "nearest" });
+    }
+
+    function buildNamesList() {
+      const list = document.getElementById("namesList");
+      let date = null;
+      MEMORIAL_ENTRIES.forEach((e, i) => {
+        if (e.date !== date) {
+          date = e.date;
+          const h = document.createElement("h3");
+          h.textContent = date;
+          list.appendChild(h);
+        }
+        const b = document.createElement("button");
+        b.type = "button";
+        b.dataset.idx = i;
+        b.innerHTML = `<span class="r-num">${e.id}</span><span class="r-ar" dir="rtl" lang="ar"></span><span class="r-latin"></span>`;
+        b.querySelector(".r-ar").textContent = e.ar;
+        b.querySelector(".r-latin").textContent = e.latin;
+        b.addEventListener("click", () => goTo(i));
+        list.appendChild(b);
+      });
+    }
+
+    function setListOpen(open) {
+      document.getElementById("namesPanel").hidden = !open;
+      document.getElementById("listBtn").setAttribute("aria-expanded", String(open));
+      if (open) {
+        const cur = document.querySelector(`#namesList button[data-idx="${Math.max(0, currentIdx)}"]`);
+        if (cur) { cur.scrollIntoView({ block: "center" }); cur.focus({ preventScroll: true }); }
+      }
+    }
+
+    // ---- Search: matches open as a list; Enter or a click goes to the name ----
+    let searchMatches = [];
+    let searchSel = 0;
+
+    function findMatches(query) {
+      const clean = normalizeArabicLatin(query);
+      if (!clean) return [];
+      const num = clean.replace(/^#/, "");
+      if (/^\d+$/.test(num)) return MEMORIAL_ENTRIES.filter(e => String(e.id) === num);
+      return MEMORIAL_ENTRIES.filter(e =>
+        normalizeArabicLatin(e.ar).includes(clean) ||
+        normalizeArabicLatin(e.latin).includes(clean) ||
+        normalizeArabicLatin(e.date).includes(clean)
+      );
+    }
+
+    function renderResults(query) {
+      const ul = document.getElementById("searchResults");
+      const input = document.getElementById("searchInput");
+      ul.innerHTML = "";
+      if (!normalizeArabicLatin(query)) {
+        ul.hidden = true;
+        input.setAttribute("aria-expanded", "false");
+        return;
+      }
+      if (!searchMatches.length) {
+        const li = document.createElement("li");
+        li.className = "r-empty";
+        li.textContent = `Aucun nom trouvé pour « ${query} »`;
+        ul.appendChild(li);
+      }
+      searchMatches.forEach((e, k) => {
+        const li = document.createElement("li");
+        li.id = `res-${e.id}`;
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", String(k === searchSel));
+        li.innerHTML = `<span class="r-num">${e.id}</span><span class="r-ar" dir="rtl" lang="ar"></span><span class="r-latin"></span>`;
+        li.querySelector(".r-ar").textContent = e.ar;
+        li.querySelector(".r-latin").textContent = e.latin;
+        li.addEventListener("mousedown", ev => { ev.preventDefault(); pickResult(k); });
+        ul.appendChild(li);
+      });
+      ul.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+      const sel = searchMatches[searchSel];
+      if (sel) {
+        input.setAttribute("aria-activedescendant", `res-${sel.id}`);
+        document.getElementById(`res-${sel.id}`).scrollIntoView({ block: "nearest" });
+      } else input.removeAttribute("aria-activedescendant");
+    }
+
+    function pickResult(k) {
+      const e = searchMatches[k];
+      if (!e) return;
+      const input = document.getElementById("searchInput");
+      input.value = "";
+      searchMatches = [];
+      renderResults("");
+      input.blur();
+      goTo(MEMORIAL_ENTRIES.indexOf(e));
+    }
+
+    // ---- Click a carved name on a stele to go to it ----
+    function setupStonePicking() {
+      const ray = new THREE.Raycaster();
+      const ndc = new THREE.Vector2();
+      const faces = Object.values(steleMeshes).map(s => s.mesh);
+
+      /** What a click at (x, y) would do: { kind: "view", view } | { kind: "name", entry } | null */
+      function pickAt(x, y) {
+        ndc.set((x / window.innerWidth) * 2 - 1, -(y / window.innerHeight) * 2 + 1);
+        ray.setFromCamera(ndc, camera);
+        const hit = ray.intersectObjects(CLICK_ROOTS, true)[0];
+        if (!hit) return null;
+        let o = hit.object;
+        while (o && !o.userData.view) o = o.parent;
+        const view = o && o.userData.view;
+        if (!view) return null;
+        if (view === "title") return currentView === "title" ? null : { kind: "view", view };
+
+        // Names are picked once the wing is in view (or the camera is already close to it)
+        const cur = MEMORIAL_ENTRIES[currentIdx];
+        const near = currentView === view || (cur && steleOf(cur).wing === view) ||
+          camera.position.distanceTo(hit.point) < 9;
+        if (!near) return { kind: "view", view };
+        if (!faces.includes(hit.object) || !hit.uv) return currentView === view ? null : { kind: "view", view };
+        const st = Object.values(steleMeshes).find(s => s.mesh === hit.object);
+        const py = (1 - hit.uv.y) * STELE_H;
+        const row = st.surf.layout.rows.find(r => py >= r.y - 6 && py <= r.y + r.rowH + 6);
+        return row ? { kind: "name", entry: row.person } : null;
+      }
+
+      let down = null;
+      renderer.domElement.addEventListener("pointerdown", ev => { down = { x: ev.clientX, y: ev.clientY }; });
+      renderer.domElement.addEventListener("pointerup", ev => {
+        if (!down || Math.hypot(ev.clientX - down.x, ev.clientY - down.y) > 6) return;
+        const p = pickAt(ev.clientX, ev.clientY);
+        if (!p) return;
+        if (p.kind === "view") { showView(p.view); return; }
+        const cur = MEMORIAL_ENTRIES[currentIdx];
+        // Second click on the name already in front of the visitor: open its record
+        if (cur && cur.id === p.entry.id && !cameraTween.active) openRecord(cur);
+        else goTo(MEMORIAL_ENTRIES.findIndex(e => e.id === p.entry.id));
+      });
+      renderer.domElement.addEventListener("pointermove", ev => {
+        if (ev.buttons) return;
+        renderer.domElement.style.cursor = pickAt(ev.clientX, ev.clientY) ? "pointer" : "";
+      });
+    }
+
+    // =========================================================================
+    // 5. UI INITIALIZATION & ANIMATION LOOP
+    // =========================================================================
+    function setupUI() {
+      buildNamesList();
+      renderCard();
+      setupStonePicking();
+
+      document.getElementById("prevBtn").addEventListener("click", () => step(-1));
+      document.getElementById("nextBtn").addEventListener("click", () => step(1));
+      document.getElementById("cardLink").addEventListener("click", rememberReturn);
+      document.getElementById("overviewBtn").addEventListener("click", () => goTo(-1));
+      document.getElementById("listBtn").addEventListener("click", () =>
+        setListOpen(document.getElementById("namesPanel").hidden));
+      document.getElementById("closeListBtn").addEventListener("click", () => {
+        setListOpen(false);
+        document.getElementById("listBtn").focus();
+      });
+
+      const input = document.getElementById("searchInput");
+      input.addEventListener("input", () => {
+        searchMatches = findMatches(input.value);
+        searchSel = 0;
+        renderResults(input.value);
+      });
+      input.addEventListener("keydown", ev => {
+        if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+          ev.preventDefault();
+          if (!searchMatches.length) return;
+          searchSel = (searchSel + (ev.key === "ArrowDown" ? 1 : -1) + searchMatches.length) % searchMatches.length;
+          renderResults(input.value);
+        } else if (ev.key === "Enter") {
+          ev.preventDefault();
+          pickResult(searchSel);
+        } else if (ev.key === "Escape") {
+          input.value = "";
+          searchMatches = [];
+          renderResults("");
+        }
+      });
+      input.addEventListener("blur", () => renderResults(""));
+      input.addEventListener("focus", () => { if (input.value) renderResults(input.value); });
+
+      // Keyboard: ← → previous / next name, Home = whole monument, / = search, Esc = close list
+      document.addEventListener("keydown", ev => {
+        if (ev.target === input || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        if (ev.key === "ArrowRight" || ev.key === "ArrowDown") { ev.preventDefault(); step(1); }
+        else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") { ev.preventDefault(); step(-1); }
+        else if (ev.key === "Home") { ev.preventDefault(); goTo(-1); }
+        else if (ev.key === "End") { ev.preventDefault(); goTo(MEMORIAL_ENTRIES.length - 1); }
+        else if (ev.key === "/") { ev.preventDefault(); input.focus(); }
+        else if (ev.key === "Escape" && !document.getElementById("namesPanel").hidden) {
+          setListOpen(false);
+          document.getElementById("listBtn").focus();
+        }
+      });
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+
+    const clock = new THREE.Clock();
+
+    // Frame pacing: every frame while the camera moves, about 20 per second while only the flag waves,
+    // none while still if the visitor asked for reduced motion.
+    const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let lastMotion = performance.now();
+    let skipCounter = 0;
+    function markMotion() { lastMotion = performance.now(); }
+
+    // Resolution while the camera moves: frames are drawn smaller (down to half) when the device cannot keep
+    // ~60 fps, and one full-sharpness frame is drawn as soon as the camera stops, so names are read sharp.
+    let BASE_PIXEL_RATIO = 1;
+    const motionRes = { scale: 1, applied: 1, last: 0, acc: 0, n: 0 };
+    function setRenderScale(scale) {
+      if (Math.abs(scale - motionRes.applied) < 0.04) return;
+      motionRes.applied = scale;
+      renderer.setPixelRatio(BASE_PIXEL_RATIO * scale);
+    }
+    function updateMotionResolution(now, camMoving) {
+      if (!camMoving) { motionRes.last = 0; motionRes.acc = 0; motionRes.n = 0; setRenderScale(1); return; }
+      setRenderScale(motionRes.scale);
+      if (motionRes.last) {
+        motionRes.acc += now - motionRes.last;
+        if (++motionRes.n === 8) {
+          const ms = motionRes.acc / motionRes.n;
+          if (ms > 19) motionRes.scale = Math.max(0.5, motionRes.scale - 0.1);
+          else if (ms < 14.5) motionRes.scale = Math.min(1, motionRes.scale + 0.05);
+          motionRes.acc = 0; motionRes.n = 0;
+        }
+      }
+      motionRes.last = now;
+    }
+
+    // Quality steps for slow devices, decided from the frame rate just after the monument appears
+    const perf = { frames: 0, start: 0, step: 0, done: false, warm: 0, last: 0 };
+    function measureQuality(now) {
+      if (perf.done) return;
+      const gap = now - perf.last;
+      perf.last = now;
+      // skip the first frames (shaders and textures are still being prepared) and any long stall
+      if (perf.warm < 15 || gap > 250) { perf.warm++; perf.start = 0; return; }
+      if (!perf.start) { perf.start = now; perf.frames = 0; return; }
+      perf.frames++;
+      const elapsed = now - perf.start;
+      if (elapsed < 1500) return;
+      const fps = perf.frames / (elapsed / 1000);
+      if (fps >= 30 || perf.step >= 2) { perf.done = true; return; }
+      perf.step++;
+      if (perf.step === 1) {
+        BASE_PIXEL_RATIO = 1;
+      } else {
+        renderer.shadowMap.enabled = false;
+        scene.traverse(o => { if (o.material) o.material.needsUpdate = true; });
+        BASE_PIXEL_RATIO = IS_TOUCH ? 0.85 : 0.9;
+      }
+      motionRes.applied = 0;
+      setRenderScale(1);
+      console.info(`Monument: ${fps.toFixed(0)} fps, quality step ${perf.step}`);
+      perf.start = 0;
+      perf.warm = 0;
+    }
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const moving = cameraTween.active || now - lastMotion < 600 || !perf.done;
+      if (!moving) {
+        if (REDUCED_MOTION) return;
+        if (++skipCounter % 3) return;
+      }
+      measureQuality(now);
+      updateMotionResolution(now, cameraTween.active || now - lastMotion < 250);
+
+      if (cameraTween.active) stepCamera(dt);
+
+      if (!REDUCED_MOTION) updateFlagCloth(clock.elapsedTime);
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Make sure every weight used in the carvings (Amiri, Cinzel, Inter) is loaded before engraving
+    async function loadFonts() {
+      if (!document.fonts || !document.fonts.load) return;
+      const sample = "جِدَارُ الشُّهَدَاء Mur des Martyrs DÉMONSTRATION 2011";
+      const specs = ["700 48px 'Amiri'", "400 48px 'Amiri'", "700 48px 'Cinzel'", "600 48px 'Cinzel'", "500 48px 'Inter'"];
+      try {
+        await Promise.race([
+          Promise.all(specs.map(s => document.fonts.load(s, sample))).then(() => document.fonts.ready),
+          new Promise(r => setTimeout(r, 5000))
+        ]);
+      } catch (e) {
+        // Proceed with fallback fonts if loading fails
+      }
+    }
+
+    window.addEventListener("load", async () => {
+      const status = document.getElementById("loaderStatus");
+      const progress = msg => { if (status) status.textContent = msg; };
+      loadRecordIds();
+      try {
+        progress("Chargement des polices (Amiri, Cinzel, Inter)…");
+        await loadFonts();
+        initRenderer();
+        const t0 = performance.now();
+        await buildAllTextures(progress);
+        console.info(`Stone textures generated in ${Math.round(performance.now() - t0)} ms`);
+        progress("Assemblage du monument…");
+        await nextFrame();
+        initScene();
+        renderer.shadowMap.needsUpdate = true;
+        setupUI();
+        requestAnimationFrame(animate);
+        // Draw one gold highlight and clear it behind the loading screen: the first gold text costs the
+        // graphics card a one-time setup (~0.1 s) that would otherwise stutter the visitor's first move.
+        updateSteleHighlights(new Set([MEMORIAL_ENTRIES[0].id]));
+        setTimeout(() => updateSteleHighlights(new Set()), 150);
+        setTimeout(() => {
+          document.getElementById("loader-overlay").classList.add("hidden-loader");
+          const back = takeReturn();
+          if (back >= 0) goTo(back);
+        }, 400);
+      } catch (err) {
+        console.error(err);
+        if (!renderer) {
+          showWithoutGL();
+          const back = takeReturn();
+          if (back >= 0) goTo(back);
+          return;
+        }
+        progress("Erreur de rendu 3D : " + (err && err.message ? err.message : err));
+      }
+    });
+  </script>
+</body>
+</html>

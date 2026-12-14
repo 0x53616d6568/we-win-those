@@ -304,6 +304,7 @@ html[dir="ltr"] .stone-fresh .carved { animation: chisel-ltr 2.4s steps(14, end)
  * everything else in public/wall is drawn for Athar.
  */
 .wall-stage { container-type: inline-size; padding-bottom: 3rem; }
+.wall-monument { display: block; width: 100%; height: calc(100dvh - var(--site-header-h, 6rem)); border: 0; background: #181411; }
 
 .m3-view {
   --u: calc((min(100cqw, 2300px) - 32px) / 1900);

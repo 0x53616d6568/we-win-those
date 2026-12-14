@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { NameSlab } from "@/components/wall/NameSlab";
-import { getWall } from "@/lib/data";
-import { formatNumber, isLocale } from "@/lib/i18n";
+import { isLocale } from "@/lib/i18n";
 import { tWall } from "@/lib/messages/wall";
-
-export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -16,24 +12,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t("title"), description: t("lede") };
 }
 
-/** The wall of names: a Tunisian memorial in its garden, every name engraved on the wings under the day it fell. */
+/** The wall of names: the 3D monument (public/wall/monument), shown full-height under the site header. */
 export default async function WallPage({ params }: Props) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = tWall(locale);
-  const names = await getWall();
 
   return (
-    <div className="wall-stage">
-      <NameSlab names={names} locale={locale} />
-      <div className="page memorial-caption">
-        <p className="lede">{t("lede")}</p>
-        <p className="mt-2 text-[0.95rem]">
-          <span className="index-mark font-semibold text-flame-2">{t("count", { n: formatNumber(names.length, locale) })}</span>
-          <span className="text-mute"> · {t("hint")}</span>
-        </p>
-      </div>
-    </div>
+    <iframe
+      src={`/wall/monument/index.html?lang=${locale}`}
+      title={t("title")}
+      className="wall-monument"
+      allow="fullscreen"
+    />
   );
 }
-

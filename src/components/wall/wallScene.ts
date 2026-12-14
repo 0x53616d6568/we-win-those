@@ -196,6 +196,9 @@ export async function buildWall(view: HTMLElement, canvas: HTMLCanvasElement): P
   renderer.toneMappingExposure = 0.9;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  // reading back every shader's compile log forces the GPU to finish compiling at once; keep
+  // that check while developing, skip it in production
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
 
   const camera = new THREE.PerspectiveCamera();
   camera.position.set(0, groundStageY + EYE_ABOVE, PERSPECTIVE);
@@ -663,10 +666,16 @@ export async function buildWall(view: HTMLElement, canvas: HTMLCanvasElement): P
   gtao.updateGtaoMaterial({ radius: 26, thickness: 10, scale: 1, samples: 16 });
   gtao.blendIntensity = 0.85;
   const bloom = new UnrealBloomPass(new THREE.Vector2(W0, H0), 0.45, 0.25, 4);
-  renderer.setEffects(null);
+  renderer.setEffects([gtao, bloom]);
 
   /* warm up without freezing the page: shaders compile in parallel, then one texture goes to the GPU per frame */
-  await renderer.compileAsync(scene, camera); console.log('T progs after compileAsync', renderer.info.programs?.length, renderer.info.programs?.map((q) => q.name).join('|'));
+  // the scene is drawn into the renderer's linear half-float buffer (tone mapping comes after the
+  // effects), so compile for such a target too, or every shader is built a second time, blocking
+  const linear = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, colorSpace: THREE.LinearSRGBColorSpace });
+  renderer.setRenderTarget(linear);
+  await renderer.compileAsync(scene, camera);
+  renderer.setRenderTarget(null);
+  linear.dispose();
   const uploads = new Set<THREE.Texture>();
   scene.traverse((o) => {
     const m = o as THREE.Mesh;

@@ -4,7 +4,7 @@
  * - never cached: admin, API, testimony files, anything that is not a GET
  * - {type:"CACHE_URLS", urls} from the memory walk stores a route for use without network
  */
-const VERSION = "athar-v4";
+const VERSION = "athar-v5";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const LOCALES = ["ar", "fr", "en"];
@@ -54,6 +54,7 @@ const isAsset = (url, request) =>
   url.pathname.startsWith("/icons/") ||
   url.pathname.startsWith("/geo/") ||
   url.pathname.startsWith("/demo/") ||
+  url.pathname.startsWith("/wall/") || // the 3D monument: scripts, fonts, baked stone, manifest
   url.pathname.startsWith("/media/") ||
   url.pathname === "/api/monuments/nearby" ||
   ["image", "font", "style", "script"].includes(request.destination);

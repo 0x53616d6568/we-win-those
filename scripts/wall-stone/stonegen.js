@@ -520,7 +520,8 @@ function createTunisianFlagTexture() {
     const a = Math.PI + (k * Math.PI) / 5;   // one point toward the crescent
     const rad = k % 2 === 0 ? R : r;
     const x = sx + Math.cos(a) * rad, y = Math.sin(a) * rad;
-    k === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    if (k === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
   }
   ctx.closePath(); ctx.fill();
   ctx.restore();
