@@ -5,14 +5,14 @@ How to use:
 - Render with Marp, VS Code Markdown Preview, Slidev, or print this file as the presenter handout.
 - Each "## Slide N" section is one slide. HTML comments are speaker notes and do not project.
 - Replace bracketed placeholders: [names], [demo URL], [video QR], [screenshots].
-- Demo vehicle: local Docker stack from web `main` (`59fbcf0`), NOT the stale hosted snapshot.
+- Demo vehicle: local Docker stack from web `main` (`2190163`), NOT the stale hosted snapshot.
 - Claim discipline: do not present the private family community as live. It is a polished UI/demo
   with a documented port plan; the register, web testimony intake, back office, API and QR chain are the live product.
 -->
 
 # Athar — Presentation Deck
 
-Repository state used: web `main` at `59fbcf0`; phone `main` at `5f7defb`.
+Repository state used: web `main` at `2190163`; phone `main` at `5f7defb`.
 Companion evidence: `docs/audit-hackathon.md`, `docs/audit-jury-severe.md`, `docs/user-guide.md`, `docs/security.md`, `docs/api.md`.
 
 ---
@@ -198,7 +198,7 @@ A plaque next to a memorial should still work after years of sun and damage.
 - Hand-written **OpenAPI 3.1** at `/api/v1/openapi.json` plus a `/developers` page.
 - Non-personal exports: CSV, JSON and GeoJSON for memorials/martyrs.
 - PWA: installable, service-worker offline fallback, “walk in memory” field route with geolocation ordering.
-- Also live: revolutionary timeline, public statistics, candle register, and a 3D memorial wall.
+- Also live: revolutionary timeline, public statistics, the animated candle scene ported from the phone app, and a 3D memorial wall.
 
 **Fidaa does not receive a website. It receives a reusable memory platform.**
 
@@ -229,7 +229,7 @@ Visitor / family / staff
 - `docker compose up -d --build` starts `db`, `setup`, `app`, `video-worker`, `clamav`, `caddy`.
 - Migrations, admin bootstrap and fictional demo seed run automatically on first start.
 - CI (`.github/workflows/ci.yml`): Postgres service → migrations → demo seed → tests → app image → Caddy/Coraza image → WAF detection/prevention tests.
-- Local checks at `59fbcf0`: typecheck clean, lint 0 errors, production build succeeds, **177 tests pass locally** (89 skipped locally are DB-backed and run in CI against Postgres).
+- Local checks at `2190163`: typecheck clean, lint 0 errors, production build succeeds, **192 tests pass locally** (91 skipped locally are DB-backed and run in CI against Postgres).
 - *Mail today:* Mailpit + `mail:worker` run on the host alongside the stack; folding both into `docker-compose.yml` is handoff step 1.
 
 <!-- presenter: 35 seconds. Be precise: compose is six services; mailpit/mail-worker are the documented next fold-in, not yet in the main compose file. -->

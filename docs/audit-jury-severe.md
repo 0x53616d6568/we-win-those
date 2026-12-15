@@ -6,6 +6,8 @@
 
 This document is deliberately harsher than `audit-hackathon.md`. That one asks *“is the specification covered?”* and answers 88/100. This one asks *“would this win, and where does it break under questioning?”* and answers **74/100**. Both are honest; they measure different things. The difference is not the code. It is the delivery.
 
+> **Status update — 15 December 2026, against `2190163`.** Since this revision, phases 0–1 of `docs/design-elevation-plan.md` shipped: the web register converged onto the phone app's palette, type scale and surfaces, and the animated candle scene was ported to `/candle`; the home epigraph was also set over the crowd photograph. Measurements: plan §12.1–12.2 (worst-pixel contrast, axe clean on home, 192 tests passing). **The 74/100 below was measured at `59fbcf0` and has not been re-scored** — the convergence work addresses the “two products” criticism in §1 but was not audited here. Treat the score as a floor from that date, not a current value.
+
 ---
 
 ## 1. The verdict

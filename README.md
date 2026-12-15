@@ -41,9 +41,9 @@ Trois langues (arabe par défaut, français, anglais), écriture de droite à ga
 
 L'application lit les dossiers par l'API de ce site : il n'existe qu'un seul registre. Le service des familles est facultatif ; le site fonctionne sans lui.
 
-Identité visuelle : fond blanc ivoire, rouge profond comme seul accent fort, une touche d'or pour l'ornement — les couleurs du drapeau tunisien, employées avec retenue.
+Identité visuelle : papier ivoire (`#f2eee4`, panneaux `#fbf8f1`), encre `#252822`, rouge profond `#C8102E` comme seul accent fort, or `#b58a61` en ornement — le même langage que l'application mobile (convergence mesurée dans [docs/design-elevation-plan.md](docs/design-elevation-plan.md)) : les couleurs du drapeau tunisien, employées avec retenue.
 
-> **Données de démonstration.** Tous les noms, biographies et témoignages fournis sont **fictifs** et marqués comme tels (`is_demo = true`, bandeau sur chaque page). Aucun contenu des biographies et témoignages réels ne doit être généré automatiquement : il provient de la Fondation Fidaa ou des familles.
+> **Données de démonstration.** Tous les noms, biographies et témoignages fournis sont **fictifs** et marqués comme tels (`is_demo = true`, bandeau discret d'une ligne sur chaque page). Aucun contenu des biographies et témoignages réels ne doit être généré automatiquement : il provient de la Fondation Fidaa ou des familles.
 
 ## Installation en une commande
 
@@ -179,6 +179,9 @@ Dockerfile · docker-compose.yml · docker-compose.family.yml · Caddyfile · .e
 | [docs/mailpit.md](docs/mailpit.md) | courriels de test et envoi réel |
 | [docs/accessibility.md](docs/accessibility.md) · [docs/performance.md](docs/performance.md) | contrôles d'accessibilité et mesures de performance |
 | [docs/vercel.md](docs/vercel.md) | hébergement sur Vercel et ses limites |
+| [docs/design-elevation-plan.md](docs/design-elevation-plan.md) | convergence du site web vers le langage de l'application mobile : tokens, bougie animée, critères mesurés (§12) |
+| [docs/audit-hackathon.md](docs/audit-hackathon.md) · [docs/audit-jury-severe.md](docs/audit-jury-severe.md) | audits du 15 décembre 2026 (à `59fbcf0`, avec mise à jour de statut à `2190163`) |
+| [docs/presentation.md](docs/presentation.md) | déroulé de la soutenance (slides et notes du présentateur) |
 | [docs/rapport/rapport-athar.tex](docs/rapport/rapport-athar.tex) | rapport complet en LaTeX : conception UML, architecture, sécurité, couverture du cahier des charges |
 | [CREDITS.md](CREDITS.md) | bibliothèques, polices, données et outils utilisés, avec leurs licences |
 

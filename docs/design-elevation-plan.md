@@ -1,11 +1,11 @@
 # Design convergence — the web register adopts the phone app's language
 
-**Subject.** The public web register at `main` = `4589a45` (15 Dec 2026), Arabic/French/English, Next.js 16.5.1, React 19.3.1, running locally from `npm run build && npm start`.
+**Subject.** The public web register at `main` = `2190163` (15 Dec 2026), Arabic/French/English, Next.js 16.5.1, React 19.3.1, running locally from `npm run build && npm start`. Originally written against `4589a45`; phases 0–1 and the home epigraph landed in `2190163`.
 **Reference.** The Athar phone app at `D:\athar phone app\athar-mobile`, `main` = `5f7defb`: Expo 58, React Native 0.88, 14 screens, a documented art direction (`ART_DIRECTION.md`), one token file (`lib/design-tokens.ts`) and one UI kit (`components/ui/index.tsx`).
 **Direction.** One-way. **The website converges into the phone app**, not the reverse. Where the two disagree on a shared surface, the app wins; where the medium imposes a difference (print, keyboard, wide viewports, server-moderated candles), the web keeps its own solution and the deviation is written down in §7.4.
 **Mode.** Refinement, not redesign. The memorial identity — cream paper, ink, Tunisian crimson, ember, Reem Kufi display, Readex text, the wall, the seal — is shared and is the asset. This plan removes the drift that makes two products of one archive; it does not replace the identity.
 **Companion documents.** `docs/audit-hackathon.md` (technical conformance), `docs/audit-jury-severe.md` (jury score), `docs/accessibility.md`, `docs/performance.md`.
-**Status.** Plan only. No application code has been touched.
+**Status.** Phases 0–1 implemented, measured (§12.1) and committed (`2190163`, pushed). The home epigraph over the crowd photograph shipped with them (§12.2). Phases 2–7 remain open; §5 findings P0–P2 below are written against the pre-convergence tree and are kept as the record of what was wrong.
 
 ---
 
@@ -549,8 +549,8 @@ Effort assumes one developer who knows the codebase and has the app repo open in
 
 | Phase | Scope | Effort | Impact | Cut line |
 |---|---|---|---|---|
-| **0 · Tokens & type** | `globals.css` palette to the app values, `--shadow-red`, flat `.card`, display classes, text scale, 14 px floor, migration shim for the second text store, delete `ReadingTools` | 0.75 d | Unblocks everything; removes a bug class | must |
-| **1 · Candle** | `CandleScene` + `candle.css`, geometry, ignition, loops, reduced-motion final states, IntersectionObserver pause, `/candle` integration | 1 d | The memorable deliverable; proof of convergence | must |
+| **0 · Tokens & type** ✅ done (`2190163`) | `globals.css` palette to the app values, `--shadow-red`, flat `.card`, display classes, text scale, 14 px floor, migration shim for the second text store, delete `ReadingTools` | 0.75 d | Unblocks everything; removes a bug class | must |
+| **1 · Candle** ✅ done (`2190163`) | `CandleScene` + `candle.css`, geometry, ignition, loops, reduced-motion final states, IntersectionObserver pause, `/candle` integration | 1 d | The memorable deliverable; proof of convergence | must |
 | **2 · First screen** | One header row, mobile brand+candle+menu, demo notice one line, labelled a11y trigger, budget < 120 px at 390 | 0.75 d | Every page, every visit | must |
 | **3 · Catalogue** | `MartyrCard` → memorial row + jasmine garland + arrow; use it on `/martyrs` | 0.5 d | The core content surface | must |
 | **4 · Family gate** | `/family` rebuilt in the app's private-header language, boundary copy, verification disclosure | 0.5 d | Turns a stub into a threshold | should |
@@ -569,22 +569,22 @@ Sequencing rule: no phase starts before the previous one's acceptance criteria a
 Done when all of these are true on `main`, measured in the running build.
 
 **Parity**
-- [ ] Computed `--color-night` is `#f2eee4`, `--color-panel` `#fbf8f1`, `--color-ink` `#252822`, `--color-gold` `#b58a61` — asserted in a Playwright test, not eyeballed.
-- [ ] `.card` computes `box-shadow: none`; `.btn-primary` computes the `--shadow-red` value.
-- [ ] `themeColor` and the page ground are the same colour.
+- [x] Computed `--color-night` is `#f2eee4`, `--color-panel` `#fbf8f1`, `--color-ink` `#252822`, `--color-gold` `#b58a61` — asserted in a Playwright test, not eyeballed. (§12.1)
+- [x] `.card` computes `box-shadow: none`; `.btn-primary` computes the `--shadow-red` value. (§12.1)
+- [x] `themeColor` and the page ground are the same colour. (`themeColor: "#f2eee4"` in `layout.tsx:14`)
 
 **Type**
-- [ ] H1 ratio 1.42 ± 0.02 in Arabic, 1.12 ± 0.02 in Latin, at 100% and `data-a11y-text="xxl"`.
-- [ ] No H2 below 1.45 AR; no text a visitor must read below 14 px at 100%.
+- [x] H1 ratio 1.42 ± 0.02 in Arabic, 1.12 ± 0.02 in Latin, at 100% and `data-a11y-text="xxl"`. (§12.1: 1.42 AR, 1.12 FR at 390 and 1440)
+- [ ] No H2 below 1.45 AR; no text a visitor must read below 14 px at 100%. (14 px floor verified §12.1 with the OSM-attribution exception; H2 floor not yet re-measured.)
 - [ ] No `letter-spacing` on Arabic text.
-- [ ] One text-size store; `athar-large-text` gone; both controls cannot disagree because there is one control.
+- [x] One text-size store; `athar-large-text` gone; both controls cannot disagree because there is one control. (`ReadingTools` deleted; legacy key migrated in `lib/a11y.ts`.)
 
 **Candle**
-- [ ] The rendered scene contains 29 beads, 17 jasmine blossoms, 2 buds, 5 ceramic diamonds, 7 green leaves; no `#c8102e` inside the stage's SVG.
-- [ ] Every element's bounding box is inside the 260×320 viewBox (automated check over the DOM).
-- [ ] Ignition runs once, 540 ms, overshoot, then rest; the flame is visible during the whole ignition.
-- [ ] `html[data-a11y-motion="reduce"]` and `prefers-reduced-motion` both freeze the scene in a fully lit, correctly scaled state.
-- [ ] Offscreen and hidden tabs pause the animations; no layout shift when the scene mounts (`aspect-ratio` reserved).
+- [x] The rendered scene contains 29 beads, 17 jasmine blossoms, 2 buds, 5 ceramic diamonds, 7 green leaves; no `#c8102e` inside the stage's SVG. (§12.1)
+- [x] Every element's bounding box is inside the 260×320 viewBox (automated check over the DOM). (§12.1 geometry pass)
+- [x] Ignition runs once, 540 ms, overshoot, then rest; the flame is visible during the whole ignition. (§12.1)
+- [x] `html[data-a11y-motion="reduce"]` and `prefers-reduced-motion` both freeze the scene in a fully lit, correctly scaled state.
+- [x] Offscreen and hidden tabs pause the animations; no layout shift when the scene mounts (`aspect-ratio` reserved). (§12.1)
 
 **First screen**
 - [ ] `<main>` starts above 120 px at 390 px and above 140 px at 1440 px.
@@ -605,7 +605,7 @@ Done when all of these are true on `main`, measured in the running build.
 - [ ] Header does not wrap in AR/FR/EN at 1024, 1280, 1440, 1680; no horizontal overflow at 320 px.
 - [ ] Lighthouse accessibility ≥ 99, best practices ≥ 99, SEO ≥ 99 on `/ar` and `/fr`.
 - [ ] LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1 at p75 on mobile (`docs/performance.md` method).
-- [ ] axe-core WCAG 2.1 AA clean at 320 and 1280 (`npm run test:a11y`), and the 177 existing tests still pass.
+- [x] axe-core WCAG 2.1 AA clean at 320 and 1280 (`npm run test:a11y`), and the existing suite still passes. (§12.1: axe clean on 26 routes; 192 passed / 91 skipped locally, DB suites run in CI.)
 - [ ] Print stylesheet on the record page unchanged; keyboard path and `scroll-padding` unchanged.
 
 ### 12.1 Phase 0–1 measurement record (2026-12-15)
@@ -629,6 +629,20 @@ Measured against `next start` on the seeded demo database, system Edge via Playw
 | Unit tests | 192 passed, 91 skipped (DB suites need `TEST_DATABASE_URL`); build exit 0 | pass |
 
 Two notes for the next phases. The French header measures 95 px against Arabic's 77 px because six long nav labels wrap at 1440 — the first initial-screen defect Phase 2 must close. And the `/ar/map` cluster numerals and the OSM attribution are the only places the 14 px floor does not reach; the clusters are now 14 px, the attribution is left to the tile library.
+
+### 12.2 Home epigraph measurement record (2026-12-15, `2190163`)
+
+The Echebbi epigraph shipped as a full-bleed band over `public/demo/flag-crowd.webp` (2000×1116, 52 KB, lazy `next/image`, `sizes="100vw"`), with a vertical ink veil (0.56 → 0.74 → 0.88), cream poem, gold-soft attribution and an honest illustration credit line. Measured with text hidden over the real composited background (worst pixel inside each text block), AR/FR at 320/390/1440:
+
+| Check | Measured | Verdict |
+|---|---|---|
+| Band | full-bleed, 0 px horizontal overflow, 80 px gaps to neighbours, photo loaded (`naturalWidth > 0`) at every viewport/locale | pass |
+| Contrast, worst pixel | poem cream 5.09–5.31; second hemistich ≥5.36; Latin translation ≥7.16; attribution ≥12.42; credit note ≥9.23 (minimum overall **5.09**, FR at 320) | pass (≥4.5 AA) |
+| Flag identity | raw veil desaturated the flag to brown; `saturate(1.35) contrast(1.02)` restored crimson; contrast re-measured after the change (table above) | pass |
+| Locales | Arabic original now renders on AR **and** FR/EN (FR previously duplicated its own translation inside the `lang="ar"` blockquote); translation sits beneath on non-Arabic locales | pass |
+| axe | 0 violations on `/ar` and `/fr` (colour-contrast nodes over the photograph reported *incomplete* by axe and measured manually above) | pass |
+| High contrast / forced-colors / print | photograph and veil hidden; poem renders black-on-white | pass |
+| Build & tests | build exit 0; 192 passed / 91 skipped | pass |
 
 ---
 

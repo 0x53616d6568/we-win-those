@@ -2,6 +2,8 @@
 
 Référence : cahier des charges du registre numérique de la mémoire de la révolution, sections 3 à 9. Revue de la copie locale fondée sur 09be674, y compris les changements non publiés. Les vérifications utilisent uniquement des fiches fictives. Les poids ci-dessous sont ceux du jury, sans estimation de note.
 
+> **Mise à jour du 15 décembre 2026 (`2190163`).** Cette revue est antérieure aux audits du 15 décembre (`audit-hackathon.md`, `audit-jury-severe.md`, mesurés à `59fbcf0`) : elle est conservée comme trace de contrôle du 14 décembre et ne décrit plus l'état courant. Depuis : convergence du site web vers le langage de l'application mobile (phases 0–1 de `design-elevation-plan.md`), scène de bougie animée portée sur `/candle`, suppression de l'ancien outil de lecture (le réglage de taille vit désormais dans le menu d'accessibilité, voir `accessibility.md`).
+
 ## Couverture et preuves
 
 | Critère | Éléments observés | Vérification à terminer |

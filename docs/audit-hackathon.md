@@ -15,6 +15,8 @@
 
 > This is a code-and-runtime audit of `main`. The 5-minute pitch, 5-minute live demo, 2-minute video and jury Q&A are outside the repository; they are marked **not verifiable** and are not scored as if they existed.
 
+> **Status update — 15 December 2026, against `2190163`.** Since this audit, phases 0–1 of `docs/design-elevation-plan.md` shipped (app palette/type/surfaces, animated candle port, home epigraph over the crowd photograph) and were measured in plan §12.1–12.2. Findings below describe the tree at `59fbcf0`; items tied to the old token set, the deleted `ReadingTools` component or the pre-convergence candle should be read as historical. The 88/100 estimate has not been re-run against `2190163`.
+
 ---
 
 ## 1. Verdict
