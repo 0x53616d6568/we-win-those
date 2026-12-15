@@ -15,7 +15,7 @@
 .atlas .atlas-light.lit { box-shadow: 0 0 0 3px var(--color-gold), 0 0 0 8px color-mix(in srgb, var(--color-flame) 20%, transparent); }
 .atlas .atlas-cluster {
   display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%;
-  background: var(--color-flame); color: #fff; font-weight: 600; font-size: 0.85rem; line-height: 1;
+  background: var(--color-flame); color: #fff; font-weight: 600; font-size: 0.875rem; line-height: 1;
   border: 2px solid var(--color-panel);
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-flame) 20%, transparent);
 }

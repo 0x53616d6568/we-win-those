@@ -42,7 +42,7 @@ export default async function GalleryPage({ params, searchParams }: Props) {
     <div className="page py-10">
       <header className="max-w-3xl">
         <p className="eyebrow">{t("eyebrow")}</p>
-        <h1 className="display mt-1 text-4xl text-ink md:text-5xl">{t("title")}</h1>
+        <h1 className="display display-xl mt-1 text-ink">{t("title")}</h1>
         <p className="lede mt-3">{t("lede")}</p>
       </header>
 

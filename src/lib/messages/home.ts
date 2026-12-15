@@ -37,6 +37,7 @@ const dict = {
   quote2: { ar: "ولا بدّ لليلِ أن ينجلي ... ولا بدّ للقيدِ أن ينكسرْ", fr: "Force est à la nuit de se dissiper, force est aux chaînes de se briser", en: "The night must surely lift, the chains must surely break" },
   quoteBy: { ar: "أبو القاسم الشابي — «إرادة الحياة»، 1933", fr: "Aboul-Qacem Echebbi — « La volonté de vivre », 1933", en: "Aboul-Qacem Echebbi — “The Will to Live”, 1933" },
   quoteNote: { ar: "النصّ الأصلي بالعربية", fr: "Texte original en arabe", en: "Original text in Arabic" },
+  quoteImageNote: { ar: "الصورة: مشهد توضيحي، ليست صورة أرشيفية.", fr: "Image : illustration, non archivée.", en: "Image: illustration, not an archival photograph." },
   spark: { ar: "سيدي بوزيد: الشرارة الأولى", fr: "Sidi Bouzid : la première étincelle", en: "Sidi Bouzid: the first spark" },
   noLightYet: { ar: "لم يسقط شهيد بعد في هذا اليوم. الاحتجاجات بدأت من سيدي بوزيد.", fr: "Aucun martyr encore ce jour-là. Tout part de Sidi Bouzid.", en: "No martyr yet on this day. It all begins in Sidi Bouzid." },
   kicker: { ar: "ذاكرة وطن · 2010—2011", fr: "Mémoire d'un pays · 2010—2011", en: "A nation's memory · 2010—2011" },

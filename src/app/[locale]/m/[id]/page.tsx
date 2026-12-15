@@ -127,7 +127,7 @@ export default async function RecordPage({ params }: Props) {
           <p className="eyebrow index-mark">
             {t("record")} · <bdi dir="ltr">{m.publicId}</bdi>
           </p>
-          <h1 className="display mt-1 text-4xl leading-tight text-ink sm:text-5xl">{name}</h1>
+          <h1 className="display display-xl mt-1 text-ink">{name}</h1>
           {otherName && otherName !== name && (
             <p className="mt-1 text-lg text-ink-2" lang={locale === "ar" ? "fr" : "ar"} dir="auto">
               <bdi>{otherName}</bdi>
@@ -168,7 +168,7 @@ export default async function RecordPage({ params }: Props) {
       </section>
 
       <section className="mt-12" aria-labelledby="bio-title">
-        <h2 id="bio-title" className="display text-2xl text-ink">{t("bio")}</h2>
+        <h2 id="bio-title" className="display display-m text-ink">{t("bio")}</h2>
         {bio ? (
           <div className="prose-quiet mt-4">
             {bio.split(/\n{2,}/).map((p, i) => (
@@ -182,7 +182,7 @@ export default async function RecordPage({ params }: Props) {
 
       {(photos.length > 0 || documents.length > 0) && (
         <section className="mt-12" aria-labelledby="gallery-title">
-          <h2 id="gallery-title" className="display text-2xl text-ink">{t("gallery")}</h2>
+          <h2 id="gallery-title" className="display display-m text-ink">{t("gallery")}</h2>
           {photos.length > 0 && (
             <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
               {photos.map((g) => (
@@ -218,7 +218,7 @@ export default async function RecordPage({ params }: Props) {
       )}
 
       <section className="mt-12" aria-labelledby="testimonies-title">
-        <h2 id="testimonies-title" className="display text-2xl text-ink">{t("testimonies")}</h2>
+        <h2 id="testimonies-title" className="display display-m text-ink">{t("testimonies")}</h2>
         <p className="mt-2 text-sm leading-relaxed text-mute">{t("testimonyNote")}</p>
         {m.testimonies.length === 0 ? (
           <p className="muted mt-4">{t("noTestimonies")}</p>
@@ -238,7 +238,7 @@ export default async function RecordPage({ params }: Props) {
 
       {m.monuments.length > 0 && (
         <section className="mt-12" aria-labelledby="memorials-title">
-          <h2 id="memorials-title" className="display text-2xl text-ink">{t("memorials")}</h2>
+          <h2 id="memorials-title" className="display display-m text-ink">{t("memorials")}</h2>
           <ul className="mt-4 grid gap-4 sm:grid-cols-2">
             {m.monuments.map((mo) => (
               <li key={mo.slug}>
@@ -256,7 +256,7 @@ export default async function RecordPage({ params }: Props) {
       )}
 
       <section className="no-print mt-12" aria-labelledby="wall-title">
-        <h2 id="wall-title" className="display text-2xl">{tw("onWall")}</h2>
+        <h2 id="wall-title" className="display display-m">{tw("onWall")}</h2>
         <p className="mt-1 text-ink-2">{tw("onWallBody", { n: Math.max(0, onWall - 1) })}</p>
         <div className="wall mt-4 max-w-md">
           <Stone
@@ -281,14 +281,14 @@ export default async function RecordPage({ params }: Props) {
 
       <section className="no-print card mt-12 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between" aria-labelledby="candle-title">
         <div>
-          <h2 id="candle-title" className="display text-2xl text-ink">{t("candle")}</h2>
+          <h2 id="candle-title" className="display display-m text-ink">{t("candle")}</h2>
           <p className="mt-1 text-ink-2">{t("candleBody")}</p>
         </div>
         <CandleButton publicId={m.publicId} locale={locale} count={m.candleCount} />
       </section>
 
       <section className="mt-12 border-t border-line pt-8" aria-labelledby="sources-title">
-        <h2 id="sources-title" className="display text-2xl text-ink">{t("sourcesTitle")}</h2>
+        <h2 id="sources-title" className="display display-m text-ink">{t("sourcesTitle")}</h2>
         <p className="mt-2 text-[1rem] leading-relaxed text-ink-2">{t("sourcesBody")}</p>
         <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[0.98rem]">
           <li><Link href={`/${locale}/about#methodology`} className="link">{tc("navMethodology")}</Link></li>
@@ -299,7 +299,7 @@ export default async function RecordPage({ params }: Props) {
       </section>
 
       <section className="mt-12" aria-labelledby="permalink-title">
-        <h2 id="permalink-title" className="display text-2xl text-ink">{t("permalink")}</h2>
+        <h2 id="permalink-title" className="display display-m text-ink">{t("permalink")}</h2>
         <p className="mt-2 text-ink-2">{t("permalinkBody")}</p>
         <div className="card mt-4 p-5">
           <PermalinkBlock locale={locale} url={permalink} citation={citation} name={name} />
@@ -334,7 +334,7 @@ function Testimony({ te, locale, transcriptLabel, byline }: { te: TestimonyRow; 
   const hasMedia = !!src && (isAudio || isVideo);
   return (
     <figure>
-      {te.title && <h3 className="display text-xl text-ink" lang="ar" dir="auto">{te.title}</h3>}
+      {te.title && <h3 className="display display-s text-ink" lang="ar" dir="auto">{te.title}</h3>}
       {src && isAudio && (
         <audio controls preload="none" className="mt-3 w-full" aria-label={te.title || byline}>
           <source src={src} type={mime} />

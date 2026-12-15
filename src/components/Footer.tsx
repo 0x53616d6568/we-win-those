@@ -59,7 +59,6 @@ export function Footer({ locale }: { locale: Locale }) {
           <div>
             <h2 className="text-sm font-semibold text-ink">{t("footerReading")}</h2>
             <p className="mt-1 text-[0.92rem] leading-relaxed text-mute">
-              {t("a11yLabel")} —{" "}
               <Link href={`/${locale}/about#accessibility`} className="link">
                 {t("navAccessibility")}
               </Link>

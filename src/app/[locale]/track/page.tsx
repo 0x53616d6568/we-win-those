@@ -29,7 +29,7 @@ export default async function TrackPage({ params, searchParams }: Props) {
   return (
     <div className="page-narrow py-12">
       <header>
-        <h1 className="display text-4xl text-ink md:text-5xl">{t("trackTitle")}</h1>
+        <h1 className="display display-xl text-ink">{t("trackTitle")}</h1>
         <p className="lede mt-3">{t("trackLede")}</p>
       </header>
 
@@ -47,7 +47,7 @@ export default async function TrackPage({ params, searchParams }: Props) {
       {res?.ok && (
         <section aria-labelledby="st" className="mt-6 grid gap-6">
           <div className="card p-5 md:p-7">
-            <h2 id="st" className="display text-2xl">{t("status")}</h2>
+            <h2 id="st" className="display display-m">{t("status")}</h2>
             <ol className="mt-5 grid gap-3 sm:grid-cols-3">
               {steps.map((s, i) => {
                 const isCurrent = i === reached;
@@ -61,7 +61,7 @@ export default async function TrackPage({ params, searchParams }: Props) {
                     className={`rounded-lg border p-4 ${isCurrent ? (s === "rejected" ? "border-danger bg-panel-2" : "border-flame bg-panel-2") : isDone ? "border-line bg-panel-2" : "border-line text-mute"}`}
                   >
                     <span className="block text-sm text-mute" dir="ltr">{i + 1} / 3</span>
-                    <span className={`display block text-xl ${isCurrent ? (s === "rejected" ? "text-danger" : "text-flame-2") : ""}`}>{label}</span>
+                    <span className={`display display-s block ${isCurrent ? (s === "rejected" ? "text-danger" : "text-flame-2") : ""}`}>{label}</span>
                     {isCurrent && <span className="block text-sm text-ink-2">{t("stCurrent")}</span>}
                   </li>
                 );

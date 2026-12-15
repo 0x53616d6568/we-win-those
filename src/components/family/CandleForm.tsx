@@ -15,7 +15,7 @@ export function CandleForm({ locale, total }: { locale: Locale; total: number })
   return (
     <div className="card grid gap-5 p-5 md:p-7">
       <fieldset>
-        <legend className="display text-xl">{t("forWhom")}</legend>
+        <legend className="display display-s">{t("forWhom")}</legend>
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {(["all", "one"] as const).map((m) => (
             <label key={m} className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 ${mode === m ? "border-flame bg-panel-2" : "border-line"}`}>

@@ -13,7 +13,7 @@ export function WithdrawForm({ locale, code }: { locale: Locale; code: string })
 
   return (
     <details className="card p-5">
-      <summary className="display cursor-pointer text-xl">{t("withdrawTitle")}</summary>
+      <summary className="display display-s cursor-pointer">{t("withdrawTitle")}</summary>
       <p className="prose-quiet mt-3 text-base">{t("withdrawBody")}</p>
       <form action={action} className="mt-4 grid gap-4">
         <input type="hidden" name="code" value={code} />

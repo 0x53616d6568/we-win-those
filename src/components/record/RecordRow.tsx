@@ -38,7 +38,7 @@ export function RecordRow({ m, locale }: { m: RecordRowData; locale: Locale }) {
       >
         <Seal id={m.publicId} size={52} className="mt-0.5 shrink-0 text-flame-2 sm:mt-0" />
         <span className="min-w-0 flex-1">
-          <span className="display block text-xl leading-snug text-ink sm:text-2xl">{name}</span>
+          <span className="display display-s block text-ink">{name}</span>
           {alt && alt !== name && (
             <span className="mt-0.5 block truncate text-sm text-mute" lang={locale === "ar" ? "fr" : "ar"} dir="auto">
               {alt}

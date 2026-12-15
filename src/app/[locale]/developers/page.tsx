@@ -24,7 +24,7 @@ async function siteUrl(): Promise<string> {
 
 function Code({ children }: { children: string }) {
   return (
-    <pre dir="ltr" tabIndex={0} className="overflow-x-auto rounded-lg border border-line bg-night-2 p-3 text-left text-[0.85rem] leading-relaxed text-ink">
+    <pre dir="ltr" tabIndex={0} className="overflow-x-auto rounded-lg border border-line bg-night-2 p-3 text-left text-sm leading-relaxed text-ink">
       <code>{children}</code>
     </pre>
   );
@@ -58,7 +58,7 @@ export default async function DevelopersPage({ params }: { params: Promise<{ loc
     <div className="page py-12 md:py-16">
       <header className="max-w-3xl">
         <p className="eyebrow">{t("eyebrow")}</p>
-        <h1 className="display mt-2 text-4xl md:text-5xl">{t("title")}</h1>
+        <h1 className="display display-xl mt-2">{t("title")}</h1>
         <p className="lede mt-4">{t("lede")}</p>
         {process.env.DEMO_MODE !== "false" && (
           <p role="note" className="mt-5 note note-warn px-4 py-3 text-[0.95rem] leading-relaxed text-ink-2">{t("demoNote")}</p>
@@ -67,7 +67,7 @@ export default async function DevelopersPage({ params }: { params: Promise<{ loc
 
       <section aria-labelledby="what" className="mt-12 grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <div className="card p-6">
-          <h2 id="what" className="display text-2xl">{t("whatTitle")}</h2>
+          <h2 id="what" className="display display-m">{t("whatTitle")}</h2>
           <ul className="prose-quiet mt-4 grid list-disc gap-2 ps-5">
             <li>{t("what1")}</li>
             <li>{t("what2")}</li>
@@ -78,7 +78,7 @@ export default async function DevelopersPage({ params }: { params: Promise<{ loc
           <p className="mt-1 text-ink-2">{t("sourceBody")}</p>
         </div>
         <div className="card p-6">
-          <h2 className="display text-2xl">{t("downloadTitle")}</h2>
+          <h2 className="display display-m">{t("downloadTitle")}</h2>
           <div className="mt-4 grid gap-2">
             {downloads.map(([href, label]) => (
               <a key={href} href={href} className="btn btn-ghost justify-between" download={href.endsWith("openapi.json") ? undefined : true}>
@@ -92,12 +92,12 @@ export default async function DevelopersPage({ params }: { params: Promise<{ loc
       </section>
 
       <section aria-labelledby="api" className="mt-14">
-        <h2 id="api" className="display text-3xl">{t("apiTitle")}</h2>
+        <h2 id="api" className="display display-l">{t("apiTitle")}</h2>
         <p className="mt-3 text-ink-2">{t("apiIntro")}</p>
         <div className="mt-2 max-w-2xl"><Code>{api}</Code></div>
         <p className="mt-3 max-w-3xl text-ink-2">{t("apiRules", { n: API_RATE_MAX })}</p>
 
-        <h3 className="display mt-8 text-2xl">{t("examplesTitle")}</h3>
+        <h3 className="display display-m mt-8">{t("examplesTitle")}</h3>
         <div className="mt-3 grid gap-4 lg:grid-cols-2">
           {examples.map(([label, cmd]) => (
             <div key={cmd}>
@@ -109,7 +109,7 @@ export default async function DevelopersPage({ params }: { params: Promise<{ loc
       </section>
 
       <section aria-labelledby="endpoints" className="mt-14">
-        <h2 id="endpoints" className="display text-3xl">{t("endpointsTitle")}</h2>
+        <h2 id="endpoints" className="display display-l">{t("endpointsTitle")}</h2>
         {locale !== "en" && <p className="hint mt-2">{t("technicalNote")}</p>}
         <div className="mt-5 grid gap-4">
           {endpoints.map((e) => (
@@ -156,7 +156,7 @@ export default async function DevelopersPage({ params }: { params: Promise<{ loc
       </section>
 
       <section aria-labelledby="schemas" className="mt-14">
-        <h2 id="schemas" className="display text-3xl">{t("schemasTitle")}</h2>
+        <h2 id="schemas" className="display display-l">{t("schemasTitle")}</h2>
         <div className="mt-5 grid gap-3">
           {schemas.map((s) => (
             <details key={s.name} className="card p-4">
@@ -189,11 +189,11 @@ export default async function DevelopersPage({ params }: { params: Promise<{ loc
 
       <section className="mt-14 grid gap-6 lg:grid-cols-2">
         <div className="card p-6">
-          <h2 className="display text-2xl">{t("licenceTitle")} <span className="chip chip-flame align-middle text-[0.75rem]">{t("proposal")}</span></h2>
+          <h2 className="display display-m">{t("licenceTitle")} <span className="chip chip-flame align-middle">{t("proposal")}</span></h2>
           <p className="mt-3 text-ink-2">{t("licenceBody")}</p>
         </div>
         <div className="card p-6">
-          <h2 className="display text-2xl">{t("citeTitle")}</h2>
+          <h2 className="display display-m">{t("citeTitle")}</h2>
           <p className="mt-3 text-ink-2">{t("citeBody")}</p>
           <p className="mt-3 rounded-lg border border-line bg-night-2 p-3 text-[0.95rem] text-ink">{t("citeExample", { url: base })}</p>
         </div>

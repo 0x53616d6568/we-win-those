@@ -94,7 +94,7 @@ export function WalkClient({
           <p role="status" aria-live="polite" className="error mt-3 min-h-6">{geo === "denied" ? t("denied") : ""}</p>
         </section>
         <section className="card p-5 md:p-7" aria-labelledby="choose">
-          <h2 id="choose" className="display text-xl">{t("orChoose")}</h2>
+          <h2 id="choose" className="display display-s">{t("orChoose")}</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="field">
               <label className="label" htmlFor="w-region">{t("chooseRegion")}</label>
@@ -130,7 +130,7 @@ export function WalkClient({
       </div>
 
       <section aria-labelledby="route">
-        <h2 id="route" className="display text-3xl">{t("routeTitle")}</h2>
+        <h2 id="route" className="display display-l">{t("routeTitle")}</h2>
         <p className="mt-1 text-ink-2">{t("routeSummary", { stops: route.length, km: total < 10 ? total.toFixed(1) : Math.round(total), time })}</p>
         {total > 15 && <p className="hint mt-1">{t("tooFar")}</p>}
         <ol className="mt-5 grid gap-4">
@@ -142,7 +142,7 @@ export function WalkClient({
               )}
               <div className="min-w-0 flex-1">
                 <p className="eyebrow">{t("stop", { n: i + 1 })} · {t("away", { d: fmtDist(s.leg) })}</p>
-                <h3 className="display mt-1 text-xl">{s.name}</h3>
+                <h3 className="display display-s mt-1">{s.name}</h3>
                 <p className="mt-1 flex flex-wrap gap-2 text-sm">
                   <span className="chip">{s.region}</span>
                   <span className="chip">{t("martyrCount", { n: s.martyrCount })}</span>
@@ -162,7 +162,7 @@ export function WalkClient({
       </section>
 
       <section aria-labelledby="near">
-        <h2 id="near" className="display text-2xl">{t("nearbyTitle")}</h2>
+        <h2 id="near" className="display display-m">{t("nearbyTitle")}</h2>
         <ul className="mt-4 divide-y divide-line rounded-lg border border-line bg-panel">
           {sorted.map((s) => (
             <li key={s.slug}>

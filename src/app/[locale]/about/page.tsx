@@ -42,7 +42,7 @@ export default async function AboutPage({ params }: Props) {
     <div className="page-narrow py-10">
       <header>
         <p className="eyebrow">{t("kicker")}</p>
-        <h1 className="display mt-1 text-4xl text-ink sm:text-5xl">{t("title")}</h1>
+        <h1 className="display display-xl mt-1 text-ink">{t("title")}</h1>
         <p className="lede mt-3">{t("lede")}</p>
       </header>
 
@@ -58,7 +58,7 @@ export default async function AboutPage({ params }: Props) {
       </nav>
 
       <section id="demo" className="mt-12 scroll-mt-28" aria-labelledby="demo-title">
-        <h2 id="demo-title" className="display text-2xl text-ink">{t("statusTitle")}</h2>
+        <h2 id="demo-title" className="display display-m text-ink">{t("statusTitle")}</h2>
         <div className="mt-4 note note-warn px-4 py-3">
           <p className="leading-relaxed text-ink-2">{t("statusBody")}</p>
           <p className="mt-2 font-semibold leading-relaxed text-ink">{t("statusRule")}</p>
@@ -66,7 +66,7 @@ export default async function AboutPage({ params }: Props) {
       </section>
 
       <section id="methodology" className="mt-12 scroll-mt-28" aria-labelledby="method-title">
-        <h2 id="method-title" className="display text-2xl text-ink">{t("methodTitle")}</h2>
+        <h2 id="method-title" className="display display-m text-ink">{t("methodTitle")}</h2>
         <p className="mt-3 prose-quiet">{t("methodLede")}</p>
         <ol className="mt-5 grid gap-4">
           {steps.map(([title, body], i) => (
@@ -82,7 +82,7 @@ export default async function AboutPage({ params }: Props) {
       </section>
 
       <section id="sources" className="mt-12 scroll-mt-28" aria-labelledby="sources-title">
-        <h2 id="sources-title" className="display text-2xl text-ink">{t("sourcesTitle")}</h2>
+        <h2 id="sources-title" className="display display-m text-ink">{t("sourcesTitle")}</h2>
         <div className="prose-quiet mt-3">
           <p>{t("sourcesBody")}</p>
           <p>{t("sourcesNote")}</p>
@@ -90,7 +90,7 @@ export default async function AboutPage({ params }: Props) {
       </section>
 
       <section id="corrections" className="mt-12 scroll-mt-28" aria-labelledby="corrections-title">
-        <h2 id="corrections-title" className="display text-2xl text-ink">{t("correctionsTitle")}</h2>
+        <h2 id="corrections-title" className="display display-m text-ink">{t("correctionsTitle")}</h2>
         <p className="mt-3 prose-quiet">{t("correctionsBody")}</p>
         <ul className="mt-4 grid gap-2 text-[0.98rem]">
           <li>
@@ -103,7 +103,7 @@ export default async function AboutPage({ params }: Props) {
       </section>
 
       <section id="accessibility" className="mt-12 scroll-mt-28" aria-labelledby="access-title">
-        <h2 id="access-title" className="display text-2xl text-ink">{t("accessTitle")}</h2>
+        <h2 id="access-title" className="display display-m text-ink">{t("accessTitle")}</h2>
         <p className="mt-3 prose-quiet">{t("accessLede")}</p>
         <p className="mt-3 text-[1rem] leading-relaxed text-ink-2">{t("accessBody")}</p>
         <p className="mt-3 border-s-2 border-line ps-4 text-[0.95rem] leading-relaxed text-mute">{t("accessLimit")}</p>
@@ -113,7 +113,7 @@ export default async function AboutPage({ params }: Props) {
       </section>
 
       <section id="contact" className="mt-12 scroll-mt-28 border-t border-line pt-8" aria-labelledby="contact-title">
-        <h2 id="contact-title" className="display text-2xl text-ink">{t("contactTitle")}</h2>
+        <h2 id="contact-title" className="display display-m text-ink">{t("contactTitle")}</h2>
         <p className="mt-3 prose-quiet">{t("contactBody")}</p>
         <p className="mt-4">
           <Link href={`/${locale}/contribute`} className="btn btn-ghost">{t("contactCta")}</Link>

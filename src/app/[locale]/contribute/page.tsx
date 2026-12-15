@@ -30,7 +30,7 @@ export default async function ContributePage({ params }: Props) {
   return (
     <div className="page-narrow py-12">
       <header>
-        <h1 className="display text-4xl text-ink md:text-5xl">{t("conTitle")}</h1>
+        <h1 className="display display-xl text-ink">{t("conTitle")}</h1>
         <p className="lede mt-3">{t("conLede")}</p>
       </header>
       <ol className="mt-8 grid gap-4">
@@ -38,7 +38,7 @@ export default async function ContributePage({ params }: Props) {
           <li key={w.title} className="card flex gap-4 p-5 md:p-6">
             <span aria-hidden className="display flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-panel-2 text-lg text-flame-2">{i + 1}</span>
             <div>
-              <h2 className="display text-2xl">{w.title}</h2>
+              <h2 className="display display-m">{w.title}</h2>
               <p className="prose-quiet mt-1 text-base">{w.body}</p>
               <p className="mt-3">
                 {w.external ? <a href={w.href} className="link">{w.cta}</a> : <Link href={w.href} className="link">{w.cta}</Link>}

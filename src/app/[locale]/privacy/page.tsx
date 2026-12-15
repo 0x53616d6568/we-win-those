@@ -42,13 +42,13 @@ export default async function PrivacyPage({ params }: Props) {
   return (
     <article className="page-narrow py-12">
       <header>
-        <h1 className="display text-4xl text-ink md:text-5xl">{t("prTitle")}</h1>
+        <h1 className="display display-xl text-ink">{t("prTitle")}</h1>
         <p className="lede mt-3">{t("prLede")}</p>
         <p role="note" className="mt-4 note note-warn px-4 py-3 text-sm leading-relaxed text-ink-2">{t("prDraft")}</p>
       </header>
       {sections.map((s) => (
         <section key={s.id} aria-labelledby={s.id} className="mt-10">
-          <h2 id={s.id} className="display text-2xl text-flame-2">{s.title}</h2>
+          <h2 id={s.id} className="display display-m text-flame-2">{s.title}</h2>
           <div className="prose-quiet mt-2 text-base">
             <p>{s.body}</p>
             {s.extra}

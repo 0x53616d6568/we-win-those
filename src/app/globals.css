@@ -31,51 +31,57 @@
 @font-face { font-family: "Cormorant"; src: url("/fonts/cormorant-latin-400i.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
 
 /*
- * "The Living Memory Archive".
- *
- * Paper and charcoal first; olive carries action; red and ember are indexing
- * accents, never surfaces. No glass, no gradients used as decoration, no
+ * "The Living Memory Archive" — the web register's tokens, mirrored from the
+ * phone app (`lib/design-tokens.ts`) so the two products read as one
+ * institution. Paper and charcoal first; brand red carries action; gold is an
+ * indexing accent, never a surface. No glass, no decorative gradients, no
  * ornamental gold leaf. Token names are kept from earlier versions so that
  * every component follows the system:
  *   night* = page grounds, panel* = surfaces, ink* = text,
- *   flame* = primary action (olive), gold* = archival accent (ember),
+ *   flame* = brand red action (Tunisian crimson), gold* = archival accent,
  *   danger = correction / demonstration notices.
  *
- * Palette of the original Athar identity: cream ground, ink, Tunisian crimson, gold.
- * Measured on #fffdf9: ink 17.4:1, ink-2 9.7:1, mute 5.5:1, crimson 5.8:1,
- * crimson-2 8.2:1, gold-ink 6.7:1; white on crimson 5.9:1 — all pass AA.
- * Gold (#c9a24a) is never used for text.
+ * Measured on the paper ground #f2eee4 (WCAG 2.2 relative luminance, recomputed
+ * independently): ink 12.90, ink-2 8.90, mute 5.37, gold-ink 6.59, crimson
+ * 5.08, crimson-2 7.22, white on crimson 5.88 — every text pair passes AA.
+ * Gold (#b58a61) is an accent only: 2.68 on the ground, never used for text.
+ * Lines sit at 1.30 on the ground by design (containers are exempt from
+ * WCAG 1.4.11); control boundaries use --color-line-strong (3.0+).
  */
 @theme {
-  --color-night: #fffdf9;
-  --color-night-2: #faf4ec;
-  --color-panel: #ffffff;
-  --color-panel-2: #fdf6ee;
-  --color-line: #eadfd1;
+  --color-night: #f2eee4;
+  --color-night-2: #e9e3d5;
+  --color-panel: #fbf8f1;
+  --color-panel-2: #f0ebdf;
+  --color-line: #d9d2c6;
   --color-line-strong: #938476;
-  --color-ink: #1f1715;
-  --color-ink-2: #4d413c;
-  --color-mute: #72655e;
+  --color-ink: #252822;
+  --color-ink-2: #3d4239;
+  --color-mute: #5c6357;
   --color-flame: #c8102e;
   --color-flame-2: #9d0c23;
-  --color-flame-soft: #fbecee;
-  --color-ember: #8a6416;
-  --color-gold: #c9a24a;
-  --color-gold-ink: #78550e;
-  --color-gold-soft: #f4e9cf;
+  --color-gold: #b58a61;
+  --color-gold-ink: #6f4c2e;
+  --color-gold-soft: #efe2d2;
   --color-danger: #b3261e;
   --color-ok: #2e7d4f;
   --font-sans: "Readex", "Plex Arabic", system-ui, "Segoe UI", Tahoma, sans-serif;
   /* Kufic headings, as carved at Kairouan; Cinzel inscriptional capitals for Latin. */
   --font-display: "Reem Kufi", "Cinzel", "Readex", Georgia, serif;
 
-  /* Softness: rounded but never pill-shaped, shadows diffuse and warm. */
-  --radius-soft: 0.75rem;
-  --radius-card: 1.125rem;
+  /* Softness: the app's corners (10 / 14 / 18 px) and its one red shadow.
+     Shadows are for overlays and red-filled actions only; paper never floats. */
+  --radius-soft: 0.625rem;
+  --radius-card: 0.875rem;
   --shadow-soft: 0 1px 2px rgb(74 40 30 / 0.04), 0 10px 30px -18px rgb(74 40 30 / 0.22);
   --shadow-lift: 0 2px 4px rgb(74 40 30 / 0.05), 0 18px 40px -20px rgb(74 40 30 / 0.3);
+  --shadow-red: 0 6px 12px rgb(143 10 30 / 0.28);
   --ease-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
   --font-hand: "Aref Ruqaa", "Cormorant", "Reem Kufi", Georgia, serif;
+
+  /* The visitor-facing floor is 14 px: nothing a reader must read is smaller. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.5;
 }
 
 html {
@@ -90,7 +96,7 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   font-size: 1.0625rem;
-  line-height: 1.85;
+  line-height: 1.76;
   min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -115,40 +121,41 @@ html[dir="ltr"] body { line-height: 1.7; }
   .page { width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: 1.25rem; }
   .page-narrow { width: 100%; max-width: 47rem; margin-inline: auto; padding-inline: 1.25rem; }
 
-  .display { font-family: var(--font-display); font-weight: 700; line-height: 1.45; letter-spacing: 0; color: var(--color-ink); text-wrap: balance; }
-  html[dir="ltr"] .display { letter-spacing: 0.03em; line-height: 1.2; }
-  .eyebrow { color: var(--color-gold-ink); font-size: 0.86rem; font-weight: 600; letter-spacing: 0.01em; }
-  html[dir="ltr"] .eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem; }
-  .lede { color: var(--color-ink-2); font-size: 1.15rem; line-height: 1.85; }
+  /* The display face carries no leading of its own: the display-* scale below
+     owns size and line height, set for Arabic ascenders and descenders. */
+  .display { font-family: var(--font-display); font-weight: 700; letter-spacing: 0; color: var(--color-ink); text-wrap: balance; }
+  html[dir="ltr"] .display { letter-spacing: 0.03em; }
+  .eyebrow { color: var(--color-gold-ink); font-size: 0.9rem; font-weight: 600; letter-spacing: 0; }
+  html[dir="ltr"] .eyebrow { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.875rem; }
+  .lede { color: var(--color-ink-2); font-size: 1.15rem; line-height: 1.8; }
   .muted { color: var(--color-mute); }
 
-  /* Soft paper: a sheet resting gently on the page, rounded and warm. */
+  /* Paper: one flat sheet, a hairline, the app's 14 px corner. No shadow. */
   .card {
     background: var(--color-panel);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-card);
-    box-shadow: var(--shadow-soft);
   }
-  .card-hover { transition: border-color 0.3s var(--ease-soft), box-shadow 0.3s var(--ease-soft), transform 0.3s var(--ease-soft); }
-  .card-hover:hover { border-color: color-mix(in srgb, var(--color-flame) 45%, var(--color-line)); box-shadow: var(--shadow-lift); transform: translateY(-2px); }
+  .card-hover { transition: border-color 0.3s var(--ease-soft), background-color 0.3s var(--ease-soft); }
+  .card-hover:hover { border-color: color-mix(in srgb, var(--color-flame) 45%, var(--color-line)); background: var(--color-panel-2); }
 
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
-    min-height: 2.9rem; padding: 0.55rem 1.3rem; border-radius: var(--radius-soft);
+    min-height: 3.125rem; padding: 0.55rem 1.3rem; border-radius: var(--radius-soft);
     font-weight: 500; font-size: 1rem; line-height: 1.3;
     border: 1px solid transparent; cursor: pointer;
     transition: background-color 0.25s var(--ease-soft), border-color 0.25s var(--ease-soft), color 0.25s var(--ease-soft), box-shadow 0.25s var(--ease-soft);
   }
-  .btn-primary { background: var(--color-flame); border-color: var(--color-flame); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 8px 18px -10px rgb(160 12 37 / 0.65); }
-  .btn-primary:hover { background: var(--color-flame-2); border-color: var(--color-flame-2); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 12px 24px -12px rgb(160 12 37 / 0.75); }
+  .btn-primary { background: var(--color-flame); border-color: var(--color-flame); color: #fff; box-shadow: var(--shadow-red); }
+  .btn-primary:hover { background: var(--color-flame-2); border-color: var(--color-flame-2); color: #fff; }
   .btn-ghost { border-color: var(--color-line); color: var(--color-ink); background: var(--color-panel); }
-  .btn-ghost:hover { border-color: color-mix(in srgb, var(--color-flame) 50%, var(--color-line)); color: var(--color-flame-2); background: var(--color-flame-soft); }
+  .btn-ghost:hover { border-color: color-mix(in srgb, var(--color-flame) 50%, var(--color-line)); color: var(--color-flame-2); background: var(--color-panel-2); }
   .btn[disabled], .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
 
   .field { display: grid; gap: 0.4rem; }
   .label { font-size: 1rem; font-weight: 500; color: var(--color-ink); }
   .input {
-    width: 100%; min-height: 2.9rem; padding: 0.55rem 0.95rem; border-radius: var(--radius-soft);
+    width: 100%; min-height: 3.125rem; padding: 0.55rem 0.95rem; border-radius: var(--radius-soft);
     background: var(--color-panel); color: var(--color-ink);
     border: 1px solid var(--color-line-strong); font-size: 1rem; line-height: 1.5;
     transition: border-color 0.25s var(--ease-soft), box-shadow 0.25s var(--ease-soft);
@@ -157,12 +164,12 @@ html[dir="ltr"] body { line-height: 1.7; }
   .input:focus { border-color: var(--color-flame-2); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-flame) 22%, transparent); }
   textarea.input { min-height: 9rem; line-height: 1.9; }
   select.input { appearance: auto; }
-  .hint { font-size: 0.92rem; color: var(--color-mute); line-height: 1.65; }
+  .hint { font-size: 0.9375rem; color: var(--color-mute); line-height: 1.6; }
   .error { font-size: 0.95rem; color: var(--color-danger); font-weight: 600; }
 
   .chip {
-    display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.15rem 0.7rem; border-radius: 0.5rem;
-    border: 1px solid var(--color-line); color: var(--color-ink-2); font-size: 0.84rem; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.75rem; border-radius: 999px;
+    border: 1px solid var(--color-line); color: var(--color-ink-2); font-size: 0.9375rem; line-height: 1.5; white-space: nowrap;
     background: var(--color-panel);
   }
   .chip-flame { border-color: var(--color-danger); color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 7%, var(--color-panel)); }
@@ -184,7 +191,7 @@ html[dir="ltr"] body { line-height: 1.7; }
   /* The one light that belongs to each martyr. */
   .glow { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-gold) 55%, transparent)); }
 
-  /* A hairline of olive and ember: the only place the two meet at full strength. */
+  /* A hairline of crimson and gold: the only place the two meet at full strength. */
   .flag-band { height: 3px; background: var(--color-flame); border-bottom: 1px solid var(--color-gold); }
 
   .hand { font-family: var(--font-hand); }
@@ -194,11 +201,26 @@ html[dir="ltr"] body { line-height: 1.7; }
   .index-mark { font-variant-numeric: tabular-nums; letter-spacing: 0.04em; }
 }
 
+/*
+ * Display scale — the app's ratios (design-tokens.ts: h1 31/46, h2 26/40,
+ * h3 22/34, display 38/54) applied to the web's sizes. Declared unlayered so
+ * they own line height even where a `text-*` utility is also present; use them
+ * together with `.display`. Arabic keeps generous leading because Reem Kufi's
+ * hamza and shadda sit above the base line (W3C alreq §7.4).
+ */
+.display-xl { font-size: clamp(2.25rem, 4vw, 3rem); line-height: 1.42; }
+.display-l  { font-size: clamp(1.75rem, 2.6vw, 1.95rem); line-height: 1.48; }
+.display-m  { font-size: 1.625rem; line-height: 1.54; }
+.display-s  { font-size: 1.375rem; line-height: 1.55; }
+html[dir="ltr"] .display-xl { line-height: 1.12; }
+html[dir="ltr"] .display-l  { line-height: 1.2; }
+html[dir="ltr"] .display-m  { line-height: 1.3; }
+html[dir="ltr"] .display-s  { line-height: 1.35; }
+
 /* ------------------------------------------------------------------ motion */
 @keyframes spark { 0% { transform: scale(0.65); opacity: 0.85; } 100% { transform: scale(1.6); opacity: 0; } }
 @keyframes flicker { 0%, 100% { opacity: 1; } 45% { opacity: 0.85; } 60% { opacity: 0.94; } }
 
-html[dir="ltr"] .hero-title { font-size: clamp(1.7rem, 2.6vw, 2.5rem); line-height: 1.22; letter-spacing: 0.01em; }
 html[dir="ltr"] .hero-lede { font-size: 1.05rem; line-height: 1.75; }
 html, body { overflow-x: clip; }
 
@@ -516,7 +538,7 @@ html:not([lang="ar"]) .m3-subtitle { font-family: "Amiri", serif; font-size: cal
 .m3-latin { font-size: calc(11.6 * var(--u)); line-height: 1.12; white-space: nowrap; color: #57401c; text-shadow: 0 1px 0 rgb(255 253 245 / 0.85); }
 .m3-name:hover .m3-ar { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
 .m3-name:focus-visible { outline: 3px solid var(--color-flame); outline-offset: 1px; }
-.m3-name:target { background: rgb(201 162 74 / 0.25); box-shadow: inset 0 0 0 2px #8a6416; }
+.m3-name:target { background: color-mix(in srgb, var(--color-gold) 25%, transparent); box-shadow: inset 0 0 0 2px var(--color-gold-ink); }
 html[dir="rtl"] .m3-fresh .m3-ar { animation: chisel-rtl 2.4s steps(14, end) 0.3s backwards; }
 html[dir="ltr"] .m3-fresh .m3-ar { animation: chisel-ltr 2.4s steps(14, end) 0.3s backwards; }
 .m3-fresh .m3-no::before { content: ""; display: inline-block; width: 0.3rem; height: 0.3rem; margin-inline-end: 0.2rem; border-radius: 50%; background: var(--color-flame); vertical-align: middle; }
@@ -601,9 +623,9 @@ html[data-a11y-links="always"] .link {
 /* High contrast: the same layout, drawn in ink on white. */
 html[data-a11y-contrast="high"] {
   --color-line-strong: #000000;
-  --color-flame-soft: #ffffff;
   --shadow-soft: none;
   --shadow-lift: none;
+  --shadow-red: none;
   --color-night: #ffffff;
   --color-night-2: #ffffff;
   --color-panel: #ffffff;
@@ -612,12 +634,11 @@ html[data-a11y-contrast="high"] {
   --color-ink: #000000;
   --color-ink-2: #111111;
   --color-mute: #222222;
-  --color-flame: #26351b;
-  --color-flame-2: #1a2611;
+  --color-flame: #8f0a1e;
+  --color-flame-2: #6d0716;
   --color-gold: #000000;
   --color-gold-ink: #000000;
   --color-gold-soft: #ffffff;
-  --color-ember: #000000;
   --color-danger: #7a1f16;
 }
 html[data-a11y-contrast="high"] .card,
@@ -656,39 +677,156 @@ html[data-a11y-motion="reduce"] { scroll-behavior: auto; }
   .no-print { display: none !important; }
 }
 
-/* Public reading controls stay outside the sticky header to preserve screen space. */
-.reading-tools :is(button, a) {
-  display: inline-flex; align-items: center; gap: .55rem; min-height: 44px;
-  font-size: .96rem; font-weight: 600; color: var(--color-flame-2); cursor: pointer;
-}
-.reading-tools a { text-decoration: underline; text-underline-offset: .24em; }
-.reading-tools button span { border: 1px solid currentColor; border-radius: .5rem; padding: 0 .35rem; }
-.reading-tools button[aria-pressed=true] span { background: var(--color-flame-2); color: white; }
-body:has(.reading-tools [aria-pressed=true]) main {
-  font-size: 1.2rem; line-height: 1.8; overflow-wrap: anywhere;
-  --color-mute: #514439;
-}
-body:has(.reading-tools [aria-pressed=true]) main :is(.hint,.label,.error,.btn,.input,.text-xs,.text-sm,.text-base,.chip) {
-  font-size: 1.12rem; line-height: 1.65;
-}
-body:has(.reading-tools [aria-pressed=true]) main :is(.prose-quiet,.lede,.hero-lede) {
-  font-size: 1.3rem; line-height: 1.85;
-}
-body:has(.reading-tools [aria-pressed=true]) main :is(.btn,.input) { min-height: 52px; }
+/* Public reading controls live in the sticky header's accessibility disclosure. */
 @media (max-width: 480px) {
   .home-actions .btn { width: 100%; }
-  .reading-tools .page { padding-inline: .65rem; }
-  .reading-tools :is(button, a) { font-size: .89rem; }
   main form .btn { white-space: normal; max-width: 100%; }
   main form .field { min-width: 0; }
   main form .input { min-width: 0; }
 }
 
-body:has(.reading-tools [aria-pressed=true]) .page-stone { opacity: .32; }
-body:has(.reading-tools [aria-pressed=true]) main .card { background: #fffdf9; }
-header nav a[hreflang] { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+header nav a[hreflang] { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
 @media (max-width: 350px) {
   header > .page > div { gap: .25rem; }
   header nav[aria-label] a[hreflang] { padding-inline: .35rem; min-width: 1.8rem; }
   header [dir="ltr"] .red-lacquer { letter-spacing: .045em !important; }
+}
+
+/* ------------------------------------------------------------------ candle */
+/* The phone app's scene, at the web's scale. Six compositor-only layers
+   (halo pair on one group, flame, core, three embers): transform and opacity
+   only, no filters, no JS loop. The static drawing is the lit resting state,
+   so the reduced-motion freeze is a complete candle rather than a mid-frame. */
+.candle-stage {
+  position: relative;
+  width: min(78vw, 300px);
+  aspect-ratio: 13 / 16;
+  margin-inline: auto;
+}
+@media (min-width: 768px) {
+  .candle-stage { width: clamp(260px, 23vw, 360px); }
+}
+.candle-art { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.candle-halos {
+  transform-box: view-box; transform-origin: 130px 150px; opacity: .72;
+  animation: candle-halo 4900ms ease-in-out infinite;
+}
+.candle-halo-ignite {
+  transform-box: view-box; transform-origin: 130px 150px;
+  animation: candle-ignite-halo 540ms cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.candle-flame-ignite {
+  transform-box: view-box; transform-origin: 130px 182px;
+  animation: candle-ignite 540ms cubic-bezier(.34, 1.56, .64, 1) both;
+}
+.candle-flame-sway {
+  transform-box: view-box; transform-origin: 130px 182px;
+  animation: candle-sway 3630ms ease-in-out infinite;
+}
+.candle-flame {
+  transform-box: view-box; transform-origin: 130px 182px;
+  animation: candle-flicker 1880ms ease-in-out infinite;
+}
+.candle-core {
+  transform-box: view-box; transform-origin: 130px 177px;
+  animation: candle-core 1550ms ease-in-out infinite;
+}
+.candle-spark {
+  transform-box: fill-box; transform-origin: center; opacity: 0;
+  animation: candle-spark 4200ms cubic-bezier(.25, .46, .45, .94) infinite;
+  animation-delay: var(--delay, 0ms);
+}
+
+/* Ignition overshoots once and settles; the loops only modulate the lit rest. */
+@keyframes candle-ignite { from { transform: scale(.3); } to { transform: scale(1); } }
+@keyframes candle-ignite-halo { from { transform: scale(.72); } to { transform: scale(1); } }
+@keyframes candle-flicker {
+  0%, 100% { transform: scaleX(1.03) scaleY(.94); }
+  43.6% { transform: scaleX(.96) scaleY(1.07); }
+}
+@keyframes candle-sway {
+  0%, 100% { transform: translateX(-1.6px) rotate(-2.5deg); }
+  45.5% { transform: translateX(1.6px) rotate(2.5deg); }
+}
+@keyframes candle-core {
+  0%, 100% { transform: scaleY(.86); opacity: .65; }
+  41.3% { transform: scaleY(1.12); opacity: 1; }
+}
+@keyframes candle-halo {
+  0%, 100% { opacity: .4; transform: scale(.94); }
+  46.9% { opacity: .8; transform: scale(1.07); }
+}
+@keyframes candle-spark {
+  0% { opacity: 0; transform: translateY(0) scale(1); }
+  8.9% { opacity: .55; }
+  41.7% { opacity: .3; transform: translateY(calc(var(--rise, 50) * -.8px)) scale(.6); }
+  59.5% { opacity: 0; transform: translateY(calc(var(--rise, 50) * -1px)) scale(.35); }
+  100% { opacity: 0; transform: translateY(calc(var(--rise, 50) * -1px)) scale(.35); }
+}
+
+/* Offscreen and hidden tabs pause; the vigil resumes where it stopped. */
+.candle-stage[data-active="false"] :is(.candle-flame-ignite, .candle-halo-ignite, .candle-flame-sway, .candle-flame, .candle-core, .candle-halos, .candle-spark) {
+  animation-play-state: paused;
+}
+
+/* The visitor's preference and the system preference both freeze it, lit. */
+html[data-a11y-motion="reduce"] :is(.candle-flame-ignite, .candle-halo-ignite, .candle-flame-sway, .candle-flame, .candle-core, .candle-halos, .candle-spark) {
+  animation: none !important;
+}
+html[data-a11y-motion="reduce"] :is(.candle-flame-ignite, .candle-halo-ignite, .candle-flame-sway, .candle-flame, .candle-core) {
+  transform: none; opacity: 1;
+}
+html[data-a11y-motion="reduce"] .candle-halos { transform: scale(1.04); opacity: .8; }
+html[data-a11y-motion="reduce"] .candle-spark { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.candle-flame-ignite, .candle-halo-ignite, .candle-flame-sway, .candle-flame, .candle-core, .candle-halos, .candle-spark) {
+    animation: none !important;
+  }
+  :is(.candle-flame-ignite, .candle-halo-ignite, .candle-flame-sway, .candle-flame, .candle-core) {
+    transform: none; opacity: 1;
+  }
+  .candle-halos { transform: scale(1.04); opacity: .8; }
+  .candle-spark { opacity: 0; }
+}
+
+/* ------------------------------------------------------------------ epigraph */
+/* The Echebbi epigraph over the crowd. The photograph is atmosphere, not
+   evidence: a vertical veil carries the contrast (measured at the worst pixel
+   behind the letters), the poem stays cream, and the caption says plainly that
+   the image is an illustration. High contrast and print drop the photograph. */
+.echebbi {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #1b1e18;
+  margin-block: 5rem;
+}
+.echebbi-photo { object-fit: cover; object-position: 50% 42%; filter: saturate(1.35) contrast(1.02); }
+.echebbi-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(16 18 14 / .56) 0%, rgb(16 18 14 / .74) 46%, rgb(13 15 11 / .88) 100%);
+}
+.echebbi blockquote p { color: #fdfaf3; text-shadow: 0 1px 2px rgb(0 0 0 / .35); }
+.echebbi blockquote p + p { color: #e9e3d5; }
+.echebbi-latin { color: #d8d2c3; text-shadow: 0 1px 2px rgb(0 0 0 / .3); }
+.echebbi figcaption { color: var(--color-gold-soft); text-shadow: 0 1px 2px rgb(0 0 0 / .4); }
+.echebbi-note { font-size: .875rem; line-height: 1.5; color: #cfc7b6; }
+
+html[data-a11y-contrast="high"] .echebbi { background: #fff; }
+html[data-a11y-contrast="high"] .echebbi-photo,
+html[data-a11y-contrast="high"] .echebbi-veil { display: none; }
+html[data-a11y-contrast="high"] .echebbi :is(blockquote p, figcaption, .echebbi-latin, .echebbi-note) {
+  color: #000; text-shadow: none;
+}
+@media (forced-colors: active) {
+  .echebbi-photo { display: none; }
+  .echebbi { border-block: 1px solid CanvasText; background: Canvas; }
+}
+@media print {
+  .echebbi { background: #fff; margin-block: 1.5rem; }
+  .echebbi-photo, .echebbi-veil { display: none; }
+  .echebbi :is(blockquote p, figcaption, .echebbi-latin, .echebbi-note) { color: #000; text-shadow: none; }
 }

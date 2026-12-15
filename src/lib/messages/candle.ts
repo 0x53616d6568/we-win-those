@@ -2,6 +2,8 @@ import { makeT, type Dict } from "./make";
 
 const dict = {
   title: { ar: "شمعة ذكرى", fr: "Bougie du souvenir", en: "Memorial candle" },
+  sceneEyebrow: { ar: "تسعة وعشرون يوماً · 2010—2011", fr: "Vingt-neuf jours · 2010—2011", en: "Twenty-nine days · 2010—2011" },
+  sceneAlt: { ar: "شمعة مضاءة داخل قوس، يطوّقها إكليل من زهر الياسمين.", fr: "Une bougie allumée dans une niche en arc, entourée d’une couronne de jasmin.", en: "A lit candle in an arched niche, ringed by a crown of jasmine." },
   lede: { ar: "أشعل شمعة لروح شهيد، أو لأرواح الشهداء جميعاً. كل شمعة تزيد نوره على الخريطة يوماً كاملاً.", fr: "Allumez une bougie pour un martyr, ou pour tous les martyrs. Chaque bougie ravive sa lumière sur la carte pendant un jour.", en: "Light a candle for one martyr, or for all of them. Each candle brightens their light on the map for a day." },
   total: { ar: "{n} شمعة أُشعلت حتى الآن", fr: "{n} bougies allumées à ce jour", en: "{n} candles lit so far" },
   light: { ar: "أشعل شمعة", fr: "Allumer une bougie", en: "Light a candle" },

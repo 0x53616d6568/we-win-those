@@ -53,7 +53,7 @@ export default async function AskPage({ params, searchParams }: Props) {
   return (
     <div className="page-narrow py-12">
       <header>
-        <h1 className="display text-4xl text-ink md:text-5xl">{t("title")}</h1>
+        <h1 className="display display-xl text-ink">{t("title")}</h1>
         <p className="lede mt-3">{t("lede")}</p>
         <p className="mt-4 note px-4 py-3 text-sm leading-relaxed text-ink-2">{t("statement")}</p>
       </header>
@@ -77,7 +77,7 @@ export default async function AskPage({ params, searchParams }: Props) {
                 <li key={i} className="chip chip-flame"><span className="text-mute">{k}</span>{v && <span dir="auto">{v}</span>}</li>
               ))}
             </ul>
-            <p className="display mt-6 text-2xl">
+            <p className="display display-m mt-6">
               {answer.total === 0
                 ? t("nothing")
                 : answer.filters.monuments ? t("foundMonuments", { n: answer.total }) : t("found", { n: answer.total })}
@@ -99,7 +99,7 @@ export default async function AskPage({ params, searchParams }: Props) {
                         <img src={m.photo} alt="" loading="lazy" width={160} height={120} className="aspect-[4/3] w-28 shrink-0 rounded-lg border border-line object-cover" />
                       )}
                       <span className="min-w-0">
-                        <span className="display block text-xl">{pick(m, "name", locale)}</span>
+                        <span className="display display-s block">{pick(m, "name", locale)}</span>
                         <span className="block text-sm text-ink-2">
                           {pick({ nameAr: m.regionNameAr, nameFr: m.regionNameFr, nameEn: m.regionNameEn }, "name", locale)} · {t("monumentMartyrs", { n: m.martyrCount })}
                         </span>
@@ -112,7 +112,7 @@ export default async function AskPage({ params, searchParams }: Props) {
           </>
         )}
 
-        {answer && !answer.understood && <p className="display text-2xl">{t("notUnderstood")}</p>}
+        {answer && !answer.understood && <p className="display display-m">{t("notUnderstood")}</p>}
 
         {(!answer || answer.total === 0) && !limited && (
           <div className="mt-8">

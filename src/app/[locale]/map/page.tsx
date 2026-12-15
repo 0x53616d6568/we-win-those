@@ -20,7 +20,7 @@ export default async function MapPage({ params }: { params: Promise<{ locale: st
   return (
     <div className="page py-10">
       <header className="max-w-2xl">
-        <h1 className="display text-4xl text-ink sm:text-5xl">{t("title")}</h1>
+        <h1 className="display display-xl text-ink">{t("title")}</h1>
         <p className="lede mt-3">{t("lede")}</p>
       </header>
       <div className="mt-8">

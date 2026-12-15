@@ -40,7 +40,7 @@ export default async function TimelinePage({ params }: { params: Promise<{ local
     <div className="page-narrow py-12">
       <header>
         <p className="eyebrow">{t("kicker")}</p>
-        <h1 className="display mt-1 text-4xl text-ink sm:text-5xl">{t("title")}</h1>
+        <h1 className="display display-xl mt-1 text-ink">{t("title")}</h1>
         <p className="lede mt-3">{t("lede")}</p>
         {anyDemo && (
           <p role="note" className="mt-4 note note-warn px-4 py-2 text-sm leading-relaxed text-ink-2">
@@ -90,7 +90,7 @@ export default async function TimelinePage({ params }: { params: Promise<{ local
                 style={{ insetInlineStart: 0 }}
               />
               <p className="eyebrow">{t("dayN", { n: d.i + 1 })}</p>
-              <h2 className="display text-2xl">
+              <h2 className="display display-m">
                 <time dateTime={d.iso}>{formatDate(d.iso, locale)}</time>
               </h2>
 

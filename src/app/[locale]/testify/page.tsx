@@ -37,12 +37,12 @@ export default async function TestifyPage({ params, searchParams }: Props) {
   return (
     <div className="page-narrow py-10">
       <header className="no-print">
-        <h1 className="display text-4xl text-ink md:text-5xl">{t("title")}</h1>
+        <h1 className="display display-xl text-ink">{t("title")}</h1>
         <p className="lede mt-3">{t("lede")}</p>
       </header>
 
       <section className="card mt-6 p-5 sm:p-6" aria-labelledby="before-title">
-        <h2 id="before-title" className="display text-2xl text-ink">{t("beforeTitle")}</h2>
+        <h2 id="before-title" className="display display-m text-ink">{t("beforeTitle")}</h2>
         <ul className="mt-3 grid list-disc gap-1.5 ps-5 text-[0.98rem] leading-relaxed text-ink-2">
           <li>{t("beforePublic")}</li>
           <li>{t("beforeReview")}</li>

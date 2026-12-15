@@ -225,7 +225,7 @@ export function NightMap({ lights, events, locale, wall }: { lights: NightLight[
       <div className="card p-5 sm:p-6">
         <p className="eyebrow">{t("daysTitle")} · {t("dayOf", { n: day + 1 })}</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <p className="display text-3xl text-ink">{formatDate(iso, locale)}</p>
+          <p className="display display-l text-ink">{formatDate(iso, locale)}</p>
           <p className="text-end">
             <span className="display block text-3xl text-flame-2">{formatNumber(visible.length, locale)}</span>
             <span className="text-xs text-mute">{t("lightsSoFar", { n: "" }).trim()}</span>

@@ -251,7 +251,7 @@ export function AtlasMap({
         </div>
 
         <section className={view === "list" ? "mt-2 block lg:mt-0" : "hidden lg:mt-0 lg:block"} aria-labelledby="atlas-list-title">
-          <h2 id="atlas-list-title" className="display text-2xl text-ink">{t("shown")}</h2>
+          <h2 id="atlas-list-title" className="display display-m text-ink">{t("shown")}</h2>
           <p className="mt-1 text-ink-2" role="status">{countLabel || t("none")}</p>
           <p className="hint mt-1">{t("listHint")}</p>
 

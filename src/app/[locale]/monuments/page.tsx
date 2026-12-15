@@ -31,7 +31,7 @@ export default async function MonumentsPage({ params, searchParams }: Props) {
     <div className="page py-12">
       <header className="max-w-2xl">
         <p className="eyebrow">{tc("site")}</p>
-        <h1 className="display mt-1 text-4xl text-ink md:text-5xl">{t("title")}</h1>
+        <h1 className="display display-xl mt-1 text-ink">{t("title")}</h1>
         <p className="lede mt-3">{t("lede")}</p>
       </header>
 
@@ -65,7 +65,7 @@ export default async function MonumentsPage({ params, searchParams }: Props) {
                     <div className="aspect-[4/3] w-full bg-night-2" aria-hidden />
                   )}
                   <div className="p-4">
-                    <h2 className="display text-xl text-ink">{name}</h2>
+                    <h2 className="display display-s text-ink">{name}</h2>
                     <p className="mt-1 flex flex-wrap gap-2 text-sm">
                       <span className="chip">{pick({ nameAr: m.regionNameAr, nameFr: m.regionNameFr, nameEn: m.regionNameEn }, "name", locale)}</span>
                       <span className="chip chip-flame">{t("martyrCount", { n: m.martyrCount })}</span>

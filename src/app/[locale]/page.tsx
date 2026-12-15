@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { NightMap } from "@/components/home/NightMap";
 import { NameCombobox } from "@/components/search/NameCombobox";
@@ -14,6 +15,9 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = tHome(locale);
+  // The epigraph is the poem itself: the Arabic is the artefact and stays Arabic
+  // on every locale, with the translation set beneath it.
+  const tAr = tHome("ar");
   const tc = tCommon(locale);
   const tw = tWall(locale);
   const [lights, events, counts] = await Promise.all([getLights(), listEvents(), getTotals()]);
@@ -45,7 +49,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <div className="page grid gap-10 py-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-14 lg:py-16">
           <div>
             <p className="eyebrow">{t("kicker")}</p>
-            <h1 id="home-title" className="hero-title display mt-3 text-[2.15rem] leading-[1.45] text-ink sm:text-5xl lg:text-[3.25rem] lg:leading-[1.35]">
+            <h1 id="home-title" className="display display-xl mt-3 text-ink">
               <span className="block">{t("line1")}</span>
               <span className="mt-1 block text-flame-2">{t("line2")}</span>
             </h1>
@@ -91,12 +95,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
       {/* 3 — three understandable ways to explore */}
       <section className="page mt-14" aria-labelledby="paths-title">
-        <h2 id="paths-title" className="display text-3xl">{t("pathsTitle")}</h2>
+        <h2 id="paths-title" className="display display-l">{t("pathsTitle")}</h2>
         <ul className="mt-6 grid gap-4 md:grid-cols-3">
           {paths.map((p) => (
             <li key={p.href}>
               <Link href={`/${locale}${p.href}`} className="group card card-hover flex h-full flex-col p-5 sm:p-6">
-                <span className="display block text-2xl text-ink">{p.title}</span>
+                <span className="display display-m block text-ink">{p.title}</span>
                 <span className="mt-2 block text-[1rem] leading-relaxed text-ink-2">{p.body}</span>
                 <span className="mt-auto pt-4 text-sm font-semibold text-flame-2 underline decoration-transparent underline-offset-4 group-hover:decoration-current">
                   {t("openPath")}
@@ -110,7 +114,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       {/* 4 — the 29-day journey, now a chapter rather than the front door */}
       <section className="page mt-20" aria-labelledby="journey-title">
         <div className="max-w-3xl">
-          <h2 id="journey-title" className="display text-3xl">{t("journeyTitle")}</h2>
+          <h2 id="journey-title" className="display display-l">{t("journeyTitle")}</h2>
           <p className="lede mt-2">{t("journeyLede")}</p>
           <p className="mt-3">
             <Link href={`/${locale}/timeline`} className="link font-semibold">{t("journeyCta")}</Link>
@@ -124,7 +128,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             wall={
               <section className="card flex flex-col items-start gap-4 p-5 sm:p-6" aria-labelledby="wall-entry">
                 <div>
-                  <h3 id="wall-entry" className="display text-2xl text-ink">{tw("title")}</h3>
+                  <h3 id="wall-entry" className="display display-m text-ink">{tw("title")}</h3>
                   <p className="mt-1 text-[0.98rem] leading-relaxed text-ink-2">{tw("enterLede")}</p>
                 </div>
                 <Link href={`/${locale}/wall`} className="btn btn-primary">{tw("enter")}</Link>
@@ -138,7 +142,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="page mt-20" aria-labelledby="archive-title">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-14">
           <div>
-            <h2 id="archive-title" className="display text-3xl">{t("archiveTitle")}</h2>
+            <h2 id="archive-title" className="display display-l">{t("archiveTitle")}</h2>
             <p className="lede mt-3">{t("archiveLede")}</p>
             <p className="mt-4">
               <Link href={`/${locale}/martyrs`} className="btn btn-primary">{t("searchBtn")}</Link>
@@ -155,18 +159,23 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
       </section>
 
-      {/* 6 — a quiet epigraph, no stock photograph pretending to be the revolution */}
-      <figure className="page-narrow my-20 border-y border-line py-10 text-center" aria-labelledby="quote-by">
-        <blockquote lang="ar" dir="rtl" className="hand text-[1.75rem] leading-[2] text-ink sm:text-4xl sm:leading-[1.9]">
-          <p>{t("quote1").split(" ... ").map((half, i) => <span key={i} className="block">{half}</span>)}</p>
-          <p className="mt-3 text-ink-2">{t("quote2").split(" ... ").map((half, i) => <span key={i} className="block">{half}</span>)}</p>
-        </blockquote>
-        {locale !== "ar" && (
-          <p className="mt-4 text-lg italic text-ink-2" style={{ fontFamily: "Cormorant, Georgia, serif" }}>
-            {t("quote1")}. {t("quote2")}.
-          </p>
-        )}
-        <figcaption id="quote-by" className="eyebrow mt-5">{t("quoteBy")}</figcaption>
+      {/* 6 — the epigraph, set over the crowd */}
+      <figure className="echebbi" aria-labelledby="quote-by">
+        <Image src="/demo/flag-crowd.webp" alt="" fill sizes="100vw" className="echebbi-photo" />
+        <div className="echebbi-veil" aria-hidden="true" />
+        <div className="page-narrow relative py-16 text-center sm:py-24">
+          <blockquote lang="ar" dir="rtl" className="hand text-[1.75rem] leading-[2] sm:text-4xl sm:leading-[1.9]">
+            <p>{tAr("quote1").split(" ... ").map((half, i) => <span key={i} className="block">{half}</span>)}</p>
+            <p className="mt-3">{tAr("quote2").split(" ... ").map((half, i) => <span key={i} className="block">{half}</span>)}</p>
+          </blockquote>
+          {locale !== "ar" && (
+            <p className="echebbi-latin mt-4 text-lg italic" style={{ fontFamily: "Cormorant, Georgia, serif" }}>
+              {t("quote1")}. {t("quote2")}.
+            </p>
+          )}
+          <figcaption id="quote-by" className="eyebrow mt-5">{t("quoteBy")}</figcaption>
+          <p className="echebbi-note mt-2">{t("quoteImageNote")}</p>
+        </div>
       </figure>
 
       {/* 7 — participation, stated calmly */}
@@ -174,14 +183,14 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <h2 id="participate-title" className="sr-only">{tc("footerParticipate")}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="card flex flex-col p-6 sm:p-7">
-            <h3 className="display text-2xl text-ink">{t("candleTitle")}</h3>
+            <h3 className="display display-m text-ink">{t("candleTitle")}</h3>
             <p className="mt-2 text-[1rem] leading-relaxed text-ink-2">{t("candleBody")}</p>
             <p className="mt-auto pt-5">
               <Link href={`/${locale}/candle`} className="btn btn-ghost">{t("candleCta")}</Link>
             </p>
           </div>
           <div className="card flex flex-col p-6 sm:p-7">
-            <h3 className="display text-2xl text-ink">{t("testimonyTitle")}</h3>
+            <h3 className="display display-m text-ink">{t("testimonyTitle")}</h3>
             <p className="mt-2 text-[1rem] leading-relaxed text-ink-2">{t("testimonyBody")}</p>
             <p className="mt-auto pt-5">
               <Link href={`/${locale}/testify`} className="btn btn-ghost">{t("testimonyCta")}</Link>
@@ -194,7 +203,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
       <section className="page mt-20 border-t border-line pt-10" aria-labelledby="trust-title">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-14">
           <div className="max-w-2xl">
-            <h2 id="trust-title" className="display text-2xl">{t("trustTitle")}</h2>
+            <h2 id="trust-title" className="display display-m">{t("trustTitle")}</h2>
             <p className="mt-2 text-[1rem] leading-relaxed text-ink-2">{t("trustBody")}</p>
           </div>
           <ul className="grid gap-2 text-[0.98rem]">

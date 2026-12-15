@@ -116,7 +116,7 @@ export function AccessibilityMenu({ locale }: { locale: Locale }) {
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h2 id={titleId} className="display text-xl">{t("a11yLabel")}</h2>
+              <h2 id={titleId} className="display display-s">{t("a11yLabel")}</h2>
               <p className="mt-1 text-sm text-ink-2">{t("a11yIntro")}</p>
             </div>
             <button
@@ -149,6 +149,9 @@ export function AccessibilityMenu({ locale }: { locale: Locale }) {
                 </label>
               ))}
             </div>
+            <p className="mt-2 rounded-lg border border-line bg-panel-2 px-3 py-2 text-ink" aria-hidden="true">
+              {t("a11ySample")}
+            </p>
           </fieldset>
 
           <fieldset className="mt-4">

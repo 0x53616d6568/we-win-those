@@ -70,7 +70,7 @@ export default async function RegisterPage({
   return (
     <div className="page py-10">
       <header className="max-w-2xl">
-        <h1 className="display text-4xl text-ink sm:text-5xl">{t("title")}</h1>
+        <h1 className="display display-xl text-ink">{t("title")}</h1>
         <p className="lede mt-3">{t("lede")}</p>
       </header>
 
@@ -135,13 +135,13 @@ export default async function RegisterPage({
 
       <section className="mt-10" aria-labelledby="results-title">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-line pb-2">
-          <h2 id="results-title" className="display text-2xl text-ink">{t("results")}</h2>
+          <h2 id="results-title" className="display display-m text-ink">{t("results")}</h2>
           <p className="text-ink-2" role="status">{t("count", { n: formatNumber(result.total, locale) })}</p>
         </div>
 
         {result.rows.length === 0 ? (
           <div className="card mt-6 p-8 text-center">
-            <p className="display text-2xl text-ink">{t("noneTitle")}</p>
+            <p className="display display-m text-ink">{t("noneTitle")}</p>
             <p className="lede mx-auto mt-2 max-w-xl">{t("noneBody")}</p>
             <Link href={`/${locale}/martyrs`} className="btn btn-ghost mt-6">{t("reset")}</Link>
           </div>

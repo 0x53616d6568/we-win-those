@@ -6,7 +6,6 @@ import "../globals.css";
 import { dirOf, isLocale, LOCALES } from "@/lib/i18n";
 import { A11Y_BOOTSTRAP_SCRIPT } from "@/lib/a11y";
 import { tCommon } from "@/lib/messages/common";
-import { ReadingTools } from "@/components/ReadingTools";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { PwaRegister } from "@/components/PwaRegister";
@@ -47,17 +46,19 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <a href="#main" className="skip-link btn btn-primary">{t("skip")}</a>
         <div className="flag-band no-print" aria-hidden />
         {IS_DEMO && (
-          <p role="note" className="no-print border-b border-line bg-panel-2 px-4 py-1.5 text-center text-[0.85rem] leading-relaxed text-ink-2">
-            <span className="me-2 inline-flex items-center rounded-lg border border-danger px-1.5 py-0.5 text-[0.72rem] font-semibold text-danger">
+          <p
+            role="note"
+            className="no-print flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-b border-line bg-panel-2 px-3 py-1.5 text-center text-sm leading-tight text-ink-2"
+          >
+            <span className="whitespace-nowrap rounded-md border border-danger px-1.5 py-0.5 font-semibold text-danger">
               {t("fictional")}
             </span>
-            {t("demoBanner")}{" "}
-            <Link href={`/${locale}/about#demo`} className="link font-semibold">
-              {t("navAbout")}
+            <Link href={`/${locale}/about#demo`} className="link whitespace-nowrap font-semibold">
+              {t("demoMore")}
+              <span className="sr-only"> — {t("fictional")}</span>
             </Link>
           </p>
         )}
-        <ReadingTools locale={locale} />
         <Header locale={locale} />
         <main id="main" tabIndex={-1} className="relative flex-1">
           {children}

@@ -34,7 +34,7 @@ export function BarList({ title, id, head, rows, tableLabel }: { title: string; 
   const max = Math.max(1, ...rows.map((r) => r.value ?? 0));
   return (
     <section aria-labelledby={id} className="card p-5 md:p-7">
-      <h2 id={id} className="display text-2xl">{title}</h2>
+      <h2 id={id} className="display display-m">{title}</h2>
       {/* the visual list is decorative for assistive technology: the table below carries the data */}
       <ul className="mt-5 grid gap-2.5" aria-hidden>
         {rows.map((r) => (
@@ -64,7 +64,7 @@ export function ColumnChart({
   const width = rows.length * (W + GAP) - GAP;
   return (
     <section aria-labelledby={id} className="card p-5 md:p-7">
-      <h2 id={id} className="display text-2xl">{title}</h2>
+      <h2 id={id} className="display display-m">{title}</h2>
       {note && <p className="mt-1 text-sm text-ink-2">{note}</p>}
       {/* dates read left to right in every locale */}
       <div className="mt-5 overflow-x-auto" dir="ltr" role="group" aria-labelledby={id} tabIndex={0}>
@@ -83,7 +83,7 @@ export function ColumnChart({
           })}
         </svg>
         {/* labels live outside the stretched SVG so the type is never distorted */}
-        <div className="grid min-w-[34rem] text-[0.7rem] text-mute" style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))` }} aria-hidden>
+        <div className="grid min-w-[34rem] text-xs text-mute" style={{ gridTemplateColumns: `repeat(${rows.length}, minmax(0, 1fr))` }} aria-hidden>
           {rows.map((r, i) => (
             <span key={r.label} className="text-center tabular-nums">
               <span className="block font-semibold text-ink">{r.value ? r.value : ""}</span>

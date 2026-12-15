@@ -21,7 +21,7 @@ export default async function OfflinePage({ params }: Props) {
   const tc = tCommon(locale);
   return (
     <div className="page-narrow py-20">
-      <h1 className="display text-4xl">{t("offTitle")}</h1>
+      <h1 className="display display-xl">{t("offTitle")}</h1>
       <p className="lede mt-4">{t("offBody")}</p>
       <h2 className="label mt-8">{t("offAvailable")}</h2>
       <ul className="prose-quiet mt-2 list-disc ps-6 text-base">

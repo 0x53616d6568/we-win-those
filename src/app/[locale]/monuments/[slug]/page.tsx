@@ -36,7 +36,7 @@ export default async function MonumentPage({ params, searchParams }: Props) {
     <article className="page-narrow py-8 md:py-12">
       <header>
         <p className="eyebrow">{src === "qr" ? t("youAreHere") : t("eyebrow")}</p>
-        <h1 className="display mt-1 text-4xl leading-snug text-ink md:text-5xl">{name}</h1>
+        <h1 className="display display-xl mt-1 text-ink">{name}</h1>
         <p className="mt-3 flex flex-wrap gap-2">
           {mo.region && <span className="chip">{pick(mo.region, "name", locale)}</span>}
           <span className="chip chip-flame">{t("martyrCount", { n: mo.martyrs.length })}</span>
@@ -45,7 +45,7 @@ export default async function MonumentPage({ params, searchParams }: Props) {
       </header>
 
       <section aria-labelledby="names" className="mt-8">
-        <h2 id="names" className="display text-2xl text-flame-2">{t("namesTitle")}</h2>
+        <h2 id="names" className="display display-m text-flame-2">{t("namesTitle")}</h2>
         {mo.martyrs.length === 0 ? (
           <p className="muted mt-3">{t("noNames")}</p>
         ) : (
@@ -67,7 +67,7 @@ export default async function MonumentPage({ params, searchParams }: Props) {
 
       {story && (
         <section aria-labelledby="story" className="mt-10">
-          <h2 id="story" className="display text-2xl text-flame-2">{t("storyTitle")}</h2>
+          <h2 id="story" className="display display-m text-flame-2">{t("storyTitle")}</h2>
           <div className="prose-quiet mt-3">
             {story.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}
           </div>
@@ -75,7 +75,7 @@ export default async function MonumentPage({ params, searchParams }: Props) {
       )}
 
       <section aria-labelledby="where" className="card mt-10 p-5">
-        <h2 id="where" className="display text-xl">{t("whereTitle")}</h2>
+        <h2 id="where" className="display display-s">{t("whereTitle")}</h2>
         <dl className="mt-3 grid gap-2 text-ink-2">
           {pick(mo, "address", locale) && (
             <div className="flex flex-wrap gap-2"><dt className="muted">{t("address")}</dt><dd dir="auto">{pick(mo, "address", locale)}</dd></div>

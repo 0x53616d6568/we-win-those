@@ -29,6 +29,9 @@ export type A11ySettings = {
 
 export const A11Y_STORAGE_KEY = "athar_a11y_v1";
 
+/** The retired reading-tools bar stored a single boolean; migrated once, then deleted. */
+const LEGACY_LARGE_TEXT_KEY = "athar-large-text";
+
 export const A11Y_DEFAULTS: A11ySettings = {
   textSize: "normal",
   contrast: "normal",
@@ -77,7 +80,13 @@ export function readA11y(): A11ySettings {
   if (typeof window === "undefined") return A11Y_DEFAULTS;
   try {
     const raw = window.localStorage.getItem(A11Y_STORAGE_KEY);
-    return normalizeA11y(raw ? (JSON.parse(raw) as Partial<A11ySettings>) : null);
+    const parsed = raw ? (JSON.parse(raw) as Partial<A11ySettings>) : null;
+    const settings = normalizeA11y(parsed);
+    if (window.localStorage.getItem(LEGACY_LARGE_TEXT_KEY) === "1") {
+      window.localStorage.removeItem(LEGACY_LARGE_TEXT_KEY);
+      if (!parsed?.textSize) return { ...settings, textSize: "large" };
+    }
+    return settings;
   } catch {
     return A11Y_DEFAULTS;
   }
@@ -97,4 +106,4 @@ export function saveA11y(settings: A11ySettings) {
  * The no-flash bootstrap inlined in the document head. It runs before paint so
  * a returning visitor never sees a flash of default-size text.
  */
-export const A11Y_BOOTSTRAP_SCRIPT = `(function(){try{var s=JSON.parse(localStorage.getItem('${A11Y_STORAGE_KEY}')||'null')||{};var d=document.documentElement;var t={normal:'normal',large:'lg',larger:'xl',largest:'xxl'};if(t[s.textSize])d.dataset.a11yText=t[s.textSize];if(s.contrast==='high'||s.contrast==='normal')d.dataset.a11yContrast=s.contrast;if(s.spacing==='comfortable'||s.spacing==='normal')d.dataset.a11ySpacing=s.spacing;if(s.links==='always'||s.links==='normal')d.dataset.a11yLinks=s.links;if(s.motion==='reduce'||s.motion==='system')d.dataset.a11yMotion=s.motion;}catch(e){}})();`;
+export const A11Y_BOOTSTRAP_SCRIPT = `(function(){try{var s=JSON.parse(localStorage.getItem('${A11Y_STORAGE_KEY}')||'null')||{};var d=document.documentElement;var t={normal:'normal',large:'lg',larger:'xl',largest:'xxl'};var legacy=localStorage.getItem('${LEGACY_LARGE_TEXT_KEY}')==='1';if(legacy)localStorage.removeItem('${LEGACY_LARGE_TEXT_KEY}');if(t[s.textSize])d.dataset.a11yText=t[s.textSize];else if(legacy)d.dataset.a11yText='lg';if(s.contrast==='high'||s.contrast==='normal')d.dataset.a11yContrast=s.contrast;if(s.spacing==='comfortable'||s.spacing==='normal')d.dataset.a11ySpacing=s.spacing;if(s.links==='always'||s.links==='normal')d.dataset.a11yLinks=s.links;if(s.motion==='reduce'||s.motion==='system')d.dataset.a11yMotion=s.motion;}catch(e){}})();`;

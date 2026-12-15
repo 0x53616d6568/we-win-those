@@ -188,7 +188,7 @@ function EmptyState({ locale, filter }: { locale: Locale; filter: GalleryFilter 
   const message = filter === "video" ? t("noVideo") : filter === "audio" ? t("noAudio") : t("noneOther");
   return (
     <div className="card mt-8 p-8 text-center md:p-12">
-      <p className="display text-2xl text-ink">{t("emptyTitle")}</p>
+      <p className="display display-m text-ink">{t("emptyTitle")}</p>
       <p className="lede mx-auto mt-3 max-w-xl" role="status">{message}</p>
       {(filter === "video" || filter === "audio") && (
         <Link href={`/${locale}/testify`} className="btn btn-primary mt-6">{t("share")}</Link>

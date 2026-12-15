@@ -19,7 +19,7 @@ export function MartyrCard({ m, locale }: { m: MartyrCardData; locale: Locale })
     <Link href={`/${locale}/m/${m.publicId}`} className="card card-hover flex items-center gap-4 p-4">
       <Seal id={m.publicId} size={64} className="shrink-0 text-flame" />
       <span className="min-w-0">
-        <span className="display block truncate text-xl text-ink">{fullName(m, locale)}</span>
+        <span className="display display-s block truncate text-ink">{fullName(m, locale)}</span>
         <span className="mt-0.5 block text-sm text-ink-2">
           {[place, formatDate(m.deathDate, locale)].filter(Boolean).join(" · ")}
         </span>

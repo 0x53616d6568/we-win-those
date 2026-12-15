@@ -7,6 +7,7 @@ import { candles, martyrs } from "@/db/schema";
 import { formatDate, formatNumber, fullName, isLocale } from "@/lib/i18n";
 import { tCandle } from "@/lib/messages/candle";
 import { CandleForm } from "@/components/family/CandleForm";
+import { CandleScene } from "@/components/candle/CandleScene";
 
 export const dynamic = "force-dynamic";
 
@@ -41,17 +42,20 @@ export default async function CandlePage({ params }: Props) {
 
   return (
     <div>
-      <header className="page pt-10">
-        <p className="eyebrow">{t("title")}</p>
-        <h1 className="display mt-1 text-4xl text-ink sm:text-5xl">{t("title")}</h1>
-        <p className="lede mt-3 max-w-2xl">{t("lede")}</p>
-        <p className="mt-4 text-ink-2">{t("total", { n: formatNumber(total, locale) })}</p>
-        <p className="hint mt-1">{t("totalNote")}</p>
+      <header className="page grid gap-10 pt-10 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:gap-14">
+        <div>
+          <p className="eyebrow">{t("sceneEyebrow")}</p>
+          <h1 className="display display-xl mt-2 text-ink">{t("title")}</h1>
+          <p className="lede mt-3 max-w-2xl">{t("lede")}</p>
+          <p className="mt-4 text-ink-2">{t("total", { n: formatNumber(total, locale) })}</p>
+          <p className="hint mt-1">{t("totalNote")}</p>
+        </div>
+        <CandleScene label={t("sceneAlt")} />
       </header>
 
       <div className="page-narrow py-8">
         <section className="card p-5 sm:p-6" aria-labelledby="before-title">
-          <h2 id="before-title" className="display text-2xl text-ink">{t("beforeTitle")}</h2>
+          <h2 id="before-title" className="display display-m text-ink">{t("beforeTitle")}</h2>
           <ul className="mt-3 grid list-disc gap-1.5 ps-5 text-[0.98rem] leading-relaxed text-ink-2">
             <li>{t("before1")}</li>
             <li>{t("before2")}</li>
@@ -65,7 +69,7 @@ export default async function CandlePage({ params }: Props) {
         </div>
 
         <section aria-labelledby="wall" className="mt-14">
-          <h2 id="wall" className="display text-3xl text-ink">{t("wallTitle")}</h2>
+          <h2 id="wall" className="display display-l text-ink">{t("wallTitle")}</h2>
           <p className="hint mt-1">{t("moderated")}</p>
           {wall.length === 0 ? (
             <p className="muted mt-6">{t("wallEmpty")}</p>

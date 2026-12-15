@@ -169,7 +169,7 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
   if (done) {
     return (
       <section className="card p-6 md:p-8" aria-labelledby={`${uid}-done`}>
-        <h2 id={`${uid}-done`} ref={heading} tabIndex={-1} className="display text-3xl text-ok outline-none">{t("doneTitle")}</h2>
+        <h2 id={`${uid}-done`} ref={heading} tabIndex={-1} className="display display-l text-ok outline-none">{t("doneTitle")}</h2>
         <p className="prose-quiet mt-3">{t("doneBody")}</p>
         <div className="mt-6 rounded-lg border border-line bg-panel-2 p-5 text-center">
           <p className="label text-ink-2">{t("trackingCode")}</p>
@@ -208,7 +208,7 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
       </ol>
       <div>
         <p id={`${uid}-step`} className="eyebrow">{t("step", { n: step })}</p>
-        <h2 aria-describedby={`${uid}-step`} ref={heading} tabIndex={-1} className="display mt-1 text-2xl outline-none md:text-3xl">{t(`step${step}` as TestifyKey)}</h2>
+        <h2 aria-describedby={`${uid}-step`} ref={heading} tabIndex={-1} className="display display-m mt-1 outline-none">{t(`step${step}` as TestifyKey)}</h2>
       </div>
 
       {step === 1 && (
@@ -330,7 +330,7 @@ export function TestifyForm({ locale, initial }: { locale: Locale; initial: Pick
           </div>
 
           <fieldset className="rounded-lg border border-line bg-panel-2 p-5">
-            <legend className="display px-2 text-xl">{t("consentTitle")}</legend>
+            <legend className="display display-s px-2">{t("consentTitle")}</legend>
             <label className="flex cursor-pointer items-start gap-3">
               <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-2 h-5 w-5 shrink-0 accent-flame" aria-required aria-describedby={describedBy("consent")} aria-invalid={!!errors.consent} />
               <span className="text-ink">{t("consentText")}</span>
