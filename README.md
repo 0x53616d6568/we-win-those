@@ -6,13 +6,13 @@
 
 <div dir="rtl">
 
-**ملخّص.** «أثر» منصّة وطنية لحفظ ذاكرة شهداء الثورة لفائدة مؤسسة فداء: ملف توثيقي لكل شهيد، محرّك بحث يفهم اختلاف كتابة الأسماء بين العربية والفرنسية، خريطة تفاعلية، نصب تذكارية برموز QR، فضاء لجمع شهادات العائلات بموافقتها الصريحة ومراجعتها قبل النشر، وفضاء إدارة بصلاحيات متعدّدة وسجلّ تدقيق لا يمكن التلاعب به. الواجهة بثلاث لغات (العربية، الفرنسية، الإنجليزية). تُثبَّت المنظومة كاملة بأمر واحد عبر Docker. **كل البيانات المرفقة وهميّة لأغراض العرض.**
+**ملخّص.** «أثر» منصّة وطنية لحفظ ذاكرة شهداء الثورة لفائدة مؤسسة فداء: ملف توثيقي لكل شهيد، محرّك بحث يفهم اختلاف كتابة الأسماء بين العربية والفرنسية، خريطة تفاعلية، نصب تذكارية برموز QR، فضاء لجمع شهادات العائلات بموافقتها الصريحة ومراجعتها قبل النشر، وفضاء إدارة بصلاحيات متعدّدة وسجلّ تدقيق يكشف كل تعديل أو حذف جزئي. ويرافقه تطبيق للهاتف يضمّ فضاءً خاصًّا بالعائلات. الواجهة بثلاث لغات (العربية، الفرنسية، الإنجليزية). تُثبَّت المنظومة كاملة بأمر واحد عبر Docker. **كل البيانات المرفقة وهميّة لأغراض العرض.**
 
 </div>
 
 ---
 
-[Rapport technique](docs/rapport-technique.md) · [Déploiement](docs/deployment.md) · [Sécurité](docs/security.md) · [Pare-feu web](docs/waf.md) · [Courriel](docs/mailpit.md)
+[Rapport complet (LaTeX)](docs/rapport/rapport-athar.tex) · [Résumé technique](docs/rapport-technique.md) · [Déploiement](docs/deployment.md) · [Sécurité](docs/security.md) · [Pare-feu web](docs/waf.md) · [Courriel](docs/mailpit.md)
 
 ## Parcours de démonstration
 
@@ -25,11 +25,21 @@
 
 | Pour | Fonctions |
 |---|---|
-| **Visiteurs et chercheurs** (sans compte) | Registre et recherche avancée, dossier de chaque martyr avec lien permanent, carte interactive, chronologie des 29 jours, mémoriaux, « marche de la mémoire » sur le terrain, bougie du souvenir, statistiques, données ouvertes et API |
-| **Familles** | Dépôt d'un témoignage (texte, photo, document, audio, vidéo) avec consentement explicite, code de suivi, retrait du consentement |
-| **Fondation Fidaa** (back-office) | Gestion des dossiers, des mémoriaux et de leurs QR codes, file de relecture des témoignages, modération des bougies, comptes et rôles, journal d'audit, import des données réelles |
+| **Visiteurs et chercheurs** (sans compte) | Registre et recherche avancée, dossier de chaque martyr avec lien permanent, mur des martyrs en 3D, carte interactive, chronologie des 29 jours, mémoriaux, « marche de la mémoire » sur le terrain, bougie du souvenir, statistiques, données ouvertes et API |
+| **Familles** | Dépôt d'un témoignage (texte, photo, document, audio, vidéo) avec consentement explicite, code de suivi, retrait du consentement. Espace privé dans l'application mobile : famille, souvenirs et discussion |
+| **Fondation Fidaa** (back-office) | Gestion des dossiers, des mémoriaux et de leurs QR codes, file de relecture des témoignages, modération des bougies, comptes et rôles, comptes des familles, centre de sécurité, journal d'audit, import des données réelles |
 
 Trois langues (arabe par défaut, français, anglais), écriture de droite à gauche complète, application installable (PWA) utilisable hors connexion pour les pages déjà consultées.
+
+### Les trois composants
+
+| Composant | Où | Rôle |
+|---|---|---|
+| **Site et API** | ce dépôt | registre public, administration, API ouverte |
+| **Application mobile** (Expo, React Native) | dépôt [AtharPhoneApp](https://github.com/0x53616d6568/AtharPhoneApp) | registre sur téléphone, lecture des QR codes, marche de la mémoire, témoignages, espace des familles |
+| **Service des familles** (Fastify) | dossier `family-service/` du dépôt AtharPhoneApp | comptes et contenus privés des familles, avec sa propre base PostgreSQL |
+
+L'application lit les dossiers par l'API de ce site : il n'existe qu'un seul registre. Le service des familles est facultatif ; le site fonctionne sans lui.
 
 Identité visuelle : fond blanc ivoire, rouge profond comme seul accent fort, une touche d'or pour l'ornement — les couleurs du drapeau tunisien, employées avec retenue.
 
@@ -37,18 +47,30 @@ Identité visuelle : fond blanc ivoire, rouge profond comme seul accent fort, un
 
 ## Installation en une commande
 
-Prérequis : Docker et Docker Compose. Copier le modèle une seule fois. Avant le démarrage, remplacer les mots de passe et générer séparément `APP_SECRET` et `CONTACT_ENCRYPTION_KEY` avec `openssl rand -hex 32` pour chaque clé. Utiliser un mot de passe PostgreSQL compatible avec une URL. Conserver les clés hors du dépôt. Sans la clé de chiffrement, les coordonnées sauvegardées sont illisibles.
+Prérequis : Docker et Docker Compose. Copier le modèle une seule fois. Avant le démarrage, remplacer les mots de passe et générer séparément `APP_SECRET`, `CONTACT_ENCRYPTION_KEY`, `ATHAR_WEB_PASSWORD` et `ATHAR_VIDEO_PASSWORD` avec `openssl rand -hex 32` (quatre valeurs différentes). Utiliser un mot de passe PostgreSQL compatible avec une URL. Conserver les clés hors du dépôt. Sans la clé de chiffrement, les coordonnées sauvegardées sont illisibles.
 
 ```bash
 cp .env.example .env      # puis remplacer toutes les valeurs CHANGE_ME
 docker compose up -d --build
 ```
 
-Le premier démarrage applique les migrations, crée le compte administrateur et, si `DEMO_MODE=true`, charge le jeu de données fictif. Le site répond ensuite sur **https://localhost** (certificat local : le navigateur affiche un avertissement, c'est attendu) ou sur le domaine indiqué dans `SITE_DOMAIN`.
+Le premier démarrage applique les migrations, crée les rôles PostgreSQL restreints et le compte administrateur et, si `DEMO_MODE=true`, charge le jeu de données fictif. Le site répond ensuite sur **https://localhost** (certificat local : le navigateur affiche un avertissement, c'est attendu) ou sur le domaine indiqué dans `SITE_DOMAIN`.
 
 - Site public : `https://localhost/`
 - Back-office : `https://localhost/admin`
 - API : `https://localhost/api/v1/openapi.json`
+
+Le pare-feu web démarre en mode détection : il signale les requêtes suspectes sans les bloquer. Voir [docs/waf.md](docs/waf.md) pour activer le blocage après recette.
+
+### Service des familles (facultatif)
+
+Cloner AtharPhoneApp à côté de ce dépôt (ou indiquer le chemin de `family-service` dans `ATHAR_FAMILY_DIR`), puis ajouter à `.env` trois valeurs distinctes produites par `openssl rand -hex 32` : `FAMILY_DB_PASSWORD`, `FAMILY_AUTH_KEY` et `FAMILY_STAFF_KEY`.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.family.yml up -d --build
+```
+
+Les administrateurs et les éditeurs importent ensuite les créateurs de familles dans `/admin/family/accounts`. Les familles utilisent uniquement l'application mobile.
 
 ### Comptes de démonstration
 
@@ -57,6 +79,8 @@ Le premier démarrage applique les migrations, crée le compte administrateur et
 | Administrateur | `admin@athar.tn` (ou `SEED_ADMIN_EMAIL`) | la valeur de `SEED_ADMIN_PASSWORD` dans `.env` |
 | Éditeur des dossiers | `editor@athar.tn` | la même (mode démonstration uniquement) |
 | Relecteur des témoignages | `reviewer@athar.tn` | la même (mode démonstration uniquement) |
+
+Les comptes administrateur et éditeur doivent activer un second facteur (TOTP) à la première connexion : prévoir une application d'authentification.
 
 Aucun mot de passe n'est écrit dans le code : ils viennent tous de `.env`.
 
@@ -91,8 +115,9 @@ npm run dev                                        # http://localhost:3000
 | Commande | Rôle |
 |---|---|
 | `npm run dev` / `build` / `start` | serveur de développement, construction, production |
-| `npm run typecheck` | vérification TypeScript |
+| `npm run typecheck` / `lint` | vérification TypeScript, analyse du code |
 | `npm test` | tests automatisés (voir ci-dessous) |
+| `npm run test:a11y` | contrôles d'accessibilité dans le navigateur, l'application étant lancée |
 | `npm run db:generate` | génère une migration SQL à partir de `src/db/schema.ts` |
 | `npm run db:migrate` | applique les migrations du dossier `drizzle/` |
 | `npm run db:seed [-- --demo]` | gouvernorats et compte administrateur ; `--demo` ajoute les données fictives |
@@ -101,6 +126,8 @@ npm run dev                                        # http://localhost:3000
 | `npm run db:purge [-- --yes]` | efface les données dont la durée de conservation est dépassée |
 | `npm run db:reindex` | recalcule les colonnes de recherche après une modification des règles de noms |
 | `npm run import -- …` | importe les données réelles (CSV ou JSON) |
+| `npm run video:worker` | convertit les vidéos reçues (FFmpeg requis ; lancé automatiquement par Docker) |
+| `npm run mail:worker` | envoie les courriels vers Mailpit en développement (voir [docs/mailpit.md](docs/mailpit.md)) |
 
 ### Tests
 
@@ -108,9 +135,9 @@ npm run dev                                        # http://localhost:3000
 npm test
 ```
 
-Les tests couvrent les parcours critiques demandés par le cahier des charges — **recherche, connexion, permissions** — ainsi que l'intégrité du journal d'audit, la validation des fichiers envoyés et l'API publique. Ils créent leur propre base `athar_test` à côté de la base de travail (qu'ils ne touchent jamais) et y chargent quelques dossiers fictifs. Si PostgreSQL est injoignable, les suites qui en dépendent sont ignorées et les autres s'exécutent.
+Les tests couvrent les parcours critiques demandés par le cahier des charges — **recherche, connexion, permissions** — ainsi que l'intégrité du journal d'audit, la validation des fichiers envoyés, l'antivirus, le chiffrement des contacts, la politique de contenu, l'import et l'API publique. Ils créent leur propre base `athar_test` à côté de la base de travail (qu'ils ne touchent jamais) et y chargent quelques dossiers fictifs. Si PostgreSQL est injoignable, les suites qui en dépendent sont ignorées et les autres s'exécutent.
 
-L'intégration continue (`.github/workflows/ci.yml`) enchaîne : vérification des types, migrations, données fictives, tests, construction.
+L'intégration continue (`.github/workflows/ci.yml`) enchaîne : contrôle des fichiers Compose, vérification des types, migrations, données fictives, tests, construction des images et test du pare-feu.
 
 ## Structure du projet
 
@@ -118,20 +145,22 @@ L'intégration continue (`.github/workflows/ci.yml`) enchaîne : vérification d
 src/
   app/
     [locale]/        pages publiques (ar, fr, en)
-    admin/           back-office (connexion, dossiers, relecture, comptes, journal, import)
+    admin/           back-office (connexion, dossiers, relecture, comptes, familles, sécurité, journal, import)
     api/v1/          API publique en lecture seule + exports
-    api/…            santé, suggestions de recherche, dépôt des témoignages
+    api/…            santé, suggestions, dépôt et suivi des témoignages, bougies, noms du mur
     m/, q/           liens permanents des dossiers et adresses courtes des QR codes
     media/           fichiers envoyés, servis selon leur statut de publication
   components/        composants partagés
   db/                schéma (Drizzle) et connexion PostgreSQL
   lib/               recherche et règles de noms, authentification, rôles, audit, fichiers, import, API
-  proxy.ts           choix de la langue
+  proxy.ts           choix de la langue et politique de sécurité du contenu
 drizzle/             migrations SQL
-scripts/             migration, données, import, sauvegarde, restauration, démarrage du conteneur
+docker/              images Caddy (pare-feu) et ClamAV, route du service des familles
+public/wall/         mur des martyrs en 3D
+scripts/             migration, données, import, purge, workers vidéo et courriel, sauvegarde, restauration
 tests/               tests automatisés
 docs/                documentation
-Dockerfile · docker-compose.yml · Caddyfile · .env.example
+Dockerfile · docker-compose.yml · docker-compose.family.yml · Caddyfile · .env.example
 ```
 
 ## Documentation
@@ -145,8 +174,25 @@ Dockerfile · docker-compose.yml · Caddyfile · .env.example
 | [docs/security.md](docs/security.md) | mesures de sécurité, point par point (OWASP Top 10), et limites connues |
 | [docs/data-protection.md](docs/data-protection.md) | protection des données personnelles (loi organique n° 2004-63) |
 | [docs/deployment.md](docs/deployment.md) | mise en production, HTTPS, sauvegardes, mises à jour |
-| [docs/data-import.md](docs/data-import.md) | import des données réelles |
+| [docs/data-import.md](docs/data-import.md) | import des données réelles et modèle de fiche fictif |
+| [docs/waf.md](docs/waf.md) | pare-feu web : détection, blocage et vérification |
+| [docs/mailpit.md](docs/mailpit.md) | courriels de test et envoi réel |
+| [docs/accessibility.md](docs/accessibility.md) · [docs/performance.md](docs/performance.md) | contrôles d'accessibilité et mesures de performance |
+| [docs/vercel.md](docs/vercel.md) | hébergement sur Vercel et ses limites |
+| [docs/rapport/rapport-athar.tex](docs/rapport/rapport-athar.tex) | rapport complet en LaTeX : conception UML, architecture, sécurité, couverture du cahier des charges |
 | [CREDITS.md](CREDITS.md) | bibliothèques, polices, données et outils utilisés, avec leurs licences |
+
+## État du projet
+
+Les exigences fonctionnelles du cahier des charges sont couvertes. Restent à faire avant une mise en production :
+
+- mettre à jour la démonstration en ligne (https://athar-demo-chi.vercel.app), qui affiche une version antérieure à ce dépôt ;
+- activer le blocage du pare-feu après recette, et faire réaliser un test d'intrusion ;
+- configurer l'envoi des messages aux familles ;
+- vérifier l'accessibilité avec un lecteur d'écran et de vrais utilisateurs ;
+- importer les données officielles. Sans coordonnées, un dossier n'apparaît pas sur la carte.
+
+Un témoignage accepte un seul fichier. Après un retrait de consentement, le contenu disparaît aussitôt du site, mais le personnel doit encore effacer le fichier du serveur.
 
 ## Droits
 

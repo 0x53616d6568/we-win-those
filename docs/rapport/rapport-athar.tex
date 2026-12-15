@@ -1,0 +1,1112 @@
+% Rapport technique du projet Athar.
+% Compilation : pdflatex rapport-athar.tex (trois passes), ou Overleaf avec le moteur pdfLaTeX.
+% Aucun fichier externe : tous les schémas sont dessinés en TikZ.
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{textcomp}
+\usepackage[french]{babel}
+\frenchsetup{og=«,fg=»}
+\usepackage{microtype}
+\usepackage[a4paper,margin=25mm,headheight=14pt]{geometry}
+\usepackage{xcolor}
+\usepackage{array,booktabs,longtable}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{pdflscape}
+\usepackage{adjustbox}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{babel,arrows.meta,calc,fit,backgrounds,positioning,shapes.geometric,shapes.multipart}
+
+\definecolor{ink}{HTML}{172E38}
+\definecolor{flame}{HTML}{A82738}
+\definecolor{sea}{HTML}{12635E}
+\definecolor{gold}{HTML}{8A6A2F}
+\definecolor{fog}{HTML}{EDF4F2}
+\definecolor{okg}{HTML}{2F6B45}
+\definecolor{gris}{HTML}{5A5A5A}
+
+\usepackage[colorlinks,linkcolor=sea,urlcolor=sea,citecolor=sea,
+  pdftitle={Athar : rapport technique},
+  pdfauthor={Sameh Ourabi, Majd Gharbi, Ayoub Dababi}]{hyperref}
+
+\setlength{\parskip}{.45em}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\renewcommand{\arraystretch}{1.25}
+\setlist{itemsep=.15em,topsep=.3em}
+
+\titleformat{\chapter}[display]{\normalfont\sffamily\bfseries\color{ink}}
+  {\color{flame}\large Chapitre \thechapter}{.4em}{\Huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{22pt}
+\titleformat*{\section}{\Large\sffamily\bfseries\color{ink}}
+\titleformat*{\subsection}{\large\sffamily\bfseries\color{sea}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Athar}
+\fancyhead[R]{\small\sffamily\color{ink}Rapport technique}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.4pt}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\cod}[1]{{\small\texttt{#1}}}
+\newcommand{\fait}{\textcolor{okg}{\textbf{Réalisé}}}
+\newcommand{\partiel}{\textcolor{gold}{\textbf{Partiel}}}
+\newcommand{\areprendre}{\textcolor{flame}{\textbf{À finaliser}}}
+\newcommand{\tete}[1]{\textbf{\color{ink}#1}}
+\newcommand{\encadre}[2]{\par\medskip\noindent\begingroup\setlength{\fboxsep}{9pt}%
+  \colorbox{fog}{\parbox{\dimexpr\linewidth-18pt\relax}{{\sffamily\bfseries\color{flame}#1}\par\smallskip #2}}\endgroup\par\medskip}
+
+\lstset{basicstyle=\small\ttfamily,backgroundcolor=\color{fog},frame=single,rulecolor=\color{sea},
+  breaklines=true,columns=fullflexible,keepspaces=true,aboveskip=.8em,belowskip=.8em}
+
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  boite/.style={draw=sea,fill=fog,rounded corners=2pt,align=center,text width=3.1cm,minimum height=1.15cm,font=\small\sffamily},
+  sombre/.style={boite,draw=ink,fill=ink,text=white},
+  donnee/.style={boite,draw=gold,fill=gold!12},
+  externe/.style={boite,draw=black!50,fill=white,dashed},
+  flux/.style={->,thick,ink},
+  etiq/.style={font=\scriptsize\sffamily,fill=white,inner sep=1.5pt,align=center},
+  cu/.style={draw=sea,fill=fog,ellipse,align=center,text width=2.9cm,minimum height=1cm,inner sep=1pt,font=\scriptsize\sffamily},
+  abus/.style={draw=black,fill=black!85,text=white,ellipse,align=center,text width=2.9cm,minimum height=1.1cm,inner sep=1pt,font=\scriptsize\sffamily},
+  parade/.style={cu,draw=okg,fill=okg!12},
+  classe/.style={draw=ink,rectangle split,rectangle split parts=2,rectangle split part fill={sea!18,white},
+    text width=4.3cm,align=left,font=\scriptsize\sffamily,anchor=north,inner sep=3pt},
+  card/.style={font=\scriptsize\sffamily,inner sep=2pt},
+  etat/.style={draw=ink,fill=fog,rounded corners=8pt,align=center,text width=2.5cm,minimum height=1cm,font=\small\sffamily},
+  msg/.style={->,thick,sea},
+}
+
+% \acteur{nom}{x}{y}{libellé}
+\newcommand{\acteur}[4]{%
+  \begin{scope}[shift={(#2,#3)}]
+    \draw[thick,ink] (0,.45) circle (.16);
+    \draw[thick,ink] (0,.29) -- (0,-.15);
+    \draw[thick,ink] (-.28,.13) -- (.28,.13);
+    \draw[thick,ink] (0,-.15) -- (-.24,-.55);
+    \draw[thick,ink] (0,-.15) -- (.24,-.55);
+    \node[font=\scriptsize\sffamily\bfseries,align=center,text width=2.2cm,anchor=north] at (0,-.58) {#4};
+    \coordinate (#1e) at (.38,.05);
+    \coordinate (#1w) at (-.38,.05);
+  \end{scope}}
+
+\begin{document}
+
+%====================================================================
+\begin{titlepage}
+\centering\sffamily
+{\color{ink}\large Hackathon de la Fondation Fidaa\par}
+{\color{ink} Registre numérique pour la préservation de la mémoire de la révolution\par}
+\vspace{32mm}
+{\color{flame}\rule{.35\linewidth}{1.2pt}\par}
+\vspace{10mm}
+{\color{ink}\fontsize{58}{64}\selectfont\bfseries Athar\par}
+\vspace{5mm}
+{\color{sea}\LARGE Rapport technique\par}
+\vspace{4mm}
+{\color{ink}\large Plateforme web et application mobile\\[2pt] Conception, architecture et sécurité\par}
+\vspace{10mm}
+{\color{flame}\rule{.35\linewidth}{1.2pt}\par}
+\vspace{22mm}
+{\color{ink}\large\textbf{Réalisé par}\par\vspace{3mm}
+Sameh \textsc{Ourabi}\par\vspace{1mm}
+Majd \textsc{Gharbi}\par\vspace{1mm}
+Ayoub \textsc{Dababi}\par}
+\vfill
+{\color{ink}\textbf{Organisme bénéficiaire :} Fondation Fidaa\par\vspace{2mm}
+Décembre 2026\par}
+\vspace{8mm}
+{\small\color{gris} Toutes les données présentes dans la plateforme de démonstration sont fictives.\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+
+Athar (« trace » en arabe) est un registre numérique consacré aux martyrs de la révolution tunisienne, conçu pour la Fondation Fidaa. Il réunit un dossier documentaire par martyr, une recherche tolérante aux variantes d'écriture entre l'arabe et le français, une carte interactive, des mémoriaux accessibles par QR code et un circuit de collecte des témoignages fondé sur le consentement des familles.
+
+La solution comprend une \textbf{plateforme web} (site public, administration et API ouverte), une \textbf{application mobile} et un \textbf{service privé réservé aux familles}, isolé du registre public. L'ensemble repose sur des technologies open source et s'installe avec Docker Compose sur un serveur que la Fondation peut maîtriser.
+
+La sécurité est traitée par couches : pare-feu applicatif, politique de contenu stricte, double authentification, permissions par rôle, chiffrement des coordonnées, analyse antivirus obligatoire, moindre privilège en base et journal d'audit chaîné. Ce rapport présente l'analyse du besoin, la conception UML, l'architecture, les choix techniques et leur justification, puis la couverture point par point du cahier des charges. Il indique aussi ce qui reste à finaliser.
+
+\medskip
+\textbf{Mots-clés :} mémoire numérique, Next.js, React Native, PostgreSQL, sécurité applicative, RBAC, protection des données personnelles, accessibilité.
+
+\tableofcontents
+\listoffigures
+\clearpage
+\pagenumbering{arabic}
+
+%====================================================================
+\chapter{Contexte et objectifs}
+
+\section{Contexte}
+La Fondation Fidaa souhaite préserver la mémoire des martyrs de la révolution tunisienne et la rendre accessible aux générations futures, aux chercheurs et au public. Elle a lancé un hackathon de 48 heures, ouvert à six équipes de trois étudiants, pour concevoir un registre numérique national qui rassemble aussi les témoignages des familles.
+
+Le cahier des charges demande un produit original, complet et prêt à être hébergé, et non un prototype de démonstration visuelle.
+
+\section{Problématique}
+Le sujet combine quatre difficultés :
+\begin{itemize}
+  \item \textbf{Linguistique} : un même nom s'écrit de plusieurs façons en arabe et en français, avec ou sans voyelles brèves, hamza ou article.
+  \item \textbf{Humaine} : les témoignages sont sensibles. Rien ne doit être publié sans l'accord explicite de la famille et une relecture.
+  \item \textbf{Sécuritaire} : la plateforme accepte des fichiers du public et conserve des coordonnées privées.
+  \item \textbf{Institutionnelle} : la Fondation doit pouvoir héberger, auditer et maintenir la solution sans dépendre d'un fournisseur.
+\end{itemize}
+
+\section{Objectifs}
+\begin{enumerate}
+  \item Offrir un registre public, consultable sans compte, en arabe, français et anglais.
+  \item Permettre aux familles de témoigner dans un cadre sûr et de retirer leur consentement.
+  \item Donner à la Fondation un espace d'administration complet et traçable.
+  \item Accompagner le visiteur sur le terrain, sur téléphone, même avec un réseau partiel.
+  \item Livrer une solution installable en une commande, testée et documentée.
+\end{enumerate}
+
+\section{Périmètre de la solution}
+\begin{center}
+\begin{tabular}{@{}L{3.6cm}L{11.6cm}@{}}
+\toprule
+\tete{Composant} & \tete{Rôle} \\
+\midrule
+Site public & Registre, recherche, carte, chronologie, mémoriaux, mur des martyrs en 3D, témoignages, statistiques et données ouvertes \\
+Administration & Gestion des dossiers, relecture, comptes, permissions, imports et journal d'audit \\
+API publique & Accès documenté en lecture seule et exports ouverts pour les chercheurs \\
+Application mobile & Consultation du registre, scan des QR codes, marche de la mémoire, bougies et témoignages \\
+Service familles & Espace privé : comptes vérifiés, familles, souvenirs et discussion \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+%====================================================================
+\chapter{Analyse du besoin}
+
+\section{Acteurs}
+\begin{longtable}{@{}L{3.6cm}L{11.6cm}@{}}
+\toprule
+\tete{Acteur} & \tete{Besoins principaux} \\
+\midrule
+\endhead
+Visiteur, chercheur & Consulter le registre et la carte, rechercher et télécharger les données ouvertes, sans inscription \\
+Famille & Déposer un témoignage, suivre sa décision et retirer son consentement ; accéder à l'espace privé depuis l'application \\
+Relecteur & Examiner les témoignages et les messages des bougies \\
+Éditeur & Tenir à jour les dossiers, les mémoriaux et la chronologie ; gérer les comptes des familles \\
+Administrateur & Toutes les fonctions précédentes, ainsi que les comptes du personnel, les imports et le journal d'audit \\
+\bottomrule
+\end{longtable}
+Le cahier des charges définit trois profils : visiteur, famille et gestionnaire. Nous avons réparti le troisième entre trois rôles afin d'appliquer le principe du moindre privilège.
+
+\section{Besoins fonctionnels}
+\begin{longtable}{@{}L{1.3cm}L{4.1cm}L{9.6cm}@{}}
+\toprule
+\tete{Réf.} & \tete{Besoin} & \tete{Contenu attendu} \\
+\midrule
+\endhead
+BF1 & Dossier documentaire & Identité, dates et lieux, région, biographie, galerie, témoignages, mémoriaux liés, lien permanent \\
+BF2 & Recherche avancée & Nom dans ses différentes écritures, région, période, lieu, tri, pagination et suggestions \\
+BF3 & Carte interactive & Regroupement des points, filtres, couche des mémoriaux, fiche de sélection \\
+BF4 & Mémoriaux et QR & Page dédiée, codes PNG, SVG et PDF, téléchargement groupé, accès mobile rapide \\
+BF5 & Témoignages & Texte, photo, vidéo, consentement explicite, quatre états de relecture, notifications \\
+BF6 & Administration & Gestion des contenus et des comptes, RBAC, authentification et journal d'audit \\
+BF7 & Éléments distinctifs & Trois langues, chronologie, marche de la mémoire, statistiques, API, PWA, accessibilité, bougies \\
+\bottomrule
+\end{longtable}
+
+\section{Besoins non fonctionnels}
+\begin{longtable}{@{}L{1.5cm}L{3.9cm}L{9.6cm}@{}}
+\toprule
+\tete{Réf.} & \tete{Qualité} & \tete{Exigence} \\
+\midrule
+\endhead
+BNF1 & Sécurité & HTTPS, protection contre l'OWASP Top 10, contrôle des fichiers envoyés \\
+BNF2 & Vie privée & Loi organique n\textsuperscript{o}~2004-63, minimisation et consentement \\
+BNF3 & Performance & Chargement raisonnable sur réseau mobile, médias optimisés \\
+BNF4 & Accessibilité & Référentiel WCAG 2.1 niveau AA \\
+BNF5 & Portabilité & Docker, migrations, variables d'environnement sans secret dans le code \\
+BNF6 & Maintenabilité & Tests des parcours critiques, documentation et historique Git clair \\
+BNF7 & Dignité & Sobriété du ton et du visuel, aucun usage partisan, aucun récit généré \\
+\bottomrule
+\end{longtable}
+
+%====================================================================
+\chapter{Conception}
+
+\section{Diagramme de cas d'utilisation}
+La figure~\ref{fig:cu} présente les interactions principales. L'administrateur dispose aussi des cas d'utilisation de l'éditeur et du relecteur. Les liens correspondants sont omis pour préserver la lisibilité.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth,max totalheight=.78\textheight}
+\begin{tikzpicture}
+  \draw[ink,thick,rounded corners=4pt] (2.4,1.2) rectangle (17.6,-13.1);
+  \node[font=\sffamily\bfseries,text=ink] at (10,.75) {Plateforme Athar};
+  \acteur{vis}{0}{-2.1}{Visiteur, chercheur}
+  \acteur{fam}{0}{-8.4}{Famille}
+  \acteur{rel}{20}{-2.1}{Relecteur}
+  \acteur{edi}{20}{-6.1}{Éditeur}
+  \acteur{adm}{20}{-10.6}{Administrateur}
+  \node[cu] (c1) at (4.8,-.4) {Rechercher un martyr};
+  \node[cu] (c2) at (4.8,-1.8) {Consulter un dossier};
+  \node[cu] (c3) at (4.8,-3.2) {Explorer la carte et les mémoriaux};
+  \node[cu] (c4) at (4.8,-4.6) {Scanner un QR code};
+  \node[cu] (c5) at (4.8,-6.0) {Allumer une bougie};
+  \node[cu] (c6) at (4.8,-7.4) {Déposer un témoignage};
+  \node[cu] (c7) at (4.8,-8.8) {Suivre ou retirer un témoignage};
+  \node[cu] (c8) at (4.8,-10.2) {Échanger dans l'espace famille};
+  \node[cu] (c9) at (4.8,-11.6) {Conserver un souvenir privé};
+  \node[cu] (i1) at (10,-7.4) {Donner son consentement};
+  \node[cu] (i2) at (10,-11.0) {S'authentifier};
+  \node[cu] (a1) at (15.2,-.6) {Relire un témoignage};
+  \node[cu] (a2) at (15.2,-2.2) {Modérer les bougies};
+  \node[cu] (a3) at (15.2,-4.4) {Gérer dossiers et mémoriaux};
+  \node[cu] (a4) at (15.2,-5.9) {Générer les QR codes};
+  \node[cu] (a5) at (15.2,-7.4) {Gérer les comptes des familles};
+  \node[cu] (a6) at (15.2,-9.2) {Gérer le personnel et les rôles};
+  \node[cu] (a7) at (15.2,-10.7) {Importer les données};
+  \node[cu] (a8) at (15.2,-12.2) {Consulter l'audit};
+  \foreach \cas in {c1,c2,c3,c4,c5} {\draw[ink] (vise) -- (\cas.west);}
+  \foreach \cas in {c6,c7,c8,c9} {\draw[ink] (fame) -- (\cas.west);}
+  \foreach \cas in {a1,a2} {\draw[ink] (relw) -- (\cas.east);}
+  \foreach \cas in {a3,a4,a5} {\draw[ink] (ediw) -- (\cas.east);}
+  \foreach \cas in {a6,a7,a8} {\draw[ink] (admw) -- (\cas.east);}
+  \draw[->,dashed,ink] (c6) -- node[etiq,above=1pt]{inclut} (i1);
+  \draw[->,dashed,ink] (c8) -- node[etiq]{inclut} (i2);
+  \draw[->,dashed,ink] (c9) -- node[etiq]{inclut} (i2);
+  \draw[->,dashed,ink] (a7) -- node[etiq]{inclut} (i2);
+  \node[font=\scriptsize\sffamily\itshape,text width=3.3cm,align=center] at (10,-12.4) {Tous les cas du personnel incluent l'authentification.};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Diagramme de cas d'utilisation}\label{fig:cu}
+\end{figure}
+
+\section{Diagramme de cas d'abus}
+Un diagramme de cas d'abus (\emph{misuse case}) décrit ce qu'un acteur malveillant chercherait à obtenir. Cette analyse a guidé nos contre-mesures. Sur la figure~\ref{fig:abus}, les ellipses noires représentent les abus et les vertes les parades.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth,max totalheight=.76\textheight}
+\begin{tikzpicture}
+  \node[font=\small\sffamily\bfseries,text=sea] at (0,1.2) {Usage légitime};
+  \node[font=\small\sffamily\bfseries] at (5.4,1.2) {Abus};
+  \node[font=\small\sffamily\bfseries,text=okg] at (10.8,1.2) {Contre-mesure};
+  \node[cu] (u1) at (0,0) {S'authentifier};
+  \node[cu] (u2) at (0,-3.2) {Déposer un témoignage};
+  \node[cu] (u3) at (0,-6.4) {Rechercher et consulter};
+  \node[cu] (u4) at (0,-9.6) {Administrer les dossiers};
+  \node[cu] (u5) at (0,-12.0) {Échanger en famille};
+  \node[abus] (m1) at (5.4,0) {1. Deviner un mot de passe};
+  \node[abus] (m2) at (5.4,-1.8) {2. Envoyer un fichier piégé};
+  \node[abus] (m3) at (5.4,-3.6) {3. Saturer de faux témoignages};
+  \node[abus] (m4) at (5.4,-5.4) {4. Injecter du SQL ou du script};
+  \node[abus] (m5) at (5.4,-7.2) {5. Récolter des données privées};
+  \node[abus] (m6) at (5.4,-9.0) {6. Falsifier un dossier ou le journal};
+  \node[abus] (m7) at (5.4,-10.8) {7. Élever ses privilèges};
+  \node[abus] (m8) at (5.4,-12.6) {8. Usurper un proche};
+  \node[parade] (p1) at (10.8,0) {Verrouillage et double authentification};
+  \node[parade] (p2) at (10.8,-1.8) {Type réel, ClamAV et réencodage};
+  \node[parade] (p3) at (10.8,-3.6) {Quotas, champ piège et relecture};
+  \node[parade] (p4) at (10.8,-5.4) {Requêtes paramétrées, CSP et WAF};
+  \node[parade] (p5) at (10.8,-7.2) {Chiffrement et liste blanche de l'API};
+  \node[parade] (p6) at (10.8,-9.0) {Audit chaîné et empreinte du dossier};
+  \node[parade] (p7) at (10.8,-10.8) {RBAC serveur et rôles PostgreSQL};
+  \node[parade] (p8) at (10.8,-12.6) {Code à usage limité et approbation};
+  \acteur{att}{15}{-2.6}{Attaquant externe}
+  \acteur{int}{15}{-9.6}{Initié malveillant}
+  \foreach \usage/\abus in {u1/m1,u2/m2,u2/m3,u3/m4,u3/m5,u4/m6,u4/m7,u5/m8} {\draw[->,dashed,black] (\abus.west) -- (\usage.east);}
+  \foreach \num in {1,...,8} {\draw[->,okg,thick] (p\num.west) -- (m\num.east);}
+  \node[font=\scriptsize\sffamily,text width=3.4cm,align=center] at (15,-5.6) {Externe : abus 1 à 5 et 8\\[2pt] Initié : abus 5 à 7};
+  \draw[->,dashed] (0,-14.3) -- (1.2,-14.3) node[right,font=\scriptsize\sffamily] {menace};
+  \draw[->,okg,thick] (4.2,-14.3) -- (5.4,-14.3) node[right,font=\scriptsize\sffamily,text=black] {atténue};
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Diagramme de cas d'abus et contre-mesures}\label{fig:abus}
+\end{figure}
+
+\section{Diagrammes de classes}
+Les deux modèles ci-dessous correspondent aux schémas Drizzle du code. Ils sont volontairement séparés : chaque domaine possède sa propre base PostgreSQL. Le seul lien est l'identifiant public du martyr. Les attributs techniques secondaires sont omis.
+
+\begin{landscape}
+\begin{figure}[p]
+\centering
+\begin{adjustbox}{max width=\linewidth,max totalheight=.84\textheight}
+\begin{tikzpicture}
+  \node[classe] (reg) at (0,0) {\textbf{Region}\nodepart{two}code : texte\\ nom : ar, fr, en\\ latitude, longitude};
+  \node[classe] (mar) at (6.4,0) {\textbf{Martyr}\nodepart{two}identifiantPublic : texte\\ prénom, nom : ar, fr\\ nomDuPère : ar, fr\\ numéroOfficiel : entier\\ situationFamiliale (interne)\\ dates et lieux\\ biographie : ar, fr, en\\ statut : brouillon, publié\\ clésDeRecherche\\ empreinteDossier\\ publier()\\ calculerEmpreinte()};
+  \node[classe] (med) at (12.8,0) {\textbf{Media}\nodepart{two}type : portrait, photo, document\\ chemin : texte\\ légende : ar, fr, en\\ ordre : entier};
+  \node[classe] (eve) at (19.2,0) {\textbf{Evenement}\nodepart{two}date : date\\ titre : ar, fr, en\\ description : ar, fr, en};
+  \node[classe] (mon) at (0,-7) {\textbf{Memorial}\nodepart{two}slug : texte\\ codeQR : texte\\ nom et récit : ar, fr, en\\ adresse : ar, fr, en\\ latitude, longitude\\ photo, statut\\ genererQR()};
+  \node[classe] (tem) at (6.4,-7) {\textbf{Temoignage}\nodepart{two}codeDeSuivi : texte\\ auteur, lien de parenté\\ contact : chiffré\\ type : texte, photo, audio, vidéo, document\\ contenu, fichier\\ portéeConsentement\\ dateConsentement, dateRetrait\\ statut : proposé, en relecture, publié, rejeté\\ relire()\\ retirerConsentement()};
+  \node[classe] (bou) at (12.8,-7) {\textbf{Bougie}\nodepart{two}nom, message\\ statut : en attente, approuvée, rejetée\\ empreinteIP};
+  \node[classe] (notif) at (19.2,-7) {\textbf{Notification}\nodepart{two}rôle destinataire\\ destinataire : chiffré\\ type, message\\ étatEnvoi};
+  \node[classe] (ses) at (0,-14) {\textbf{Session}\nodepart{two}empreinteJeton\\ mfaVérifiée : booléen\\ expiration};
+  \node[classe] (uti) at (6.4,-14) {\textbf{Utilisateur}\nodepart{two}courriel, nom\\ empreinteMotDePasse\\ rôle : admin, editor, reviewer\\ actif : booléen\\ peut(permission)};
+  \node[classe] (fac) at (12.8,-14) {\textbf{FacteurTOTP}\nodepart{two}secret : chiffré\\ dernierPas : entier\\ codesSecours : empreintes};
+  \node[classe] (aud) at (19.2,-14) {\textbf{EntreeAudit}\nodepart{two}date, auteur, action\\ objet, résumé, détails\\ empreintePrécédente\\ empreinte\\ verifierChaine()};
+
+  \draw (reg.east) -- node[card,above,pos=.2]{0..1} node[card,above,pos=.85]{*} (reg.east -| mar.west);
+  \draw (med.west) -- node[card,above,pos=.15]{*} node[card,above,pos=.85]{1} (med.west -| mar.east);
+  \draw (reg.north) -- ++(0,.6) -| node[card,right,pos=.9]{*} (eve.north);
+  \node[card,right] at ($(reg.north)+(0,.3)$) {0..1};
+  \draw (reg.south) -- node[card,right,pos=.12]{0..1} node[card,right,pos=.9]{*} (mon.north);
+  \draw (mon.east) -- ++(.8,0) |- node[card,above,pos=.85]{*} ($(mar.south west)+(0,.5)$);
+  \node[card,above] at ($(mon.east)+(.3,0)$) {*};
+  \draw (mar.south) -- node[card,right,pos=.2]{0..1} node[card,right,pos=.8]{*} (tem.north);
+  \draw ($(mar.south east)+(0,.5)$) -| node[card,above,pos=.08]{0..1} node[card,right,pos=.92]{*} (bou.north);
+  \draw (tem.south) -- node[card,right,pos=.2]{*} node[card,right,pos=.8]{0..1 relecteur} (uti.north);
+  \draw[->,dashed] ($(tem.south east)+(0,.4)$) -| node[card,above,pos=.25]{déclenche} (notif.south);
+  \draw (ses.east) -- node[card,above,pos=.2]{*} node[card,above,pos=.85]{1} (ses.east -| uti.west);
+  \draw (fac.west) -- node[card,above,pos=.2]{0..1} node[card,above,pos=.85]{1} (fac.west -| uti.east);
+  \draw[->,dashed] (uti.south) -- ++(0,-.7) -| node[card,above,pos=.25]{est journalisé dans} (aud.south);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Diagramme de classes du registre public}\label{fig:classes}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\begin{adjustbox}{max width=\linewidth,max totalheight=.84\textheight}
+\begin{tikzpicture}
+  \node[classe] (sef) at (0,0) {\textbf{SessionFamille}\nodepart{two}empreinteJeton\\ expiration};
+  \node[classe] (mem) at (6.4,0) {\textbf{MembreFamille}\nodepart{two}nomAffiché\\ téléphone, courriel : chiffrés\\ empreinteMotDePasse\\ identifiantMartyr : texte\\ peutCréerFamille : booléen\\ statut\\ activer()\\ rejoindre(code)};
+  \node[classe] (adh) at (12.8,0) {\textbf{Adhesion}\nodepart{two}rôle : créateur, adjoint, membre\\ statut : en attente, acceptée, refusée, retirée\\ lien de parenté};
+  \node[classe] (fml) at (19.2,0) {\textbf{Famille}\nodepart{two}nom\\ identifiantMartyr : unique\\ codeAdhésion : empreinte et valeur chiffrée\\ renouvelerCode()};
+  \node[classe] (fa2) at (0,-5.6) {\textbf{FacteurFamille}\nodepart{two}secret : chiffré\\ activé : booléen\\ codesSecours : empreintes};
+  \node[classe] (sou) at (6.4,-5.6) {\textbf{Souvenir}\nodepart{two}texte : chiffré\\ datePartage (facultative)\\ partagerAvecFondation()};
+  \node[classe] (act) at (12.8,-5.6) {\textbf{CodeActivation}\nodepart{two}empreinteCode\\ expiration : 14 jours};
+  \node[classe] (mes) at (19.2,-5.6) {\textbf{MessageFamille}\nodepart{two}texte : chiffré\\ identifiantClient : unique\\ date};
+  \node[classe] (dem) at (0,-10.4) {\textbf{DemandeAcces}\nodepart{two}référence\\ lien de parenté\\ statut, note du relecteur};
+  \node[classe] (mef) at (6.4,-10.4) {\textbf{MediaSouvenir}\nodepart{two}type MIME\\ contenu : chiffré};
+  \node[classe] (jou) at (12.8,-10.4) {\textbf{JournalFamille}\nodepart{two}acteur, action, objet\\ empreintePrécédente\\ empreinte};
+
+  \draw (sef.east) -- node[card,above,pos=.2]{*} node[card,above,pos=.85]{1} (sef.east -| mem.west);
+  \draw (adh.west) -- node[card,above,pos=.15]{*} node[card,above,pos=.85]{1} (adh.west -| mem.east);
+  \draw (adh.east) -- node[card,above,pos=.15]{*} node[card,above,pos=.85]{1} (adh.east -| fml.west);
+  \draw (mem.south) -- node[card,right,pos=.2]{1} node[card,right,pos=.8]{*} (sou.north);
+  \draw ($(mem.south west)+(0,.4)$) -| node[card,above,pos=.1]{1} node[card,right,pos=.92]{0..1} (fa2.north);
+  \draw ($(mem.south east)+(0,.4)$) -| node[card,above,pos=.1]{1} node[card,right,pos=.92]{0..1} (act.north);
+  \draw (fml.south) -- node[card,right,pos=.2]{1} node[card,right,pos=.85]{*} (mes.north);
+  \draw (sou.south) -- node[card,right,pos=.2]{1} node[card,right,pos=.85]{0..1} (mef.north);
+  \draw ($(mem.south west)+(0,.9)$) -- ++(-1,0) |- node[card,above,pos=.9]{*} (dem.east);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Diagramme de classes du service des familles}\label{fig:classesfam}
+\end{figure}
+\end{landscape}
+
+\section{Cycle de vie d'un témoignage}
+Un témoignage n'est jamais publié automatiquement. Chaque transition est faite par une personne autorisée et inscrite au journal d'audit.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}
+  \fill[ink] (-2.6,0) circle (.15);
+  \node[etat] (e1) at (0,0) {Proposé};
+  \node[etat] (e2) at (5.4,0) {En relecture};
+  \node[etat] (e3) at (10.8,0) {Publié};
+  \node[etat] (e4) at (5.4,-3) {Rejeté};
+  \node[etat,draw=flame,fill=flame!10] (e5) at (10.8,-3) {Retiré du public};
+  \draw[flux] (-2.4,0) -- (e1);
+  \draw[flux] (e1) -- node[etiq,above=2pt]{prise en charge} (e2);
+  \draw[flux] ([yshift=2mm]e2.east) -- node[etiq,above=1pt]{validation} ([yshift=2mm]e3.west);
+  \draw[flux] ([yshift=-2mm]e3.west) -- node[etiq,below=1pt]{correction} ([yshift=-2mm]e2.east);
+  \draw[flux] ([xshift=-3mm]e2.south) -- node[etiq,left=1pt]{refus motivé} ([xshift=-3mm]e4.north);
+  \draw[flux] ([xshift=3mm]e4.north) -- node[etiq,right=1pt]{réexamen} ([xshift=3mm]e2.south);
+  \draw[flux] (e1.south) |- node[etiq,pos=.75,below=1pt]{refus} (e4.west);
+  \draw[flux,flame] (e3) -- node[etiq,right=1pt]{retrait du\\ consentement} (e5);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{États d'un témoignage}\label{fig:etats}
+\end{figure}
+
+Le retrait du consentement est enregistré par une date distincte du statut. Il masque immédiatement le texte et le fichier dans les pages, l'API et le service de fichiers.
+
+\section{Diagramme de séquence : dépôt d'un témoignage vidéo}
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth,max totalheight=.62\textheight}
+\begin{tikzpicture}
+  \foreach \posx/\nom/\titre in {0/f/Famille,3.2/c/Caddy et WAF,6.4/a/Next.js,9.6/v/ClamAV,12.8/d/PostgreSQL,16/w/Worker vidéo,19.2/r/Relecteur} {
+    \node[boite,text width=2.2cm,minimum height=.9cm] (\nom) at (\posx,0) {\titre};
+    \draw[dashed,black!50] (\nom.south) -- (\posx,-11.2);
+  }
+  \tikzset{lab/.style={above,font=\scriptsize\sffamily,inner sep=1.5pt}}
+  \draw[msg] (0,-1.2) -- node[lab]{formulaire et fichier} (3.2,-1.2);
+  \draw[msg] (3.2,-1.9) -- node[lab]{requête filtrée} (6.4,-1.9);
+  \draw[msg] (6.4,-2.6) -- ++(.8,0) -- ++(0,-.6) -- (6.4,-3.2);
+  \node[font=\scriptsize\sffamily,anchor=west,fill=white,inner sep=1pt] at (7.3,-2.9) {origine, champs, quota, type réel};
+  \draw[msg] (6.4,-4) -- node[lab]{octets à analyser} (9.6,-4);
+  \draw[msg,dashed] (9.6,-4.7) -- node[lab]{fichier sain} (6.4,-4.7);
+  \draw[msg] (6.4,-5.5) -- node[lab,pos=.3]{dossier « proposé »} (12.8,-5.5);
+  \draw[msg,dashed] (6.4,-6.3) -- node[lab,pos=.25]{code de suivi} (0,-6.3);
+  \draw[msg] (16,-7.1) -- node[lab]{réserve la tâche} (12.8,-7.1);
+  \draw[msg] (16,-7.8) -- ++(.8,0) -- ++(0,-.5) -- (16,-8.3);
+  \node[font=\scriptsize\sffamily,anchor=west,fill=white,inner sep=1pt] at (16.9,-8.05) {FFmpeg};
+  \draw[msg] (16,-9) -- node[lab]{vidéo prête} (12.8,-9);
+  \draw[msg] (19.2,-9.8) -- node[lab,pos=.15]{décision} (6.4,-9.8);
+  \draw[msg] (6.4,-10.6) -- node[lab,pos=.5]{statut, audit et notification} (12.8,-10.6);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Séquence de dépôt et de relecture d'une vidéo}\label{fig:seq}
+\end{figure}
+
+%====================================================================
+\chapter{Architecture du système}
+
+\section{Principes directeurs}
+\begin{itemize}
+  \item \textbf{Souveraineté} : tout le système peut être hébergé par la Fondation sur un serveur situé en Tunisie.
+  \item \textbf{Simplicité} : un monolithe modulaire pour le registre. Les traitements longs et l'espace privé sont les seuls éléments séparés.
+  \item \textbf{Isolation} : données publiques et données des familles résident dans deux bases aux identifiants distincts.
+  \item \textbf{Défense en profondeur} : la défaillance d'un contrôle ne suffit pas à compromettre les données.
+\end{itemize}
+
+\section{Architecture globale}
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}
+  \node[externe] (smtp) at (0,4.8) {Serveur SMTP\\ (facultatif)};
+  \node[externe] (osm) at (0,2.8) {Tuiles\\ OpenStreetMap};
+  \node[sombre] (nav) at (0,.4) {Navigateur\\ Site et PWA};
+  \node[sombre] (mob) at (0,-3) {Application mobile\\ React Native};
+  \node[boite] (cad) at (5.2,0) {Caddy\\ HTTPS, Coraza, CRS};
+  \node[boite] (mel) at (10.4,4.8) {Worker courriel\\ (facultatif)};
+  \node[boite] (vid) at (10.4,2.6) {Worker vidéo\\ FFmpeg};
+  \node[sombre] (app) at (10.4,0) {Next.js 16\\ Pages, API, admin};
+  \node[sombre] (srv) at (10.4,-3.6) {Service familles\\ Fastify 5};
+  \node[donnee] (pg) at (15.8,4) {PostgreSQL 17\\ Registre};
+  \node[donnee] (upl) at (15.8,1.6) {Volume privé\\ Fichiers};
+  \node[boite] (cla) at (15.8,-1) {ClamAV\\ Antivirus};
+  \node[donnee] (pgf) at (15.8,-3.6) {PostgreSQL 17\\ Familles};
+  \begin{scope}[on background layer]
+    \node[draw=sea,dashed,thick,rounded corners=6pt,inner sep=9pt,fit=(cad)(mel)(srv)(pg)(pgf)] (hote) {};
+  \end{scope}
+  \node[font=\small\sffamily\bfseries,text=sea,anchor=south east] at (hote.north east) {Hôte Docker, réseau interne};
+  \draw[flux] (nav) -- node[etiq,above=1pt]{HTTPS} (cad);
+  \draw[flux] (mob) -- node[etiq]{HTTPS} (cad);
+  \draw[flux,dashed] (nav) -- (osm);
+  \draw[flux,dashed] (mel) -- (smtp);
+  \draw[flux] (cad) -- (app);
+  \draw[flux] (cad) |- node[etiq,pos=.75]{API familles} (srv);
+  \draw[flux] (app) -- node[etiq]{clé de service} (srv);
+  \draw[flux] (app.east) -- (pg.west);
+  \draw[flux] (app.east) -- (upl.west);
+  \draw[flux] (app.east) -- (cla.west);
+  \draw[flux] (vid.east) -- (pg.west);
+  \draw[flux] (vid.east) -- (upl.west);
+  \draw[flux] (mel.east) -- (pg.west);
+  \draw[flux] (srv.east) -- (cla.west);
+  \draw[flux] (srv.east) -- (pgf.west);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Architecture globale et conteneurs}\label{fig:archi}
+\end{figure}
+
+Seul Caddy publie des ports sur Internet. Les routes internes du service familles sont bloquées depuis l'extérieur et ne sont accessibles qu'à l'administration, avec une clé de service dédiée.
+
+\begin{longtable}{@{}L{3.3cm}L{6.2cm}L{5.5cm}@{}}
+\toprule
+\tete{Conteneur} & \tete{Responsabilité} & \tete{Isolation} \\
+\midrule
+\endhead
+\cod{caddy} & HTTPS, limites de taille, pare-feu applicatif & Seul point exposé (80 et 443) \\
+\cod{app} & Site, administration, API, formulaires & Utilisateur non root, rôle SQL \cod{athar\_web} \\
+\cod{video-worker} & Conversion des vidéos en MP4 & Rôle SQL limité à quelques colonnes \\
+\cod{db} & Données du registre & Réseau interne uniquement \\
+\cod{clamav} & Analyse des fichiers & Réseau interne uniquement \\
+\cod{setup} & Migrations, rôles SQL, compte initial & S'exécute une fois puis s'arrête \\
+\cod{family} & API privée des familles & Base, clés et sessions séparées \\
+\cod{family-db} & Données des familles & Accessible au seul service familles \\
+\bottomrule
+\end{longtable}
+
+\section{Architecture logicielle du site}
+Le site suit une architecture en couches au sein d'un même projet TypeScript :
+\begin{longtable}{@{}L{3.5cm}L{5.1cm}L{6.4cm}@{}}
+\toprule
+\tete{Couche} & \tete{Emplacement} & \tete{Rôle} \\
+\midrule
+\endhead
+Présentation & \cod{src/app}, \cod{src/components} & Composants serveur React, composants interactifs limités au besoin \\
+Entrées & Actions serveur et routes API & Session, permission, validation, puis appel du métier \\
+Métier & \cod{src/lib} & Recherche, audit, permissions, fichiers, import et chiffrement \\
+Accès aux données & \cod{src/db} & Schéma Drizzle et requêtes paramétrées \\
+Persistance & PostgreSQL et volume privé & Données, index trigrammes et fichiers \\
+\bottomrule
+\end{longtable}
+
+Une requête suit toujours le même chemin : terminaison HTTPS et filtrage, choix de la langue et politique de contenu, contrôle de session, validation, accès aux données, puis journalisation des écritures.
+
+\section{Architecture de l'application mobile}
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}
+  \tikzset{large/.style={boite,text width=13.4cm,minimum height=.95cm},moitie/.style={boite,text width=6.2cm,minimum height=1.1cm}}
+  \node[large] (n1) at (0,0) {\textbf{Écrans} : registre, carte, mémoriaux, scan, marche, témoignage, espace famille};
+  \node[large] (n2) at (0,-1.6) {\textbf{Navigation et composants} : React Navigation, thème, langue, texte agrandi};
+  \node[moitie] (n3) at (-3.6,-3.4) {\textbf{Données publiques}\\ \cod{useResource} et client API typé};
+  \node[moitie] (n4) at (3.6,-3.4) {\textbf{Espace privé}\\ Session et appels authentifiés};
+  \node[moitie,draw=gold,fill=gold!12] (n5) at (-3.6,-5.2) {\textbf{AsyncStorage}\\ Cache, préférences et brouillons};
+  \node[moitie,draw=gold,fill=gold!12] (n6) at (3.6,-5.2) {\textbf{SecureStore}\\ Jeton protégé par le téléphone};
+  \node[moitie,draw=ink,fill=ink,text=white] (n7) at (-3.6,-7) {API publique du site};
+  \node[moitie,draw=ink,fill=ink,text=white] (n8) at (3.6,-7) {Service familles};
+  \draw[flux] (n1) -- (n2);
+  \draw[flux] (n2.south -| n3) -- (n3);
+  \draw[flux] (n2.south -| n4) -- (n4);
+  \draw[flux] (n3) -- (n5);
+  \draw[flux] (n4) -- (n6);
+  \draw[flux] (n3.west) -- ++(-.6,0) |- (n7.west);
+  \draw[flux] (n4.east) -- ++(.6,0) |- (n8.east);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Architecture de l'application mobile}\label{fig:mobile}
+\end{figure}
+
+L'application ne possède pas de copie de la base des martyrs : elle lit l'API du site, qui reste la source unique. Le dernier contenu consulté est conservé sur le téléphone. L'application le signale lorsqu'une actualisation échoue.
+
+\section{Architecture des données}
+\begin{itemize}
+  \item \textbf{Base du registre} : contenus, témoignages, comptes du personnel, audit, limites de débit et notifications.
+  \item \textbf{Base des familles} : membres, familles, souvenirs, messages et journal propre.
+  \item \textbf{Migrations SQL versionnées} : exécutées automatiquement au premier démarrage.
+  \item \textbf{Identifiant public permanent} : un lien \cod{/m/ATH-0001} reste valable quelle que soit la langue.
+  \item \textbf{Langue de référence} : l'arabe. Une traduction absente n'est jamais générée automatiquement.
+\end{itemize}
+
+%====================================================================
+\chapter{Choix technologiques et justification}
+
+\section{Critères de décision}
+Chaque technologie devait être open source, maintenue et hébergeable sur place. À fonctionnalité égale, nous avons choisi la solution qui ajoutait le moins de services à exploiter.
+
+\section{Plateforme web}
+\begin{longtable}{@{}L{3.3cm}L{6.7cm}L{5.0cm}@{}}
+\toprule
+\tete{Choix} & \tete{Justification} & \tete{Alternative écartée} \\
+\midrule
+\endhead
+Next.js 16, React 19 & Pages rendues sur le serveur, rapides sur mobile et lisibles par les moteurs de recherche ; site, API et administration dans un seul projet & Laravel ou Django : deux langages ; SPA et API séparées : deux applications à maintenir \\
+TypeScript & Types partagés entre base, API et interface ; erreurs détectées avant l'exécution & JavaScript sans typage \\
+PostgreSQL 17, \cod{pg\_trgm} & Transactions fiables et recherche par similarité dans la base & Elasticsearch : un service de plus à héberger et sécuriser \\
+Drizzle ORM & Requêtes typées et paramétrées, migrations SQL lisibles & Prisma : SQL moins maîtrisé ; SQL brut : pas de typage \\
+Zod & Validation des entrées à l'exécution, là où les types TypeScript ne protègent plus & Contrôles écrits à la main \\
+Leaflet, OpenStreetMap & Carte légère, libre et sans clé payante, comme le recommande le cahier des charges & Google Maps ou Mapbox : coût, clé et suivi des visiteurs \\
+Tailwind CSS 4 & Propriétés logiques adaptées à l'écriture de droite à gauche & Bootstrap : adaptation RTL moins souple \\
+three.js & Mur commémoratif en 3D rendu dans le navigateur, sans service externe & Moteur de jeu : trop lourd pour le web \\
+sharp, file-type & Réencodage des images et détection du type réel & Confiance dans l'extension : dangereuse \\
+\bottomrule
+\end{longtable}
+
+\section{Application mobile et service des familles}
+\begin{longtable}{@{}L{3.3cm}L{6.7cm}L{5.0cm}@{}}
+\toprule
+\tete{Choix} & \tete{Justification} & \tete{Alternative écartée} \\
+\midrule
+\endhead
+React Native 0.88, Expo SDK 58 & Android et iOS avec un seul code ; React et TypeScript déjà maîtrisés par l'équipe ; accès natif à la caméra et à la position & Kotlin et Swift : deux bases de code ; Flutter : un nouveau langage \\
+React Navigation 7 & Navigation native et liens profonds depuis les QR codes & Navigation développée sur mesure \\
+Carte SVG & Vue simplifiée de la Tunisie, légère et sans SDK cartographique & SDK propriétaire avec clé d'accès \\
+AsyncStorage, SecureStore & Cache ordinaire d'un côté, jeton de session protégé de l'autre & Jeton dans un stockage non protégé \\
+Fastify 5 & API légère et isolée, limites de taille par route & Intégration au site : pas d'isolation des données privées \\
+\bottomrule
+\end{longtable}
+
+\section{Infrastructure et qualité}
+\begin{longtable}{@{}L{3.3cm}L{6.7cm}L{5.0cm}@{}}
+\toprule
+\tete{Choix} & \tete{Justification} & \tete{Alternative écartée} \\
+\midrule
+\endhead
+Docker Compose & Installation reproductible en une commande sur un seul serveur & Kubernetes : complexité injustifiée à cette échelle \\
+Caddy 2 & Certificats automatiques et configuration courte & Nginx et Certbot : davantage d'éléments à maintenir \\
+Coraza, OWASP CRS & Pare-feu applicatif libre, intégré au serveur frontal & Pare-feu en nuage : trafic confié à un tiers \\
+ClamAV & Antivirus libre exécuté localement & Service en ligne : fichiers des familles transmis à un tiers \\
+FFmpeg & Vidéos converties dans un format lisible partout, métadonnées retirées & Plateforme vidéo externe : perte de maîtrise \\
+Vitest, Playwright, axe & Tests métier, parcours navigateur et contrôles d'accessibilité & Vérification uniquement manuelle \\
+GitHub Actions & Vérification automatique à chaque modification & Construction manuelle non reproductible \\
+\bottomrule
+\end{longtable}
+
+\section{Un monolithe modulaire et un service isolé}
+Nous avons évité de découper le registre en microservices : un site de mémoire géré par une petite équipe gagne à rester simple. Le service des familles fait exception, car son niveau de confidentialité est différent. Une faille dans le site public ne donne pas directement accès à la base privée, et inversement.
+
+%====================================================================
+\chapter{Réalisation}
+
+\section{Recherche multilingue des noms}
+Un même nom peut s'écrire \emph{Mohamed Ben Salah} ou \emph{Mhamed Bensalah}, et connaît autant de variantes en arabe. Notre algorithme ramène ces formes à une même clé de consonnes :
+\begin{enumerate}
+  \item suppression des voyelles brèves, unification des hamzas et des lettres finales ;
+  \item traitement de l'article et des formes \emph{ben}, \emph{bin} et \emph{ibn} ;
+  \item translittération des digrammes du français tunisien (\emph{ch}, \emph{kh}, \emph{gh}, \emph{ou}) ;
+  \item suppression des voyelles et des lettres doublées ;
+  \item comparaison par trigrammes dans PostgreSQL et classement par score.
+\end{enumerate}
+Les règles sont explicites et testées. Aucun modèle d'intelligence artificielle n'intervient. La recherche se combine avec les filtres de région, de période et de lieu, le tri, la pagination et les suggestions.
+
+\section{Dossier documentaire}
+Chaque dossier présente l'identité, le nom du père, le rang sur la liste officielle, les dates et les lieux, la biographie, la galerie, les témoignages publiés et les mémoriaux liés. La situation familiale est réservée au personnel. Une empreinte SHA-256 du contenu permet à un chercheur de vérifier que le dossier cité n'a pas changé.
+
+\section{Carte, chronologie et marche de la mémoire}
+\begin{itemize}
+  \item La carte regroupe les points proches, filtre par région et par date, et superpose une couche indépendante pour les mémoriaux.
+  \item La chronologie relie les événements du 17 décembre 2010 au 14 janvier 2011 aux dossiers correspondants. Les décès ultérieurs sont signalés séparément.
+  \item La marche de la mémoire propose un parcours entre les mémoriaux proches. La position est traitée sur l'appareil et n'est pas envoyée au serveur.
+\end{itemize}
+
+\section{Mémoriaux et QR codes}
+Chaque mémorial possède un code permanent, exportable en PNG, SVG et PDF. L'administration peut télécharger tous les codes dans une archive. L'application mobile scanne la plaque et refuse les adresses étrangères au registre.
+
+\section{Témoignages}
+Le formulaire accepte le texte, la photo, l'audio, la vidéo et le document. La famille choisit la portée de son accord : \emph{public}, \emph{chercheurs} ou \emph{archive}. Elle reçoit un code de suivi et peut retirer son consentement avec ce code et le contact fourni.
+
+\section{Mur des martyrs en 3D}
+Le site propose un monument virtuel dont les plaques portent les noms du registre. Le visiteur recherche un nom, la caméra rejoint la plaque, puis un lien ouvre le dossier. Cette expérience complète le registre sans le remplacer.
+
+\section{Application mobile}
+L'application reprend le registre, la recherche, la carte, la chronologie, les mémoriaux, les statistiques et les bougies. Elle ajoute les usages propres au téléphone :
+\begin{itemize}
+  \item lecture des QR codes avec la caméra ;
+  \item itinéraire vers les mémoriaux proches, consultable hors connexion une fois enregistré ;
+  \item dépôt d'un fichier et brouillon conservé localement ;
+  \item interface en trois langues, sens de lecture adapté et texte agrandi.
+\end{itemize}
+
+\section{Espace privé des familles}
+La Fondation importe les personnes autorisées à créer une famille. Chacune reçoit un code d'activation et choisit elle-même son mot de passe. Les proches rejoignent ensuite la famille avec un code, puis attendent l'approbation du créateur ou d'un adjoint.
+
+Les membres disposent d'une discussion et d'un espace de souvenirs. Un souvenir reste privé sauf décision de le partager avec la Fondation. Les messages sont chiffrés par le serveur. Il ne s'agit pas d'un chiffrement de bout en bout, et l'application l'indique.
+
+\section{Administration et API ouverte}
+L'administration couvre les dossiers, les mémoriaux, la chronologie, les témoignages, les bougies, les comptes, les notifications, l'import et l'audit. L'import CSV ou JSON se fait en deux temps : une simulation signale chaque erreur, puis une transaction unique écrit toutes les lignes ou aucune.
+
+L'API publique, en lecture seule, est décrite au format OpenAPI 3.1. Les exports CSV, JSON et GeoJSON omettent les noms par défaut et arrondissent les coordonnées.
+
+%====================================================================
+\chapter{Sécurité}\label{chap:secu}
+
+\section{Défense en profondeur}
+Notre stratégie superpose huit couches indépendantes. Chacune limite les conséquences d'une erreur dans les autres.
+
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}
+  \tikzset{couche/.style={draw=white,fill=#1,text=white,font=\small\sffamily\bfseries,text width=4.2cm,minimum height=1cm,align=center},
+    mesure/.style={draw=sea!40,fill=fog,font=\small\sffamily,text width=11cm,minimum height=1cm,align=left,inner xsep=6pt}}
+  \foreach \num/\titre/\mesure in {
+    1/Réseau/{Un seul point exposé, base et antivirus sur le réseau interne},
+    2/Transport/{HTTPS automatique et HSTS, aucune communication en clair},
+    3/Pare-feu applicatif/{Coraza et OWASP CRS, limites de taille et de délai},
+    4/Navigateur/{CSP avec nonce, en-têtes de sécurité, cookies protégés},
+    5/Identité et accès/{TOTP, verrouillage, sessions révocables et RBAC serveur},
+    6/Entrées et fichiers/{Validation Zod, quotas, type réel, ClamAV et réencodage},
+    7/Données/{AES-256-GCM, scrypt, empreintes et rôles SQL restreints},
+    8/Traçabilité/{Journal chaîné, alertes de connexion et empreinte des dossiers}} {
+    \node[couche=ink] (k\num) at (0,-1.12*\num) {\num. \titre};
+    \node[mesure,anchor=west] at ($(k\num.east)+(.1,0)$) {\mesure};
+  }
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Les huit couches de sécurité}\label{fig:couches}
+\end{figure}
+
+\section{Authentification et sessions}
+\begin{itemize}
+  \item Mots de passe dérivés avec \textbf{scrypt}, sel aléatoire et comparaison en temps constant.
+  \item \textbf{Second facteur TOTP obligatoire} pour les administrateurs et les éditeurs, avec codes de secours à usage unique.
+  \item Blocage après cinq échecs par compte ou vingt par adresse réseau, sur quinze minutes.
+  \item Session de huit heures. Seule l'empreinte du jeton est conservée en base.
+  \item Cookie \cod{HttpOnly}, \cod{SameSite=Lax} et \cod{Secure} en production.
+  \item Message d'erreur identique pour un compte inconnu ou un mot de passe incorrect.
+\end{itemize}
+Les comptes des familles utilisent un système séparé, avec un mot de passe d'au moins quinze caractères, un second facteur facultatif et une récupération assistée après vérification de l'identité.
+
+\section{Contrôle d'accès par rôle}
+\begin{center}
+\begin{tabular}{@{}L{7cm}ccc@{}}
+\toprule
+\tete{Permission} & \tete{Administrateur} & \tete{Éditeur} & \tete{Relecteur} \\
+\midrule
+Modifier dossiers, mémoriaux, événements & Oui & Oui & Non \\
+Relire témoignages et bougies & Oui & Non & Oui \\
+Gérer les comptes des familles & Oui & Oui & Non \\
+Gérer le personnel et les rôles & Oui & Non & Non \\
+Importer les données & Oui & Non & Non \\
+Lire le journal d'audit & Oui & Non & Non \\
+Lire les statistiques internes & Oui & Oui & Oui \\
+\bottomrule
+\end{tabular}
+\end{center}
+La permission est vérifiée sur le serveur à chaque action, et non par le simple masquage d'un bouton. La matrice fait l'objet de tests automatisés.
+
+\section{Cryptographie et gestion des secrets}
+\begin{longtable}{@{}L{4.6cm}L{4.2cm}L{6.2cm}@{}}
+\toprule
+\tete{Donnée} & \tete{Protection} & \tete{Effet} \\
+\midrule
+\endhead
+Mots de passe & scrypt et sel & Non réversibles \\
+Jetons et codes & Empreinte SHA-256 & Une fuite de la base ne révèle pas leur valeur \\
+Contacts des témoins & AES-256-GCM & Illisibles sans la clé conservée hors de la base \\
+Secrets TOTP & AES-256-GCM & Second facteur protégé au repos \\
+Messages et souvenirs & AES-256-GCM & Contenu privé illisible dans la base \\
+Adresses IP & Empreinte avec secret & Aucune adresse en clair dans les tables applicatives \\
+\bottomrule
+\end{longtable}
+Le contexte d'utilisation est authentifié avec le contact chiffré. Une valeur copiée vers un autre témoignage ne peut donc pas être déchiffrée. Aucun secret n'est écrit dans le code : le démarrage échoue si une clé obligatoire manque.
+
+\section{Sécurité des fichiers}
+\begin{figure}[H]
+\centering
+\begin{adjustbox}{max width=\linewidth}
+\begin{tikzpicture}
+  \tikzset{etape/.style={boite,text width=3.3cm,minimum height=1.35cm}}
+  \node[etape] (s1) at (0,0) {\textbf{1. Accès}\\ Origine et quota};
+  \node[etape] (s2) at (4.6,0) {\textbf{2. Taille}\\ Limite par type};
+  \node[etape] (s3) at (9.2,0) {\textbf{3. Type réel}\\ Octets et liste blanche};
+  \node[etape] (s4) at (9.2,-2.5) {\textbf{4. ClamAV}\\ Refus si indisponible};
+  \node[etape] (s5) at (4.6,-2.5) {\textbf{5. Conversion}\\ WebP ou MP4, sans métadonnées};
+  \node[etape] (s6) at (0,-2.5) {\textbf{6. Stockage}\\ Nom aléatoire, accès contrôlé};
+  \draw[flux] (s1) -- (s2);
+  \draw[flux] (s2) -- (s3);
+  \draw[flux] (s3) -- (s4);
+  \draw[flux] (s4) -- (s5);
+  \draw[flux] (s5) -- (s6);
+\end{tikzpicture}
+\end{adjustbox}
+\caption{Contrôle d'un fichier envoyé}\label{fig:fichiers}
+\end{figure}
+La conversion concerne les images et les vidéos. Celle des vidéos a lieu après le stockage, dans un processus séparé. Le nom et le type déclarés par le navigateur ne sont jamais considérés comme fiables. Un fichier de témoignage n'est servi au public que si le témoignage est publié, de portée publique et non retiré. Dans les autres cas, la réponse est \cod{404}, ce qui évite de révéler son existence.
+
+\section{Moindre privilège en base de données}
+L'application n'utilise pas le compte propriétaire de PostgreSQL. Le rôle \cod{athar\_web} ne peut ni modifier ni supprimer le journal d'audit. Le rôle \cod{athar\_video} lit uniquement les colonnes nécessaires à la conversion et n'a accès ni aux contacts ni aux textes. Le script d'installation vérifie ces droits et s'arrête s'ils sont trop larges.
+
+\section{Journal d'audit chaîné}
+Chaque entrée contient l'empreinte de la précédente :
+\[
+  h_n = \mathrm{SHA256}\left(h_{n-1} \,\|\, \text{date} \,\|\, \text{auteur} \,\|\, \text{action} \,\|\, \text{objet} \,\|\, \text{détails}\right)
+\]
+Une modification ou une suppression isolée rompt la chaîne et devient détectable depuis l'administration. Une personne disposant de tous les droits sur la base pourrait toutefois recalculer l'ensemble. La dernière empreinte doit donc être copiée régulièrement hors du serveur.
+
+\section{Couverture de l'OWASP Top 10}
+Nous utilisons l'édition 2021 du référentiel.
+\begin{longtable}{@{}L{4.6cm}L{10.5cm}@{}}
+\toprule
+\tete{Risque} & \tete{Réponse apportée} \\
+\midrule
+\endhead
+A01 Contrôle d'accès & RBAC serveur, contenus non publiés filtrés, fichiers contrôlés \\
+A02 Cryptographie & HTTPS, scrypt, AES-256-GCM, jetons sous forme d'empreintes \\
+A03 Injection & Requêtes paramétrées, échappement React, CSP, validation Zod, cellules CSV neutralisées \\
+A04 Conception & Relecture humaine, machine à états, cas d'abus, quotas \\
+A05 Configuration & En-têtes stricts, conteneurs non exposés, utilisateur non root \\
+A06 Composants & Versions verrouillées, dépendances limitées, licences recensées \\
+A07 Authentification & TOTP, verrouillage, sessions courtes et révocables \\
+A08 Intégrité & Journal chaîné, empreinte des dossiers, fichiers vérifiés \\
+A09 Journalisation & Audit des accès et modifications, alertes de connexion \\
+A10 SSRF & Aucune adresse fournie par l'utilisateur n'est téléchargée par le serveur \\
+\bottomrule
+\end{longtable}
+Contre le \textbf{CSRF}, le serveur vérifie l'origine des formulaires et les cookies ne sont pas transmis lors des requêtes intersites sensibles.
+
+\section{Sécurité propre au mobile}
+Le jeton de session est enregistré dans le stockage sécurisé du téléphone. La caméra et la position ne sont demandées qu'au moment utile. L'accès à l'espace privé est toujours décidé par le serveur : modifier l'application ne suffit pas pour obtenir une autorisation.
+
+\section{Limites connues}
+\begin{itemize}
+  \item Le pare-feu démarre en \textbf{mode détection}. Le passage au blocage est prévu après une phase de recette.
+  \item Aucun test d'intrusion indépendant n'a été réalisé.
+  \item Le chiffrement côté serveur ne protège pas contre un serveur entièrement compromis.
+  \item Les textes et les noms des témoins ne sont pas chiffrés dans la base du registre.
+  \item Les sauvegardes doivent être chiffrées et copiées hors du serveur par l'exploitant.
+\end{itemize}
+
+%====================================================================
+\chapter{Protection des données personnelles}
+
+\section{Cadre et principes}
+La conception tient compte de la \textbf{loi organique n\textsuperscript{o}~2004-63 du 27 juillet 2004}. La validation juridique et les formalités auprès de l'INPDP relèvent de la Fondation, responsable du traitement.
+
+\begin{longtable}{@{}L{3.8cm}L{11.3cm}@{}}
+\toprule
+\tete{Principe} & \tete{Mise en œuvre} \\
+\midrule
+\endhead
+Minimisation & Un seul moyen de contact demandé, aucune pièce d'identité, position non transmise \\
+Consentement & Case obligatoire, portée choisie, date et version conservées \\
+Retrait & Effet immédiat sur les pages, l'API et les fichiers \\
+Confidentialité & Contact chiffré, nom du témoin jamais publié \\
+Données ouvertes & Noms exclus par défaut, coordonnées arrondies, petits groupes masqués \\
+Conservation & Script de purge pour les contacts, les notifications et les tentatives de connexion \\
+\bottomrule
+\end{longtable}
+
+\section{Données de démonstration}
+Les noms, biographies et témoignages livrés sont inventés et signalés comme tels. Aucun nom ni photo de martyr réel n'y figure. Une commande supprime les données fictives avant l'import officiel. Le fichier importé est validé ligne par ligne et les dossiers sont créés en brouillon.
+
+\section{Intégrité historique}
+Aucune biographie ni aucun témoignage réel ne doit être généré automatiquement. Les informations proviennent exclusivement de la Fondation ou des familles. Une donnée inconnue reste vide.
+
+%====================================================================
+\chapter{Qualité, déploiement et performance}
+
+\section{Stratégie de test}
+\begin{longtable}{@{}L{4cm}L{11.1cm}@{}}
+\toprule
+\tete{Domaine} & \tete{Vérifications automatisées} \\
+\midrule
+\endhead
+Recherche & Variantes arabes et françaises, filtres, brouillons invisibles \\
+Connexion & Refus, verrouillage, session et double authentification \\
+Permissions & Matrice complète des rôles \\
+Fichiers & Type falsifié, taille, métadonnées, antivirus et chemins interdits \\
+Audit & Chaîne valide et détection d'une falsification \\
+API & Absence de données privées, erreurs et pagination \\
+Familles & États d'accès, import et médias privés \\
+Accessibilité & Parcours clavier et règles axe en trois langues \\
+\bottomrule
+\end{longtable}
+
+Le 15 décembre 2026, une exécution de la suite du site avec PostgreSQL a donné \textbf{263 tests réussis et 3 ignorés}. D'autres modifications ont été apportées ensuite. La suite doit donc être relancée sur la version finale.
+
+\section{Intégration continue}
+À chaque modification proposée, GitHub Actions contrôle les fichiers Compose et les types, applique les migrations, charge les données fictives, exécute les tests, construit l'image et teste le pare-feu dans ses deux modes.
+
+\section{Déploiement}
+\begin{lstlisting}
+cp .env.example .env
+# remplacer les valeurs CHANGE_ME et generer les cles
+docker compose up -d --build
+\end{lstlisting}
+Pour activer le service des familles, il faut ajouter le second fichier Compose :
+\begin{lstlisting}
+docker compose -f docker-compose.yml -f docker-compose.family.yml up -d --build
+\end{lstlisting}
+Le premier démarrage applique les migrations, crée les rôles SQL et le compte initial. Des scripts de sauvegarde et de restauration sont fournis pour la base du registre et ses fichiers.
+
+\section{Performance}
+Mesures Lighthouse en mode mobile, sur un serveur local avec des données de démonstration (médiane de trois chargements) :
+\begin{center}
+\begin{tabular}{@{}L{6cm}cc@{}}
+\toprule
+\tete{Indicateur} & \tete{Avant} & \tete{Après optimisation} \\
+\midrule
+Score de performance & 89 & \textbf{99} \\
+Affichage principal (LCP) & 3,79 s & \textbf{1,90 s} \\
+Temps de blocage (TBT) & 41 ms & 123 ms \\
+Volume transféré & 899 Kio & \textbf{484 Kio} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Le gain vient surtout de l'optimisation des images. Le temps de blocage a augmenté mais reste modéré. Ces résultats locaux devront être confirmés sur le serveur public.
+
+\section{Accessibilité et dignité}
+L'interface prévoit la navigation au clavier, un lien d'évitement, la réduction des animations, le texte agrandi et le sens de lecture adapté. Les contrôles automatisés ne constituent pas une certification WCAG : un essai avec lecteur d'écran et avec des utilisateurs reste nécessaire.
+
+L'identité visuelle associe un fond clair, un rouge sobre et des motifs inspirés du patrimoine tunisien. Le langage évite toute dimension partisane.
+
+%====================================================================
+\chapter{Couverture du cahier des charges}
+
+\section{Grille de lecture}
+\fait{} signifie que la fonction est présente dans le code. \partiel{} signale une vérification ou une extension nécessaire. \areprendre{} désigne un élément à compléter avant la remise.
+
+\section{Exigences fonctionnelles (section 3)}
+\begin{longtable}{@{}L{1cm}L{4.6cm}L{6.9cm}L{2.2cm}@{}}
+\toprule
+\tete{Réf.} & \tete{Exigence} & \tete{Réponse d'Athar} & \tete{État} \\
+\midrule
+\endhead
+3.1 & Dossier par martyr & Identité, lieux, biographie, galerie, témoignages, mémoriaux et lien permanent & \fait \\
+3.2 & Recherche avancée & Variantes arabe et français, région, période, lieu, tri, pagination et suggestions & \fait \\
+3.3 & Carte interactive & Regroupement, filtres, couche des mémoriaux, fiche et OpenStreetMap sans clé payante & \fait \\
+3.4 & Mémoriaux et QR & Page, récit, PNG, SVG, PDF, archive groupée et accès mobile & \fait \\
+3.5 & Collecte des témoignages & Texte, photo, audio, vidéo, document, consentement et quatre états & \fait \\
+3.5 & Notifications & Personnel notifié dans l'administration ; messages aux familles placés en file, envoi selon configuration & \partiel \\
+3.6 & Administration et sécurité & Gestion complète, RBAC, TOTP, accès et modifications journalisés & \fait \\
+\bottomrule
+\end{longtable}
+
+\section{Éléments distinctifs (section 4)}
+\begin{longtable}{@{}L{5cm}L{7.7cm}L{2.2cm}@{}}
+\toprule
+\tete{Proposition} & \tete{Réponse d'Athar} & \tete{État} \\
+\midrule
+\endhead
+Trois langues et RTL & Arabe, français et anglais sur le site et l'application & \fait \\
+Chronologie interactive & Événements reliés aux dossiers et aux régions & \fait \\
+Marche de la mémoire & Parcours vers les mémoriaux proches & \fait \\
+Statistiques & Région, âge et date, pour le public et l'administration & \fait \\
+API ouverte et documentée & OpenAPI 3.1 et exports CSV, JSON, GeoJSON & \fait \\
+PWA & Installation et consultation partielle hors connexion & \fait \\
+WCAG 2.1 AA & Contrôles automatisés présents, essais humains à mener & \partiel \\
+Bougie du souvenir & Messages modérés et quotas contre les abus & \fait \\
+Contenu non généré & Biographies et témoignages réservés à la Fondation et aux familles & \fait \\
+\bottomrule
+\end{longtable}
+
+\textbf{Apports supplémentaires :} application mobile, espace privé des familles, mur en 3D, empreinte vérifiable des dossiers et journal chaîné.
+
+\section{Exigences techniques (section 5)}
+\begin{longtable}{@{}L{1cm}L{4.6cm}L{6.9cm}L{2.2cm}@{}}
+\toprule
+\tete{Réf.} & \tete{Exigence} & \tete{Réponse d'Athar} & \tete{État} \\
+\midrule
+\endhead
+5.1 & Docker, Compose, variables & Installation en une commande, modèle \cod{.env.example} sans secret & \fait \\
+5.2 & Base, migration, données & Migrations SQL, données fictives et import des données officielles & \fait \\
+5.3 & HTTPS, OWASP et fichiers & Mesures du chapitre~\ref{chap:secu}, pare-feu à passer en blocage après recette & \partiel \\
+5.4 & Performance et mobile & Images WebP, vidéos MP4 et mise en page adaptative & \fait \\
+5.5 & Documentation & Guide utilisateur, architecture et API & \fait \\
+5.6 & Tests et historique Git & Recherche, connexion et permissions testées ; contributions des trois membres & \fait \\
+\bottomrule
+\end{longtable}
+
+\section{Données, originalité et livrables (sections 6 à 8)}
+\begin{longtable}{@{}L{1cm}L{4.6cm}L{6.9cm}L{2.2cm}@{}}
+\toprule
+\tete{Réf.} & \tete{Exigence} & \tete{Réponse d'Athar} & \tete{État} \\
+\midrule
+\endhead
+6 & Données fictives signalées & Bandeau et marqueur sur les enregistrements & \fait \\
+6 & Import ultérieur & Outil CSV et JSON documenté, avec simulation & \fait \\
+6 & Loi 2004-63 & Minimisation et consentement ; validation juridique par la Fondation & \partiel \\
+6 & Respect et neutralité & Charte visuelle sobre, relecture humaine & \fait \\
+7 & Sources et bibliothèques & Recensées dans \cod{CREDITS.md} ; origine du premier fichier du mur 3D à renseigner & \areprendre \\
+8 & Application en ligne & Adresse de démonstration à contrôler avec la version finale & \areprendre \\
+8 & Dépôt Git et documentation & Dépôts du site et de l'application & \fait \\
+8 & Présentation et démonstration & Cinq minutes chacune, à répéter par l'équipe & \areprendre \\
+8 & Vidéo de deux minutes & Version finale à confirmer & \areprendre \\
+8 & Document des choix techniques & Présent rapport et documentation associée & \fait \\
+\bottomrule
+\end{longtable}
+
+\section{Correspondance avec la grille d'évaluation (section 9)}
+\begin{longtable}{@{}L{6.2cm}cL{7.2cm}@{}}
+\toprule
+\tete{Critère} & \tete{Points} & \tete{Éléments à présenter} \\
+\midrule
+\endhead
+Couverture fonctionnelle & 25 & Recherche, carte, QR, témoignage et administration \\
+Sécurité et données & 15 & Cas d'abus, huit couches, RBAC et chiffrement \\
+Hébergement, qualité, documentation & 20 & Docker, migrations, tests et présent rapport \\
+Expérience, dignité, accessibilité & 15 & Trois langues, grand texte, sobriété et mobile \\
+Originalité et innovation & 15 & Mur 3D, espace des familles et recherche bilingue \\
+Présentation et travail collectif & 10 & Démonstration répartie entre les trois membres \\
+\bottomrule
+\end{longtable}
+
+%====================================================================
+\chapter{Organisation du projet}
+
+\section{Répartition du travail}
+La répartition suivante s'appuie sur l'historique des dépôts. Les décisions d'architecture ont été partagées.
+\begin{longtable}{@{}L{3.8cm}L{11.3cm}@{}}
+\toprule
+\tete{Membre} & \tete{Contributions principales} \\
+\midrule
+\endhead
+Sameh \textsc{Ourabi} & Première version et refonte de la plateforme, intégration des branches, application mobile, carte, bougies et socle du service des familles \\
+Majd \textsc{Gharbi} & Identité visuelle, mur en 3D, champs des dossiers, traductions, scan des QR codes, marche mobile, import et discussion des familles \\
+Ayoub \textsc{Dababi} & Double authentification, durcissement de la sécurité, rôles SQL, pare-feu, traitements vidéo et courriel, intégration continue et accès mobile des familles \\
+\bottomrule
+\end{longtable}
+
+\section{Méthode}
+Nous avons travaillé par incréments : socle fonctionnel, refonte de l'expérience, durcissement de la sécurité, puis application mobile et espace privé. Les évolutions importantes ont été développées sur des branches, puis fusionnées. L'intégration continue vérifie les demandes de fusion et la branche principale du site.
+
+\section{Outils et transparence}
+Les bibliothèques, polices, données cartographiques et licences sont recensées dans le fichier \cod{CREDITS.md} de chaque dépôt. Des assistants de programmation fondés sur l'intelligence artificielle (Claude et OpenAI Codex) ont aidé à produire une partie du code et de la documentation. L'équipe reste responsable des choix, de la relecture et de la compréhension du résultat. Les illustrations de démonstration générées sont également déclarées et doivent être remplacées par les images de la Fondation.
+
+%====================================================================
+\chapter{Bilan et perspectives}
+
+\section{Bilan}
+Athar répond aux exigences fonctionnelles du cahier des charges et les prolonge par une application mobile et un espace privé. La recherche bilingue, le consentement réversible et la traçabilité constituent les points forts du projet. L'architecture peut être hébergée et auditée par la Fondation, sans service propriétaire obligatoire.
+
+\section{Avant la mise en production}
+\begin{enumerate}
+  \item Relancer tous les tests et réaliser une installation complète sur une machine vierge.
+  \item Activer le blocage du pare-feu après l'analyse des faux positifs.
+  \item Faire réaliser un audit de sécurité externe et tester la restauration des sauvegardes.
+  \item Faire valider le consentement et les durées de conservation par le service juridique.
+  \item Configurer l'envoi des messages aux familles.
+  \item Importer et relire les données officielles, dont les coordonnées des lieux.
+  \item Signer l'application mobile pour sa publication.
+\end{enumerate}
+
+\section{Évolutions possibles}
+\begin{itemize}
+  \item plusieurs fichiers dans un même témoignage ;
+  \item effacement assisté des fichiers après le retrait du consentement ;
+  \item notifications sur téléphone ;
+  \item serveur de tuiles cartographiques hébergé par la Fondation ;
+  \item haute disponibilité, l'installation actuelle reposant sur un seul serveur.
+\end{itemize}
+
+\section{Conclusion}
+Ce projet nous a amenés à traiter la technique comme un moyen au service de la mémoire. Chaque choix cherche un équilibre entre l'ouverture du registre, la dignité des personnes et la protection des familles. Athar fournit un socle que la Fondation pourra enrichir avec ses propres archives.
+
+%====================================================================
+\appendix
+\chapter{Principaux points d'accès de l'API publique}
+\begin{longtable}{@{}L{6.4cm}L{8.7cm}@{}}
+\toprule
+\tete{Chemin} & \tete{Fonction} \\
+\midrule
+\endhead
+\cod{GET /api/v1/martyrs} & Recherche, filtres, tri et pagination \\
+\cod{GET /api/v1/martyrs/\{id\}} & Dossier publié complet \\
+\cod{GET /api/v1/monuments} & Liste des mémoriaux \\
+\cod{GET /api/v1/monuments/\{slug\}} & Mémorial et martyrs liés \\
+\cod{GET /api/v1/regions} & Vingt-quatre gouvernorats \\
+\cod{GET /api/v1/events} & Chronologie \\
+\cod{GET /api/v1/stats} & Statistiques agrégées \\
+\cod{GET /api/v1/export/martyrs.csv} & Export ouvert, aussi en JSON et GeoJSON \\
+\cod{GET /api/v1/openapi.json} & Description OpenAPI 3.1 \\
+\bottomrule
+\end{longtable}
+Limite : 120 requêtes par minute et par client.
+
+\chapter{Glossaire}
+\begin{longtable}{@{}L{3cm}L{12.1cm}@{}}
+\toprule
+\tete{Terme} & \tete{Définition} \\
+\midrule
+\endhead
+AES-256-GCM & Chiffrement qui protège la confidentialité et détecte les modifications \\
+CRS & \emph{Core Rule Set}, règles de détection web publiées par l'OWASP \\
+CSP & Politique qui limite les ressources et scripts autorisés dans le navigateur \\
+CSRF & Action envoyée à l'insu d'un utilisateur connecté \\
+INPDP & Instance nationale de protection des données personnelles \\
+PWA & Site installable, capable de fonctionner partiellement hors connexion \\
+RBAC & Contrôle d'accès fondé sur les rôles \\
+SSRF & Attaque qui pousse un serveur à contacter une adresse choisie par l'attaquant \\
+TOTP & Code temporaire utilisé comme second facteur \\
+WAF & Pare-feu qui analyse les requêtes web \\
+WCAG & Règles internationales d'accessibilité des contenus web \\
+\bottomrule
+\end{longtable}
+
+\begin{thebibliography}{9}
+\bibitem{cdc} Fondation Fidaa, \emph{Cahier des charges du hackathon : registre numérique pour la préservation de la mémoire de la révolution}, première version, 2026.
+\bibitem{loi} République tunisienne, \emph{Loi organique n\textsuperscript{o}~2004-63 du 27 juillet 2004 portant sur la protection des données à caractère personnel}.
+\bibitem{owasp} OWASP Foundation, \emph{OWASP Top 10: 2021}, \url{https://owasp.org/Top10/}.
+\bibitem{wcag} W3C, \emph{Web Content Accessibility Guidelines (WCAG) 2.1}, \url{https://www.w3.org/TR/WCAG21/}.
+\bibitem{next} Vercel, \emph{Documentation de Next.js}, \url{https://nextjs.org/docs}.
+\bibitem{pg} PostgreSQL Global Development Group, \emph{pg\_trgm}, \url{https://www.postgresql.org/docs/17/pgtrgm.html}.
+\bibitem{expo} Expo, \emph{Documentation d'Expo}, \url{https://docs.expo.dev/}.
+\bibitem{crs} OWASP, \emph{Core Rule Set}, \url{https://coreruleset.org/}.
+\end{thebibliography}
+
+\end{document}
