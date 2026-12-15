@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Third-party minified bundles shipped as-is for the 3D wall player.
+    "public/wall/monument/vendor/**",
   ]),
 ]);
 
