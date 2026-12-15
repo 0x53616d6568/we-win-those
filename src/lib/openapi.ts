@@ -73,6 +73,7 @@ const schemas: Record<string, Schema> = {
     coordinates: coords,
     region: nullable(ref("RegionRef")),
     photo_url: nullable(str()),
+    qr_url: str("Short address encoded in the QR plaque placed next to the memorial", "https://example.tn/q/7KQ2M9XA"),
     martyr_count: { type: "integer", example: 14 },
     page: str("Public page of the memorial"),
     url: str("Address of the memorial in this API"),

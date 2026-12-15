@@ -186,6 +186,7 @@ export function serializeMonumentSummary(base: string, mo: MonumentRow) {
     coordinates: { latitude: mo.lat, longitude: mo.lng },
     region: mo.regionCode ? { code: mo.regionCode, name: tri(mo.regionNameAr, mo.regionNameFr, mo.regionNameEn) } : null,
     photo_url: mediaUrl(base, mo.photo),
+    qr_url: `${base}/q/${mo.qrCode}`,
     martyr_count: mo.martyrCount,
     page: monumentUrl(base, mo.slug),
     url: `${base}/api/v1/monuments/${mo.slug}`,
