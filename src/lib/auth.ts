@@ -7,7 +7,7 @@ import { and, eq, gt, lt } from "drizzle-orm";
 import { db } from "@/db";
 import { adminFactors, adminChallenges, sessions, users, type User } from "@/db/schema";
 import { hashIp, randomToken, sha256, verifyPassword } from "./crypto";
-import { can, type Perm } from "./perms";
+import { can, needsSecondFactor, type Perm } from "./perms";
 import { logAudit } from "./audit";
 
 import { matchStep, newSetup, openSecret, seal } from "./mfa";
@@ -36,7 +36,7 @@ export async function currentUser(): Promise<User | null> {
     .innerJoin(users, eq(users.id, sessions.userId))
     .where(and(eq(sessions.id, sha256(token)), gt(sessions.expiresAt, new Date()), eq(users.active, true)))
     .limit(1);
-  if (rows[0]?.user.role === "admin" && !rows[0].verified) return null;
+  if (rows[0] && needsSecondFactor(rows[0].user.role) && !rows[0].verified) return null;
   return rows[0]?.user ?? null;
 }
 
@@ -75,7 +75,7 @@ export async function login(email: string, password: string): Promise<LoginResul
     await logAudit({ action: "login.failed", summary: `فشل الدخول: ${email}`, ipHash });
     return { ok: false, reason: "invalid" };
   }
-  if (user.role === "admin") {
+  if (needsSecondFactor(user.role)) {
     const token = randomToken();
     const id = sha256(token);
     const [factor] = await db.select().from(adminFactors).where(eq(adminFactors.userId, user.id));
@@ -101,7 +101,7 @@ async function pending() {
   const [row] = await db.select({ challenge: adminChallenges, user: users }).from(adminChallenges)
     .innerJoin(users, eq(users.id, adminChallenges.userId))
     .where(and(eq(adminChallenges.id, id), gt(adminChallenges.expiresAt, new Date())));
-  if (!row || !row.user.active || row.user.role !== "admin" ||
+  if (!row || !row.user.active || !needsSecondFactor(row.user.role) ||
       row.challenge.binding !== sha256(row.user.passwordHash)) return null;
   const setup: ReturnType<typeof newSetup> | null = row.challenge.setup
     ? JSON.parse(openSecret(row.challenge.setup, id)) : null;
@@ -123,7 +123,7 @@ export async function verifyFactor(input: string): Promise<LoginResult> {
     const limits = await loginLimits(tx, user.email, ipHash);
     if (limits.locked) return "locked";
     const [active] = await tx.select().from(users).where(and(eq(users.id, user.id),
-      eq(users.active, true), eq(users.role, "admin"), eq(users.passwordHash, user.passwordHash))).for("update");
+      eq(users.active, true), eq(users.role, user.role), eq(users.passwordHash, user.passwordHash))).for("update");
     if (!active) return "invalid";
     const [live] = await tx.select().from(adminChallenges).where(and(eq(adminChallenges.id, id),
       gt(adminChallenges.expiresAt, new Date())));

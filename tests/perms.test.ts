@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { can, ROLE_LABEL, ROLE_PERMS, type Perm, type Role } from "@/lib/perms";
 
-const ALL: Perm[] = ["records.write", "review", "users.manage", "audit.read", "import", "stats.read"];
+const ALL: Perm[] = ["records.write", "review", "users.manage", "audit.read", "import", "family.accounts", "stats.read"];
 
 /** The matrix the foundation agreed on, written out in full so that any change to it is a visible diff. */
 const EXPECTED: Record<Role, Record<Perm, boolean>> = {
-  admin: { "records.write": true, review: true, "users.manage": true, "audit.read": true, import: true, "stats.read": true },
-  editor: { "records.write": true, review: false, "users.manage": false, "audit.read": false, import: false, "stats.read": true },
-  reviewer: { "records.write": false, review: true, "users.manage": false, "audit.read": false, import: false, "stats.read": true },
+  admin: { "records.write": true, review: true, "users.manage": true, "audit.read": true, import: true, "family.accounts": true, "stats.read": true },
+  editor: { "records.write": true, review: false, "users.manage": false, "audit.read": false, import: false, "family.accounts": true, "stats.read": true },
+  reviewer: { "records.write": false, review: true, "users.manage": false, "audit.read": false, import: false, "family.accounts": false, "stats.read": true },
 };
 
 describe("role-based access control", () => {

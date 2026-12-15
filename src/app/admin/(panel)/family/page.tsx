@@ -13,9 +13,9 @@ const messages: Record<string, string> = {
 export default async function FamilyReviews({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   await requireUser("users.manage");
   const { status } = await searchParams;
-  const response = await familyFetch("/internal/reviews", { staff: true });
+  const response = await familyFetch("/internal/reviews");
   const reviews: Review[] = response.ok ? (await response.json()).data : [];
-  const shared = await familyFetch("/internal/memories", { staff: true });
+  const shared = await familyFetch("/internal/memories");
   const memories: { id: string; displayName: string; body: string; media?: string }[] =
     shared.ok ? (await shared.json()).data : [];
   return <>

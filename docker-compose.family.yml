@@ -49,6 +49,11 @@ services:
       FAMILY_AUTH_KEY: ${FAMILY_AUTH_KEY:?Set a persistent separate 32-byte hex key}
       FAMILY_STAFF_KEY: ${FAMILY_STAFF_KEY:?Set a separate 32-byte hex key}
       FAMILY_TRUST_CADDY: "true"
+      # Activation codes. A channel left empty keeps its messages queued.
+      FAMILY_SMTP_URL: ${FAMILY_SMTP_URL:-}
+      FAMILY_MAIL_FROM: ${FAMILY_MAIL_FROM:-}
+      FAMILY_SMS_URL: ${FAMILY_SMS_URL:-}
+      FAMILY_SMS_TOKEN: ${FAMILY_SMS_TOKEN:-}
       CLAMAV_HOST: clamav
       CLAMAV_PORT: '3310'
 volumes:
