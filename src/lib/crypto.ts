@@ -3,7 +3,7 @@ import { promisify } from "node:util";
 
 const scrypt = promisify(_scrypt) as (pw: string, salt: Buffer, len: number) => Promise<Buffer>;
 
-export const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
+export const sha256 = (s: string | Buffer) => createHash("sha256").update(s).digest("hex");
 
 export function appSecret(): string {
   const s = process.env.APP_SECRET;

@@ -66,9 +66,12 @@ export function parseCsvMatrix(input: string, delimiter?: string): { cells: stri
 
 const normHeader = (h: string) => h.trim().toLowerCase().replace(/[\s-]+/g, "_");
 
-/** Records keyed by (normalised) header name. Fully empty lines are skipped. */
 export function parseCsv(input: string): { headers: string[]; rows: CsvRow[] } {
-  const matrix = parseCsvMatrix(input);
+  return keyedRows(parseCsvMatrix(input));
+}
+
+/** Records keyed by (normalised) header name. Fully empty lines are skipped. */
+export function keyedRows(matrix: { cells: string[]; line: number }[]): { headers: string[]; rows: CsvRow[] } {
   if (!matrix.length) return { headers: [], rows: [] };
   const headers = matrix[0].cells.map(normHeader);
   const rows: CsvRow[] = [];

@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import type { User } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { sha256 } from "@/lib/crypto";
@@ -67,7 +68,7 @@ async function submit(fd: FormData, apply: boolean): Promise<FamilyReport> {
     matches.push(...await Promise.all(parsed.slice(i, i + 5).map((r) => matchMartyr(r, chosen[r.line]))));
   }
   const res = await familyFetch("/internal/founders/import", { timeout: 60_000, body: {
-    actor: String(user.id), fileHash: sha256(content.toString("base64")), dryRun: !apply, acceptIssues: fd.get("acceptIssues") === "yes",
+    actor: String(user.id), fileHash: sha256(content), dryRun: !apply, acceptIssues: fd.get("acceptIssues") === "yes",
     rows: parsed.map((r, i) => ({ line: r.line, fullName: r.fullName, phone: r.phone, email: r.email, memorialPublicId: matches[i].martyr?.id ?? null })),
   } });
   if (res.status === 409) return fatal("تغيّرت نتيجة التحقّق منذ المعاينة. أعد المعاينة.");
@@ -95,52 +96,43 @@ export async function applyFamilyImport(fd: FormData): Promise<FamilyReport> { r
 const failed = (status: number): FormState => ({
   error: status === 409 ? "تغيّرت حالة الحساب. حدّث الصفحة." : status === 404 ? "الحساب غير موجود." : "تعذّر تنفيذ العملية.",
 });
-const target = (fd: FormData) => z.uuid().safeParse(fd.get("memberId"));
+
+/** One change to one account, recorded in the audit log. The caller has already checked the permission. */
+async function change(user: User, fd: FormData, path: string, body: object, audit: { action: string; summary: string }) {
+  const id = z.uuid().safeParse(fd.get("memberId"));
+  if (!id.success) return { error: failed(404) };
+  const res = await familyFetch("/internal/founders/" + path, { body: { actor: String(user.id), memberId: id.data, ...body } });
+  if (!res.ok) return { error: failed(res.status) };
+  await logAudit({ actor: user, entity: "family_member", entityId: id.data, ...audit });
+  revalidatePath("/admin/family/accounts");
+  return { data: res.status === 204 ? null : (await res.json()).data };
+}
 
 export async function resendCode(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser("family.accounts");
-  const id = target(fd);
-  if (!id.success) return failed(404);
-  const res = await familyFetch("/internal/founders/activation", { body: { actor: String(user.id), memberId: id.data, mode: "send" } });
-  if (!res.ok) return failed(res.status);
-  await logAudit({ actor: user, action: "family.code_sent", entity: "family_member", entityId: id.data, summary: "إرسال رمز تفعيل جديد" });
-  revalidatePath("/admin/family/accounts");
-  return { ok: "وُضع رمز جديد في قائمة الإرسال. الرمز السابق لم يعد صالحاً." };
+  const { error } = await change(user, fd, "activation", { mode: "send" }, { action: "family.code_sent", summary: "إرسال رمز تفعيل جديد" });
+  return error ?? { ok: "وُضع رمز جديد في قائمة الإرسال. الرمز السابق لم يعد صالحاً." };
 }
 
 /** Shows the code once, to hand over in person. Whoever holds it controls the account: administrators only. */
 export async function handCode(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser("users.manage");
-  const id = target(fd);
-  if (!id.success || fd.get("identityChecked") !== "yes") return { error: "أكّد التحقّق من الهوية أولاً." };
-  const res = await familyFetch("/internal/founders/activation", { body: { actor: String(user.id), memberId: id.data, mode: "hand" } });
-  if (!res.ok) return failed(res.status);
-  const code = z.string().safeParse((await res.json()).data?.code);
-  if (!code.success) return failed(500);
-  await logAudit({ actor: user, action: "family.code_handed", entity: "family_member", entityId: id.data, summary: "عرض رمز تفعيل لتسليمه مباشرة" });
-  return { ok: `الرمز: ${code.data} — يصلح مرة واحدة خلال 14 يوماً، ولن يظهر مجدداً.` };
+  if (fd.get("identityChecked") !== "yes") return { error: "أكّد التحقّق من الهوية أولاً." };
+  const { error, data } = await change(user, fd, "activation", { mode: "hand" }, { action: "family.code_handed", summary: "عرض رمز تفعيل لتسليمه مباشرة" });
+  if (error) return error;
+  return typeof data?.code === "string" ? { ok: `الرمز: ${data.code} — يصلح مرة واحدة خلال 14 يوماً، ولن يظهر مجدداً.` } : failed(500);
 }
 
 export async function linkMartyr(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser("family.accounts");
-  const id = target(fd);
   const martyr = await byId(String(fd.get("martyr") ?? "").trim());
-  if (!id.success) return failed(404);
   if (!martyr) return { error: "لا يوجد ملف شهيد منشور بهذا المعرّف." };
-  const res = await familyFetch("/internal/founders/memorial", { body: { actor: String(user.id), memberId: id.data, memorialPublicId: martyr.id } });
-  if (!res.ok) return failed(res.status);
-  await logAudit({ actor: user, action: "family.martyr_linked", entity: "family_member", entityId: id.data, summary: `ربط حساب عائلة بالشهيد ${martyr.id}` });
-  revalidatePath("/admin/family/accounts");
-  return { ok: `رُبط الحساب بالشهيد ${martyr.name}.` };
+  const { error } = await change(user, fd, "memorial", { memorialPublicId: martyr.id }, { action: "family.martyr_linked", summary: `ربط حساب عائلة بالشهيد ${martyr.id}` });
+  return error ?? { ok: `رُبط الحساب بالشهيد ${martyr.name}.` };
 }
 
 export async function cancelAccount(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser("family.accounts");
-  const id = target(fd);
-  if (!id.success) return failed(404);
-  const res = await familyFetch("/internal/founders/cancel", { body: { actor: String(user.id), memberId: id.data } });
-  if (!res.ok) return failed(res.status);
-  await logAudit({ actor: user, action: "family.account_cancelled", entity: "family_member", entityId: id.data, summary: "إلغاء حساب عائلة لم يُفعَّل" });
-  revalidatePath("/admin/family/accounts");
-  return { ok: "أُلغي الحساب." };
+  const { error } = await change(user, fd, "cancel", {}, { action: "family.account_cancelled", summary: "إلغاء حساب عائلة لم يُفعَّل" });
+  return error ?? { ok: "أُلغي الحساب." };
 }

@@ -7,7 +7,7 @@
  */
 import JSZip from "jszip";
 import readSheet from "read-excel-file/node";
-import { parseCsv } from "./csv";
+import { keyedRows, parseCsvMatrix } from "./csv";
 import { normalizeArabic, normalizeLatin } from "./names";
 
 export const MAX_FAMILY_ROWS = 500;
@@ -41,22 +41,20 @@ function decode(content: Buffer): string {
 }
 
 export async function parseFamilyFile(fileName: string, content: Buffer): Promise<FamilyRow[]> {
-  let csv: string;
-  let offset = 0;
+  let matrix: ReturnType<typeof parseCsvMatrix>;
   if (/\.xlsx$/i.test(fileName)) {
     const sheets = await readSheet(content).catch(() => null);
     const rows = sheets?.[0]?.data;
     if (!rows) throw new FamilyFileError("تعذّرت قراءة ملف Excel.");
-    // Blank leading rows are kept by the reader, so line numbers match the spreadsheet.
-    while (rows[offset]?.every((c) => c == null || String(c).trim() === "")) offset++;
-    csv = rows.slice(offset)
-      .map((r) => r.map((c) => `"${(c == null ? "" : String(c)).replace(/[\r\n]+/g, " ").replace(/"/g, '""')}"`).join(",")).join("\n");
+    matrix = rows.map((cells, i) => ({ line: i + 1, cells: cells.map((c) => (c == null ? "" : String(c)).replace(/[\r\n]+/g, " ")) }));
+    const header = matrix.findIndex((r) => r.cells.some((c) => c.trim() !== ""));
+    matrix = header < 0 ? [] : matrix.slice(header);
   } else if (/\.csv$/i.test(fileName)) {
-    csv = decode(content);
+    matrix = parseCsvMatrix(decode(content));
   } else {
     throw new FamilyFileError("استعمل ملف xlsx أو csv. إن كان الملف بصيغة xls القديمة، افتحه في Excel واحفظه بصيغة xlsx.");
   }
-  const { headers, rows } = parseCsv(csv);
+  const { headers, rows } = keyedRows(matrix);
   const column = (c: Column) => headers.find((h) => (COLUMNS[c] as readonly string[]).includes(headerKey(h)));
   const missing = REQUIRED.filter((c) => !column(c));
   if (missing.length) throw new FamilyFileError(`أعمدة ناقصة: ${missing.map((c) => LABELS[c]).join("، ")}.`);
@@ -65,7 +63,7 @@ export async function parseFamilyFile(fileName: string, content: Buffer): Promis
   return rows.map(({ line, values }) => {
     const v = (c: Column) => values[column(c) ?? ""] ?? "";
     return {
-      line: line + offset, fullName: v("fullName").slice(0, 200), phone: v("phone").slice(0, 64), email: v("email").slice(0, 254),
+      line, fullName: v("fullName").slice(0, 200), phone: v("phone").slice(0, 64), email: v("email").slice(0, 254),
       martyrName: v("martyrName").slice(0, 200), martyrId: v("martyrId").slice(0, 32),
     };
   });
