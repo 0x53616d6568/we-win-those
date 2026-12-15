@@ -19,6 +19,7 @@ const dict = {
   masked: { ar: "محجوب", fr: "masqué", en: "masked" },
   kAnon: { ar: "حمايةً للخصوصية، لا يُعرض عدد أي فئة عمرية تضمّ أقل من {k} أشخاص.", fr: "Pour protéger la vie privée, l'effectif d'une tranche d'âge de moins de {k} personnes n'est pas affiché.", en: "To protect privacy, the count of any age band with fewer than {k} people is not shown." },
   peak: { ar: "أعلى يوم: {date} ({n})", fr: "Jour le plus élevé : {date} ({n})", en: "Highest day: {date} ({n})" },
+  after: { ar: "بعد 14 جانفي 2011: {n}", fr: "Après le 14 janvier 2011 : {n}", en: "After 14 January 2011: {n}" },
   openData: { ar: "البيانات المفتوحة والواجهة البرمجية للباحثين", fr: "Données ouvertes et API pour les chercheurs", en: "Open data and API for researchers" },
   noData: { ar: "لا توجد بيانات بعد.", fr: "Pas encore de données.", en: "No data yet." },
 } satisfies Dict;

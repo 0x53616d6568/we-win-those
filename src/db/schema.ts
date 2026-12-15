@@ -27,6 +27,10 @@ export const martyrs = pgTable("martyrs", {
   lastNameAr: text("last_name_ar").notNull(),
   firstNameFr: text("first_name_fr").notNull().default(""),
   lastNameFr: text("last_name_fr").notNull().default(""),
+  fatherNameAr: text("father_name_ar").notNull().default(""),
+  fatherNameFr: text("father_name_fr").notNull().default(""),
+  officialNumber: integer("official_number"), // rank on the official list of martyrs
+  maritalStatus: text("marital_status").notNull().default(""), // single | married | divorced | widowed; staff only
   birthDate: date("birth_date", { mode: "string" }),
   birthPlaceAr: text("birth_place_ar").notNull().default(""),
   birthPlaceFr: text("birth_place_fr").notNull().default(""),
@@ -57,7 +61,7 @@ export const martyrs = pgTable("martyrs", {
 export const media = pgTable("media", {
   id: serial("id").primaryKey(),
   martyrId: integer("martyr_id").notNull().references(() => martyrs.id, { onDelete: "cascade" }),
-  kind: text("kind").notNull().default("photo"), // photo | document
+  kind: text("kind").notNull().default("photo"), // portrait | photo | document
   path: text("path").notNull(),
   captionAr: text("caption_ar").notNull().default(""),
   sort: integer("sort").notNull().default(0),

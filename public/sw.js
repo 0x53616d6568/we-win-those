@@ -1,7 +1,7 @@
 /* Athar service worker: hand-written, no dependency.
  * - navigations: network first, then the cached copy, then the offline page
  * - same-origin images, fonts, build assets, map outline: stale-while-revalidate
- * - never cached: admin, API, testimony files, anything that is not a GET
+ * - never cached: admin, API (but the public monument and wall-name lists), testimony files, anything that is not a GET
  * - {type:"CACHE_URLS", urls} from the memory walk stores a route for use without network
  */
 const VERSION = "athar-v5";
@@ -44,7 +44,7 @@ self.addEventListener("activate", (event) => {
 
 const isPrivate = (url) =>
   url.pathname.startsWith("/admin") ||
-  (url.pathname.startsWith("/api") && url.pathname !== "/api/monuments/nearby") ||
+  (url.pathname.startsWith("/api") && url.pathname !== "/api/monuments/nearby" && url.pathname !== "/api/wall/names") ||
   url.pathname.startsWith("/media/t/") ||
   url.pathname.includes("/track");
 
@@ -57,6 +57,7 @@ const isAsset = (url, request) =>
   url.pathname.startsWith("/wall/") || // the 3D monument: scripts, fonts, baked stone, manifest
   url.pathname.startsWith("/media/") ||
   url.pathname === "/api/monuments/nearby" ||
+  url.pathname === "/api/wall/names" || // public names of the 3D wall: shown at once, refreshed behind
   ["image", "font", "style", "script"].includes(request.destination);
 
 function localeOf(url) {

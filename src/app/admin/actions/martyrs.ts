@@ -1,8 +1,8 @@
 "use server";
 import { unlink } from "node:fs/promises";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { martyrs, media } from "@/db/schema";
@@ -32,6 +32,10 @@ const schema = z.object({
   lastNameAr: z.string().min(1, "حقل إجباري").max(80),
   firstNameFr: z.string().max(80),
   lastNameFr: z.string().max(80),
+  fatherNameAr: z.string().max(80),
+  fatherNameFr: z.string().max(80),
+  officialNumber: z.string().regex(/^\d{0,5}$/, "رقم غير صالح").transform((v) => Number(v) || null),
+  maritalStatus: z.enum(["", "single", "married", "divorced", "widowed"]),
   birthDate: date,
   birthPlaceAr: z.string().max(120),
   birthPlaceFr: z.string().max(120),
@@ -57,6 +61,7 @@ const mediaMeta = z.object({
 
 function refresh() {
   revalidatePath("/admin", "layout");
+  revalidateTag("martyrs", { expire: 0 }); // the 3D wall's name list: a removed name must go at once
 }
 
 export async function saveMartyr(_prev: FormState, fd: FormData): Promise<FormState> {
@@ -153,11 +158,16 @@ export async function addMedia(_prev: FormState, fd: FormData): Promise<FormStat
   } catch (e) {
     return fail(fd, uploadErrorMessage(e));
   }
-  const kind = saved.kind === "pdf" ? "document" : "photo";
-  const [row] = await db.insert(media).values({ martyrId, kind, path: saved.path, captionAr: caption, sort }).returning({ id: media.id });
+  const kind = saved.kind === "pdf" ? "document" : fd.get("portrait") === "yes" ? "portrait" : "photo";
+  const row = await db.transaction(async (tx) => {
+    // one portrait per record: the previous one goes back to the gallery
+    if (kind === "portrait") await tx.update(media).set({ kind: "photo" }).where(and(eq(media.martyrId, martyrId), eq(media.kind, "portrait")));
+    const [added] = await tx.insert(media).values({ martyrId, kind, path: saved.path, captionAr: caption, sort }).returning({ id: media.id });
+    return added;
+  });
   await logAudit({
     actor: user, action: "media.add", entity: "martyr", entityId: m.publicId,
-    summary: `إضافة ${kind === "photo" ? "صورة" : "وثيقة"} إلى ملف ${m.publicId}`, details: { mediaId: row.id, path: saved.path, caption },
+    summary: `إضافة ${kind === "document" ? "وثيقة" : "صورة"} إلى ملف ${m.publicId}`, details: { mediaId: row.id, path: saved.path, caption },
   });
   refresh();
   return { ok: "تمّت إضافة الملف إلى المعرض." };

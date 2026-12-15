@@ -27,11 +27,11 @@ spreadsheets or exports. This document describes how to load it: **file formats*
   contain line breaks, the delimiter, and doubled quotes (`""`).
 - **JSON**: an array of flat objects using the same keys as the CSV columns.
 - Column order is free. Unknown columns are reported as a warning and ignored. Empty optional cells are fine.
-- **Dates**: `YYYY-MM-DD` (also accepted: `DD/MM/YYYY`). Impossible or future dates are rejected.
+- **Dates**: `YYYY-MM-DD` (also accepted: `DD/MM/YYYY` and `9 جانفي 2011`). Impossible or future dates are rejected.
 - **Coordinates**: decimal degrees, `.` or `,` as decimal separator. Latitude must be between 30 and 38 and
   longitude between 7 and 12 (Tunisia), which catches swapped columns.
 - **Governorate** (`region`): its code (`kasserine`, `sidi-bouzid`, `ben-arous`…) or its name in Arabic,
-  French or English (`القصرين`, `Kasserine`). An unknown governorate is an error.
+  French or English (`القصرين`, `ولاية القصرين`, `Kasserine`). An unknown governorate is an error.
 
 ### Martyrs
 
@@ -40,6 +40,9 @@ spreadsheets or exports. This document describes how to load it: **file formats*
 | `public_id` | no | empty = create; `ATH-0001` = update that record |
 | `first_name_ar`, `last_name_ar` | **yes** | Arabic is the reference spelling |
 | `first_name_fr`, `last_name_fr` | no | Latin spelling, used by the French / English interface and by search |
+| `father_name_ar`, `father_name_fr` | no | father's name alone, without "بن" |
+| `official_number` | no | rank on the official list of martyrs (`07` is read as 7) |
+| `marital_status` | no | `single`, `married`, `divorced`, `widowed`, or the Arabic word (`متزوج`…); shown to staff only |
 | `birth_date`, `birth_place_ar`, `birth_place_fr` | no | |
 | `death_date`, `death_place_ar`, `death_place_fr` | no | date and place of martyrdom |
 | `death_lat`, `death_lng` | no | both or neither; an approximate location is enough |
@@ -74,6 +77,8 @@ Fictional rows only, ready to try:
 - [`samples/martyrs.sample.csv`](samples/martyrs.sample.csv) (includes a quoted multi-line field)
 - [`samples/martyrs.sample.json`](samples/martyrs.sample.json)
 - [`samples/monuments.sample.csv`](samples/monuments.sample.csv) (`;` delimiter, decimal commas)
+- [`samples/martyr-record.template.docx`](samples/martyr-record.template.docx): a fictional record sheet showing the
+  expected fields. The importer does not read Word files; copy the values into a CSV or JSON file.
 
 ## Command line
 

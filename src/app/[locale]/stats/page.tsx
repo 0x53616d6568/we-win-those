@@ -43,6 +43,8 @@ export default async function StatsPage({ params }: Props) {
   }
   const peak = days.reduce((a, b) => (b.value > a.value ? b : a), days[0]);
 
+  const after = s.byDay.filter((d) => d.day! > REV_END).reduce((sum, d) => sum + d.n, 0); // later deaths, outside the 29 days
+
   const ages = s.ageBands.map((a) => ({ label: t("years", { band: a.band }), value: a.n, note: t("masked") }));
   const head = (first: string): [string, string] => [first, t("colCount")];
 
@@ -69,7 +71,7 @@ export default async function StatsPage({ params }: Props) {
           <div className="lg:col-span-2">
             <ColumnChart
               id="by-day" title={t("byDay")} head={head(t("colDay"))} rows={days} tableLabel={t("showTable")}
-              note={peak.value > 0 ? t("peak", { date: peak.label, n: peak.value }) : undefined}
+              note={[peak.value > 0 && t("peak", { date: peak.label, n: peak.value }), after > 0 && t("after", { n: after })].filter(Boolean).join(" · ") || undefined}
             />
           </div>
           <BarList id="by-region" title={t("byRegion")} head={head(t("colRegion"))} rows={regions} tableLabel={t("showTable")} />

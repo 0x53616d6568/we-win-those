@@ -82,7 +82,8 @@ try {
     total += buf.data.length;
     console.log(`${name}.webp  ${buf.info.width}x${buf.info.height}  ${(buf.data.length / 1024).toFixed(0)} KB`);
   }
-  const manifest = { v: hash.digest("hex").slice(0, 12), files: Object.keys(sources) };
+  // names: which names the steles were carved for; the page carves them again when the register differs
+  const manifest = { v: hash.digest("hex").slice(0, 12), names: await page.evaluate(() => namesSig()), files: Object.keys(sources) };
   await writeFile(path.join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
   console.log(`${manifest.files.length} maps, ${(total / 1024 / 1024).toFixed(2)} MB`);
 

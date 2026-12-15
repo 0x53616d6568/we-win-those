@@ -50,6 +50,13 @@
       "when": 1797084968061,
       "tag": "0006_video",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797084969061,
+      "tag": "0007_foundation_fields",
+      "breakpoints": true
     }
   ]
 }

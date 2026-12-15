@@ -219,7 +219,8 @@
 
   <script>
     // =========================================================================
-    // 1. EXACT 109 DEMO NAMES IN EXACT WALL ORDER (1 TO 109)
+    // 1. FALLBACK NAMES (the 109 demo names, in wall order). At load the page takes the
+    //    published names from the register (/api/wall/names) and keeps these only if it can't.
     // =========================================================================
     const MEMORIAL_ENTRIES = [
       // 22 décembre 2010
@@ -1331,7 +1332,9 @@
         img.onerror = () => reject(new Error("missing " + name));
         img.src = `${BAKED_DIR}${name}.webp?v=${manifest.v}`;
       }).then(img => (img.decode ? img.decode().catch(() => {}) : null).then(() => img));
-      const names = manifest.files;
+      // steles baked for other names are carved again here; the rest of the stone is reused
+      const namesMatch = manifest.names === namesSig();
+      const names = manifest.files.filter(n => namesMatch || !n.startsWith("stele-"));
       const imgs = {};
       try {
         await Promise.all(names.map(async n => { imgs[n] = await load(n); }));
@@ -1363,6 +1366,12 @@
       ZELLIGE_SET.aspect = 1024 / 128;
       PEDIMENT_SET = set("pediment", false);
       for (const def of STELE_DEFINITIONS) {
+        if (!namesMatch) {
+          progress(`Gravure des noms — stèle ${def.index + 1}/8…`);
+          await nextFrame();
+          STELE_SURFACES[def.index] = buildSteleSurface(def);
+          continue;
+        }
         const k = `stele-${def.index}`;
         const ormImg = imgs[`${k}-orm`];
         // the live copies are repainted to gild the selected name
@@ -2279,35 +2288,43 @@
     // ---------- Links to each name's record in the register (/m/ATH-xxxx) ----------
     const LANG = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
     const LOCALE = ["ar", "fr", "en"].includes(LANG) ? LANG : "";
-    const RECORD_IDS = new Map(); // "arabic name|yyyy-mm-dd" → public id
-    const MONTHS = { "décembre": "12", "janvier": "01", "février": "02" };
+    const DATE_FR = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-    function entryKey(e) {
-      const [d, m, y] = e.date.split(" ");
-      return `${e.ar}|${y}-${MONTHS[m] || "00"}-${d.padStart(2, "0")}`;
+    /** Fingerprint of the names in wall order: tells whether the baked steles still match them. */
+    function namesSig() {
+      const str = JSON.stringify(MEMORIAL_ENTRIES.map(e => [e.ar, e.latin, e.date]));
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+      return (h >>> 0).toString(16);
     }
 
-    /** Reads the register once; a name without a match links to a register search instead. */
-    async function loadRecordIds() {
+    /** Takes the published names from the register (3 s at most); keeps the list above if it can't. */
+    async function loadWallNames() {
+      let rows;
       try {
-        for (let page = 1; page <= 30; page++) {
-          const r = await fetch(`/api/v1/martyrs?page_size=100&page=${page}`, { headers: { accept: "application/json" } });
-          if (!r.ok) break;
-          const j = await r.json();
-          (j.data || []).forEach(m => {
-            if (m.name && m.name.ar && m.death_date) RECORD_IDS.set(`${m.name.ar}|${m.death_date}`, m.id);
-          });
-          if (!j.meta || page >= j.meta.pages) break;
-        }
+        const r = await fetch("/api/wall/names", { headers: { accept: "application/json" }, signal: AbortSignal.timeout(3000) });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        rows = (await r.json()).data;
+        if (!Array.isArray(rows)) throw new Error("unexpected answer");
       } catch (err) {
-        console.warn("Register not reachable; names link to a register search.", err);
+        console.warn("Register not reachable; showing the built-in names.", err);
+        return;
       }
-      renderCard();
+      const builtIn = namesSig();
+      MEMORIAL_ENTRIES.splice(0, MEMORIAL_ENTRIES.length, ...rows.map((m, i) => ({
+        id: i + 1, rid: m.id, ar: m.ar, latin: m.latin, date: m.date ? DATE_FR.format(new Date(m.date)) : ""
+      })));
+      if (namesSig() === builtIn) return; // same names: keep the hand-made split the baked steles were cut for
+      // shortcut: even split in wall order, so a date can continue on the next stele; revisit past ~400 names
+      const n = MEMORIAL_ENTRIES.length;
+      STELE_DEFINITIONS.forEach((def, k) => {
+        def.startId = Math.floor(n * k / 8) + 1;
+        def.endId = Math.floor(n * (k + 1) / 8);
+      });
     }
 
     function recordUrl(e) {
-      const id = RECORD_IDS.get(entryKey(e));
-      if (id) return `${LOCALE ? "/" + LOCALE : ""}/m/${encodeURIComponent(id)}`;
+      if (e.rid) return `${LOCALE ? "/" + LOCALE : ""}/m/${encodeURIComponent(e.rid)}`;
       return `/${LOCALE || "ar"}/martyrs?q=${encodeURIComponent(e.ar)}`;
     }
 
@@ -2724,10 +2741,11 @@
     window.addEventListener("load", async () => {
       const status = document.getElementById("loaderStatus");
       const progress = msg => { if (status) status.textContent = msg; };
-      loadRecordIds();
+      const names = loadWallNames();
       try {
         progress("Chargement des polices (Amiri, Cinzel, Inter)…");
         await loadFonts();
+        await names;
         initRenderer();
         const t0 = performance.now();
         await buildAllTextures(progress);
@@ -2740,7 +2758,7 @@
         requestAnimationFrame(animate);
         // Draw one gold highlight and clear it behind the loading screen: the first gold text costs the
         // graphics card a one-time setup (~0.1 s) that would otherwise stutter the visitor's first move.
-        updateSteleHighlights(new Set([MEMORIAL_ENTRIES[0].id]));
+        if (MEMORIAL_ENTRIES.length) updateSteleHighlights(new Set([MEMORIAL_ENTRIES[0].id]));
         setTimeout(() => updateSteleHighlights(new Set()), 150);
         setTimeout(() => {
           document.getElementById("loader-overlay").classList.add("hidden-loader");

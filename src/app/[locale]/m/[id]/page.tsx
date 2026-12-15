@@ -65,6 +65,7 @@ export default async function RecordPage({ params }: Props) {
   const placeOf = (ar: string, fr: string) => (locale === "ar" ? ar : fr || ar);
   const birthPlace = placeOf(m.birthPlaceAr, m.birthPlaceFr);
   const deathPlace = placeOf(m.deathPlaceAr, m.deathPlaceFr);
+  const father = placeOf(m.fatherNameAr, m.fatherNameFr);
   const age = ageAt(m.birthDate, m.deathDate);
   const bio = pick(m, "bio", locale);
   const photos = m.gallery.filter((g) => g.kind === "photo");
@@ -149,6 +150,8 @@ export default async function RecordPage({ params }: Props) {
       <section className="mt-8" aria-labelledby="facts-title">
         <h2 id="facts-title" className="sr-only">{t("facts")}</h2>
         <dl className="divide-y divide-line border-y border-line">
+          {father && <Fact label={t("father")}><bdi>{father}</bdi></Fact>}
+          {m.officialNumber != null && <Fact label={t("officialNumber")}>{m.officialNumber}</Fact>}
           {(m.birthDate || birthPlace) && (
             <Fact label={t("birth")}>{[formatDate(m.birthDate, locale), birthPlace].filter(Boolean).join(" · ")}</Fact>
           )}

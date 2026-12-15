@@ -77,7 +77,7 @@ Pour tout parcourir, suivre `links.next` jusqu'à ce qu'il vaille `null`.
 
 ### `GET /martyrs/{publicId}`
 
-Renvoie `{ "data": { … } }` avec : `id`, `name`, `first_name`, `last_name`, `birth_date`, `birth_place`, `death_date`, `death_place`, `coordinates`, `region`, `biography` (trois langues), `gallery`, `testimonies`, `memorials`, `candles`, `is_demo`, `record_hash`, `updated_at`, `permalink`.
+Renvoie `{ "data": { … } }` avec : `id`, `name`, `first_name`, `last_name`, `father_name`, `official_number`, `birth_date`, `birth_place`, `death_date`, `death_place`, `coordinates`, `region`, `biography` (trois langues), `gallery`, `testimonies`, `memorials`, `candles`, `is_demo`, `record_hash`, `updated_at`, `permalink`.
 
 `record_hash` est l'empreinte SHA-256 du contenu du dossier : un chercheur qui la note avec sa citation peut vérifier plus tard que le texte n'a pas changé.
 

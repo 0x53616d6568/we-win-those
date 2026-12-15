@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Martyr, Region } from "@/db/schema";
 import { ActionForm, Field, Submit } from "./ActionForm";
 import { saveMartyr } from "@/app/admin/actions/martyrs";
+import { MARITAL_LABEL } from "@/lib/admin-data";
 
 /** Create / edit form of a documentary record. Every column of the martyrs table that staff may edit. */
 export function MartyrForm({ martyr, regions }: { martyr?: Martyr; regions: Region[] }) {
@@ -17,6 +18,13 @@ export function MartyrForm({ martyr, regions }: { martyr?: Martyr; regions: Regi
           <Field name="lastNameAr" label="اللقب (بالعربية)" required defaultValue={m?.lastNameAr} maxLength={80} />
           <Field name="firstNameFr" label="الاسم (بالحروف اللاتينية)" ltr defaultValue={m?.firstNameFr} maxLength={80} />
           <Field name="lastNameFr" label="اللقب (بالحروف اللاتينية)" ltr defaultValue={m?.lastNameFr} maxLength={80} hint="يُستعمل في الواجهتين الفرنسية والإنجليزية وفي البحث." />
+          <Field name="fatherNameAr" label="اسم الأب (بالعربية)" defaultValue={m?.fatherNameAr} maxLength={80} hint="دون «بن»: المثالي. لا يُنقش على الجدار." />
+          <Field name="fatherNameFr" label="اسم الأب (بالحروف اللاتينية)" ltr defaultValue={m?.fatherNameFr} maxLength={80} />
+          <Field name="officialNumber" label="الترتيب بالقائمة الرسمية" type="number" ltr defaultValue={m?.officialNumber} />
+          <Field
+            name="maritalStatus" label="الحالة الاجتماعية" defaultValue={m?.maritalStatus} hint="للإدارة فقط: لا تظهر للعموم."
+            options={[{ value: "", label: "— غير محدّدة —" }, ...Object.entries(MARITAL_LABEL).map(([value, label]) => ({ value, label }))]}
+          />
         </div>
       </fieldset>
       <fieldset className="a-fieldset">

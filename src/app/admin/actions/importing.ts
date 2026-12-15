@@ -1,6 +1,6 @@
 "use server";
 import { unlink } from "node:fs/promises";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { events, martyrs, media, monuments, testimonies } from "@/db/schema";
@@ -75,6 +75,7 @@ export async function runImport(kind: string, fileName: string, content: string)
   if (!rep.ok) return rep;
   const applied = await applyImport(plan, user, String(fileName).slice(0, 200));
   revalidatePath("/admin", "layout");
+  revalidateTag("martyrs", { expire: 0 });
   return { ...rep, applied };
 }
 
@@ -107,5 +108,6 @@ export async function removeDemoData(_prev: FormState, fd: FormData): Promise<Fo
     if (abs) await unlink(abs).catch(() => {});
   }
   revalidatePath("/admin", "layout");
+  revalidateTag("martyrs", { expire: 0 });
   return { ok: `تمّ الحذف: ${counts.martyrs} ملفاً، ${counts.monuments} نصباً، ${counts.testimonies} شهادة، ${counts.events} حدثاً، ${counts.candles} شمعة.` };
 }

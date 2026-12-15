@@ -74,6 +74,7 @@ export default async function setup() {
     );
     ids[pid] = res.rows[0].id;
   }
+  await db.query("update martyrs set father_name_ar = 'المثالي', official_number = 17, marital_status = 'widowed' where public_id = 'ATH-T001'");
 
   const mo = await db.query(
     `insert into monuments (slug, qr_code, name_ar, name_fr, name_en, story_ar, region_id, lat, lng, photo, status, is_demo) values

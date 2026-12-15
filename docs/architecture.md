@@ -75,6 +75,10 @@ erDiagram
     text last_name_ar
     text first_name_fr
     text last_name_fr
+    text father_name_ar
+    text father_name_fr
+    int official_number
+    text marital_status
     date birth_date
     text birth_place_ar
     text birth_place_fr

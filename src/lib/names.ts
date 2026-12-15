@@ -129,7 +129,7 @@ export function nameKeyCompact(input: string): string {
 
 /** Values stored on a martyr row so the search never recomputes them. */
 export function buildSearchColumns(m: {
-  firstNameAr: string; lastNameAr: string; firstNameFr?: string | null; lastNameFr?: string | null;
+  firstNameAr: string; lastNameAr: string; firstNameFr?: string | null; lastNameFr?: string | null; fatherNameAr?: string | null;
 }) {
   const ar = `${m.firstNameAr} ${m.lastNameAr}`.trim();
   const fr = `${m.firstNameFr ?? ""} ${m.lastNameFr ?? ""}`.trim();
@@ -137,6 +137,9 @@ export function buildSearchColumns(m: {
   return {
     searchKey: key,
     searchKeyCompact: key.replace(/\s+/g, ""),
-    searchText: `${normalizeArabic(ar)} | ${normalizeLatin(fr)}`,
+    // the official lists write the full name: "first بن father last"
+    searchText: [normalizeArabic(ar), normalizeLatin(fr),
+      ...(m.fatherNameAr ? ["بن", "بنت"].map((w) => normalizeArabic(`${m.firstNameAr} ${w} ${m.fatherNameAr} ${m.lastNameAr}`)) : []),
+    ].join(" | "),
   };
 }

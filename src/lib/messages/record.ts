@@ -3,6 +3,8 @@ import { makeT, type Dict } from "./make";
 const dict = {
   record: { ar: "ملف توثيقي", fr: "Dossier documentaire", en: "Documentary record" },
   facts: { ar: "المعطيات", fr: "Repères", en: "Facts" },
+  father: { ar: "اسم الأب", fr: "Nom du père", en: "Father's name" },
+  officialNumber: { ar: "الترتيب بالقائمة الرسمية", fr: "Rang sur la liste officielle", en: "Rank on the official list" },
   birth: { ar: "تاريخ ومكان الميلاد", fr: "Date et lieu de naissance", en: "Date and place of birth" },
   death: { ar: "تاريخ ومكان الاستشهاد", fr: "Date et lieu du martyre", en: "Date and place of martyrdom" },
   region: { ar: "الجهة", fr: "Gouvernorat", en: "Governorate" },

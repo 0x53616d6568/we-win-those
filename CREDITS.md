@@ -22,6 +22,8 @@ Tout est libre et open source. Aucun service payant, aucune clé d'API, aucun CD
 | [file-type](https://github.com/sindresorhus/file-type) | 21 | MIT | détection du type réel des fichiers envoyés |
 | [zod](https://zod.dev) | 4 | MIT | validation des entrées |
 | [server-only](https://www.npmjs.com/package/server-only) | 0.0.1 | MIT | empêche l'envoi de code serveur au navigateur |
+| [three.js](https://threejs.org) | 0.187 | MIT | rendu 3D des plaques de noms (`src/components/wall`) |
+| [OTPAuth](https://github.com/hectorm/otpauth) | 9.6 | MIT | double authentification des administrateurs |
 
 ## Outils de développement
 
@@ -32,6 +34,8 @@ Tout est libre et open source. Aucun service payant, aucune clé d'API, aucun CD
 | [tsx](https://tsx.is) | 4 | MIT | exécution des scripts (migration, données, import) |
 | [Drizzle Kit](https://orm.drizzle.team/kit-docs/overview) | 0.31 | MIT | génération des migrations SQL |
 | [ESLint](https://eslint.org) | 10 | MIT | analyse du code |
+| [Playwright](https://playwright.dev) | 1.66 | Apache-2.0 | tests dans le navigateur, précalcul des images du mur 3D |
+| [axe-core](https://github.com/dequelabs/axe-core) et `@axe-core/playwright` | 4.14 | MPL-2.0 | contrôles d'accessibilité automatisés |
 
 ## Infrastructure
 
@@ -58,6 +62,28 @@ Toutes sous **SIL Open Font License 1.1**, fichiers WOFF2 obtenus par le projet 
 | [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) | Christian Thalmann (Catharsis Fonts) | repli latin de l'écriture « manuscrite » (italique) |
 | [IBM Plex Sans Arabic](https://github.com/IBM/plex) | IBM, Mike Abbink, Bold Monday | repli arabe du texte courant (site et back-office) |
 | [Amiri](https://www.amirifont.org) | Khaled Hosny | sous-ensemble du mot أثر dans athar-wordmark.woff2, produit avec subset-font 2.10.0 depuis amiri-arabic-700.woff2 |
+
+## Mur des martyrs en 3D (`public/wall/monument`)
+
+Page autonome affichée dans `/wall`. Elle n'appelle aucun service extérieur : tout est servi par le site.
+
+| Élément | Licence | Détail |
+|---|---|---|
+| [three.js](https://threejs.org) r128 (`vendor/three.min.js`) | MIT, © 2010-2021 three.js authors | moteur 3D, fichier d'origine non modifié |
+| OrbitControls (`vendor/OrbitControls.js`) | MIT, © 2010-2021 three.js authors | déplacement de la caméra, exemple officiel de three.js r128 |
+| Polices [Amiri](https://www.amirifont.org) (Khaled Hosny), [Cinzel](https://fonts.google.com/specimen/Cinzel) (Natanael Gama), [Inter](https://rsms.me/inter/) (Rasmus Andersson) | SIL OFL 1.1 | fichiers WOFF2 hébergés dans `public/wall/monument/fonts` |
+| Pierre calcaire, zelliges, inscriptions et noms gravés | — | générés par le code de la page et `scripts/wall-stone/` ; images précalculées dans `baked/` par `scripts/wall-stone/bake-monument.mjs`. Aucun matériau tiers |
+| Noms affichés | — | lus dans le registre (`/api/wall/names`) ; la liste écrite dans la page ne sert que si le registre ne répond pas |
+
+**Origine du fichier `index.html` :** À COMPLÉTER PAR L'ÉQUIPE (auteur ou outil qui a produit la première version). Il a ensuite été modifié dans ce dépôt (navigation par nom, vues cliquables, performances, liens vers le registre) avec l'assistance de Claude, voir plus bas.
+
+Autres ressources 3D (`public/wall/gl`, détail dans `public/wall/gl/LICENSE.txt`) :
+
+| Ressource | Licence | Source |
+|---|---|---|
+| Plante en pot « Potted Plant 01 » | CC0 1.0 (domaine public) | [Poly Haven](https://polyhaven.com/a/potted_plant_01), simplifiée et compressée pour Athar |
+| Ciel « Kloofendal 43d Clear (Pure Sky) », `sky.hdr` | CC0 1.0 (domaine public) | [Poly Haven](https://polyhaven.com/a/kloofendal_43d_clear_puresky), éclairage uniquement |
+| Stuc, pierre, zelliges, drapeau (`stucco.png`, `stone/`) | — | dessinés ou générés pour Athar ; le drapeau suit sa construction officielle (loi 99-56, 1999) |
 
 ## Citation
 

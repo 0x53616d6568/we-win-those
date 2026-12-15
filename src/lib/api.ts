@@ -145,6 +145,8 @@ export function serializeMartyr(base: string, m: MartyrDetail) {
     name: name(m),
     first_name: { ar: m.firstNameAr, fr: m.firstNameFr },
     last_name: { ar: m.lastNameAr, fr: m.lastNameFr },
+    father_name: { ar: m.fatherNameAr, fr: m.fatherNameFr },
+    official_number: m.officialNumber,
     birth_date: m.birthDate,
     birth_place: { ar: m.birthPlaceAr, fr: m.birthPlaceFr },
     death_date: m.deathDate,

@@ -41,6 +41,8 @@ const schemas: Record<string, Schema> = {
     name: bi("وسيم التليلي", "Wassim Tlili"),
     first_name: bi("وسيم", "Wassim"),
     last_name: bi("التليلي", "Tlili"),
+    father_name: bi("سالم", "Salem"),
+    official_number: { type: ["integer", "null"], description: "Rank on the official list of martyrs", example: 17 },
     birth_date: date("Date of birth", "1989-04-12"),
     birth_place: bi("القصرين", "Kasserine"),
     death_date: date("Date of martyrdom", "2011-01-09"),
@@ -48,7 +50,7 @@ const schemas: Record<string, Schema> = {
     coordinates: nullable(coords),
     region: nullable(ref("Region")),
     biography: tri("سيرة وجيزة…", "Courte biographie…", "Short biography…"),
-    gallery: arr(obj({ kind: { type: "string", enum: ["photo", "document"] }, url: str(undefined, "https://example.tn/media/m/2026/01/abc.webp"), caption: obj({ ar: str() }) })),
+    gallery: arr(obj({ kind: { type: "string", enum: ["portrait", "photo", "document"] }, url: str(undefined, "https://example.tn/media/m/2026/01/abc.webp"), caption: obj({ ar: str() }) })),
     testimonies: arr(obj({
       kind: { type: "string", enum: ["text", "photo", "audio", "video", "document"] },
       title: str(undefined, "شهادة الأخ"),

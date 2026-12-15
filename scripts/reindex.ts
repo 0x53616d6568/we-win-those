@@ -11,7 +11,7 @@ async function main() {
   const rows = await db
     .select({
       id: martyrs.id, firstNameAr: martyrs.firstNameAr, lastNameAr: martyrs.lastNameAr,
-      firstNameFr: martyrs.firstNameFr, lastNameFr: martyrs.lastNameFr,
+      firstNameFr: martyrs.firstNameFr, lastNameFr: martyrs.lastNameFr, fatherNameAr: martyrs.fatherNameAr,
       searchKey: martyrs.searchKey, searchKeyCompact: martyrs.searchKeyCompact, searchText: martyrs.searchText,
     })
     .from(martyrs);

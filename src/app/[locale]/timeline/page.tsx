@@ -31,6 +31,7 @@ export default async function TimelinePage({ params }: { params: Promise<{ local
   });
   const max = Math.max(1, ...days.map((d) => d.n));
   const total = days.reduce((s, d) => s + d.n, 0);
+  const after = stats.byDay.filter((d) => d.day! > REV_END).reduce((sum, d) => sum + d.n, 0); // later deaths, outside the 29 days
   const regionById = new Map(regions.map((r) => [r.id, r]));
   const anyDemo = events.some((e) => e.isDemo);
   const short = (iso: string) => formatDate(iso, locale, { day: "numeric", month: "short", timeZone: "UTC" });
@@ -71,6 +72,11 @@ export default async function TimelinePage({ params }: { params: Promise<{ local
           <span>{short(REV_END)}</span>
         </div>
         <p className="mt-3 text-sm text-ink-2">{t("total", { n: formatNumber(total, locale) })}</p>
+        {after > 0 && (
+          <p className="mt-1 text-sm">
+            <Link href={`/${locale}/martyrs?from=2011-01-15`} className="link">{t("after", { n: formatNumber(after, locale) })}</Link>
+          </p>
+        )}
       </section>
 
       <ol className="relative mt-12 border-s border-line ps-6 sm:ps-8">

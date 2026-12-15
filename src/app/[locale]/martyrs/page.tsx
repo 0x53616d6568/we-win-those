@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { NameCombobox } from "@/components/search/NameCombobox";
 import { RecordRow } from "@/components/record/RecordRow";
 import { listRegions, searchMartyrs, type SearchParams } from "@/lib/data";
-import { formatNumber, isLocale, pick, REV_END, REV_START } from "@/lib/i18n";
+import { formatNumber, isLocale, pick, REV_START } from "@/lib/i18n";
 import { tRegister } from "@/lib/messages/register";
 
 export const dynamic = "force-dynamic";
@@ -119,11 +119,11 @@ export default async function RegisterPage({
               </div>
               <div className="field">
                 <label className="label" htmlFor="from">{t("from")}</label>
-                <input id="from" name="from" type="date" className="input" defaultValue={from} min={REV_START} max={REV_END} />
+                <input id="from" name="from" type="date" className="input" defaultValue={from} min={REV_START} />
               </div>
               <div className="field">
                 <label className="label" htmlFor="to">{t("to")}</label>
-                <input id="to" name="to" type="date" className="input" defaultValue={to} min={REV_START} max={REV_END} />
+                <input id="to" name="to" type="date" className="input" defaultValue={to} min={REV_START} />
               </div>
               <div className="flex items-end">
                 <button type="submit" className="btn btn-ghost w-full">{t("apply")}</button>

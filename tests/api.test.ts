@@ -104,6 +104,8 @@ describe.skipIf(!dbUp)("public API /api/v1 (database)", async () => {
     expect(data.region).toMatchObject({ code: "kasserine", name: { ar: "القصرين", fr: "Kasserine", en: "Kasserine" } });
     expect(data.coordinates).toEqual({ latitude: expect.any(Number), longitude: expect.any(Number) });
     expect(data.permalink).toBe(`${ORIGIN}/m/${FX.wassim}`);
+    expect(data).toMatchObject({ official_number: 17, father_name: { ar: "المثالي", fr: "" } });
+    expect(JSON.stringify(data)).not.toContain("widowed"); // marital status is for staff only
     expect(data.record_hash).toBe(`hash-${FX.wassim}`);
     expect(data.is_demo).toBe(true);
     expect(data.memorials.map((m: { slug: string }) => m.slug)).toEqual([FX.monument]);

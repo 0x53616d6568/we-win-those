@@ -13,6 +13,7 @@ const dict = {
   seeRegion: { ar: "شهداء {region}", fr: "Martyrs de {region}", en: "Martyrs of {region}" },
   dayN: { ar: "اليوم {n}", fr: "Jour {n}", en: "Day {n}" },
   noEvent: { ar: "لا حدث موثّق لهذا اليوم.", fr: "Aucun événement documenté ce jour-là.", en: "No documented event for this day." },
+  after: { ar: "بعد 14 جانفي 2011: {n}", fr: "Après le 14 janvier 2011 : {n}", en: "After 14 January 2011: {n}" },
   total: { ar: "المجموع خلال الفترة: {n}", fr: "Total sur la période : {n}", en: "Total over the period: {n}" },
 } satisfies Dict;
 

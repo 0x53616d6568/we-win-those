@@ -55,7 +55,7 @@ export default async function EditMartyrPage({ params, searchParams }: {
           <ul className="grid gap-3">
             {gallery.map((g) => (
               <li key={g.id} className="flex flex-wrap items-end gap-3 border-b border-[var(--a-line)] pb-3">
-                {g.kind === "photo" ? (
+                {g.kind !== "document" ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={`/media/${g.path}`} alt={g.captionAr || "صورة من المعرض"} width={96} height={96} className="h-24 w-24 rounded-lg border border-[var(--a-line)] object-cover" />
                 ) : (
@@ -64,7 +64,7 @@ export default async function EditMartyrPage({ params, searchParams }: {
                 <form action={updateMedia} className="flex flex-1 flex-wrap items-end gap-2">
                   <input type="hidden" name="id" value={g.id} />
                   <div className="a-field min-w-56 flex-1">
-                    <label className="a-label" htmlFor={`cap-${g.id}`}>التعليق</label>
+                    <label className="a-label" htmlFor={`cap-${g.id}`}>{g.kind === "portrait" ? "التعليق (الصورة الشخصية)" : "التعليق"}</label>
                     <input id={`cap-${g.id}`} className="a-input" name="captionAr" defaultValue={g.captionAr} maxLength={300} />
                   </div>
                   <div className="a-field w-24">
@@ -86,6 +86,10 @@ export default async function EditMartyrPage({ params, searchParams }: {
           <input type="hidden" name="martyrId" value={m.id} />
           <div className="a-form-grid">
             <Field name="file" label="ملف جديد (صورة أو PDF)" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required />
+            <Field
+              name="portrait" label="الاستعمال" hint="الصورة الشخصية تظهر في أعلى الملف وتعوّض السابقة."
+              options={[{ value: "", label: "صورة أو وثيقة في المعرض" }, { value: "yes", label: "الصورة الشخصية للشهيد" }]}
+            />
             <Field name="captionAr" label="التعليق (بالعربية)" maxLength={300} />
             <Field name="sort" label="الترتيب" type="number" ltr defaultValue={gallery.length} />
           </div>

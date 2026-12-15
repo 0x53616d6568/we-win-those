@@ -7,7 +7,7 @@ import "leaflet/dist/leaflet.css";
 import "leaflet.markercluster/dist/MarkerCluster.css";
 import "leaflet.markercluster/dist/MarkerCluster.Default.css";
 import "./atlas.css";
-import { formatDate, formatNumber, REV_END, REV_START, type Locale } from "@/lib/i18n";
+import { formatDate, formatNumber, REV_START, type Locale } from "@/lib/i18n";
 import { tMap } from "@/lib/messages/map";
 
 export type AtlasLight = {
@@ -197,11 +197,11 @@ export function AtlasMap({
         </div>
         <div className="field lg:col-span-1">
           <label className="label" htmlFor="atlas-from">{t("from")}</label>
-          <input id="atlas-from" type="date" className="input" min={REV_START} max={REV_END} value={from} onChange={(e) => setFrom(e.target.value)} />
+          <input id="atlas-from" type="date" className="input" min={REV_START} value={from} onChange={(e) => setFrom(e.target.value)} />
         </div>
         <div className="field lg:col-span-1">
           <label className="label" htmlFor="atlas-to">{t("to")}</label>
-          <input id="atlas-to" type="date" className="input" min={REV_START} max={REV_END} value={to} onChange={(e) => setTo(e.target.value)} />
+          <input id="atlas-to" type="date" className="input" min={REV_START} value={to} onChange={(e) => setTo(e.target.value)} />
         </div>
         <div className="flex items-end lg:col-span-1">
           <button type="button" className="btn btn-ghost w-full" disabled={!filtered} onClick={reset}>

@@ -31,9 +31,12 @@ export const formatPublicId = (n: number) => `ATH-${String(n).padStart(4, "0")}`
 export function martyrRecordHash(m: {
   publicId: string; firstNameAr: string; lastNameAr: string; firstNameFr: string; lastNameFr: string;
   birthDate: string | null; deathDate: string | null; deathPlaceAr: string; bioAr: string;
+  fatherNameAr: string; fatherNameFr: string; officialNumber: number | null;
 }): string {
   const names = { firstNameAr: m.firstNameAr, lastNameAr: m.lastNameAr, firstNameFr: m.firstNameFr, lastNameFr: m.lastNameFr };
-  return sha256(JSON.stringify([m.publicId, names, m.birthDate, m.deathDate, m.deathPlaceAr, m.bioAr]));
+  // added only when filled in, so the fingerprints already cited stay valid
+  const extra = m.fatherNameAr || m.fatherNameFr || m.officialNumber !== null ? [m.fatherNameAr, m.fatherNameFr, m.officialNumber] : [];
+  return sha256(JSON.stringify([m.publicId, names, m.birthDate, m.deathDate, m.deathPlaceAr, m.bioAr, ...extra]));
 }
 
 /* --------------------------------------------------------------------- slug */
@@ -104,6 +107,10 @@ export const KIND_LABEL: Record<string, string> = {
 };
 export const SCOPE_LABEL: Record<string, string> = {
   public: "نشر للعموم", researchers: "للباحثين فقط", archive: "للأرشيف فقط",
+};
+
+export const MARITAL_LABEL: Record<string, string> = {
+  single: "أعزب / عزباء", married: "متزوّج(ة)", divorced: "مطلّق(ة)", widowed: "أرمل(ة)",
 };
 
 /* ---------------------------------------------------------------- dashboard */

@@ -9,7 +9,7 @@ Cadre : **loi organique n° 2004-63 du 27 juillet 2004** portant sur la protecti
 
 | Table | Personnes concernées | Données | Publique ? |
 |---|---|---|---|
-| `martyrs` | martyrs (décédés) | nom et prénom (arabe, français), dates et lieux de naissance et de décès, coordonnées du lieu, gouvernorat, biographie, photographies (`media`) | **oui**, une fois le dossier publié par le personnel |
+| `martyrs` | martyrs (décédés) | nom et prénom (arabe, français), nom du père, rang sur la liste officielle, situation familiale (visible du personnel seulement), dates et lieux de naissance et de décès, coordonnées du lieu, gouvernorat, biographie, photographies (`media`) | **oui**, une fois le dossier publié par le personnel |
 | `testimonies` | membres des familles, proches, témoins | **nom du témoin**, **lien de parenté**, **contact** (téléphone ou courriel), texte, fichier (photo, document, audio, vidéo), portée et date du consentement, date de retrait | le texte et le fichier seulement si publié, de portée « public » et non retiré ; le lien de parenté seul est affiché. **Le nom du témoin et son contact ne sont jamais publiés** |
 | `candles` | visiteurs | prénom ou signature facultatifs, message facultatif, **empreinte d'IP** | prénom et message après modération ; jamais l'empreinte |
 | `users` | personnel de la fondation | nom, courriel, empreinte scrypt du mot de passe, rôle, dernière connexion | non |

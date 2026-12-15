@@ -20,7 +20,8 @@ export type ImportKind = "martyrs" | "monuments";
 export type ImportError = { line: number; field: string; message: string };
 
 export const MARTYR_COLUMNS = [
-  "public_id", "first_name_ar", "last_name_ar", "first_name_fr", "last_name_fr", "birth_date", "birth_place_ar",
+  "public_id", "first_name_ar", "last_name_ar", "first_name_fr", "last_name_fr", "father_name_ar", "father_name_fr",
+  "official_number", "marital_status", "birth_date", "birth_place_ar",
   "birth_place_fr", "death_date", "death_place_ar", "death_place_fr", "death_lat", "death_lng", "region",
   "bio_ar", "bio_fr", "bio_en", "status",
 ] as const;
@@ -34,7 +35,14 @@ export const MONUMENT_COLUMNS = [
 const text = (max: number) => z.string().trim().max(max, `أطول من ${max} حرفاً`).default("");
 const requiredText = (max: number) => z.string().trim().min(1, "حقل إجباري").max(max, `أطول من ${max} حرفاً`);
 
-/** Accepts 2011-01-09, 09/01/2011 or 9-1-2011 and returns ISO; "" stays null. */
+const MONTHS_AR = ["جانفي", "فيفري", "مارس", "افريل", "ماي", "جوان", "جويليه", "اوت", "سبتمبر", "اكتوبر", "نوفمبر", "ديسمبر"];
+const MARITAL: Record<string, "single" | "married" | "divorced" | "widowed"> = {
+  single: "single", married: "married", divorced: "divorced", widowed: "widowed",
+  "اعزب": "single", "عزباء": "single", "عزبا": "single", "متزوج": "married", "متزوجه": "married",
+  "مطلق": "divorced", "مطلقه": "divorced", "ارمل": "widowed", "ارمله": "widowed",
+};
+
+/** Accepts 2011-01-09, 09/01/2011, 9-1-2011 or "9 جانفي 2011" and returns ISO; "" stays null. */
 export function parseDate(raw: string): string | null | undefined {
   const s = raw.trim();
   if (!s) return null;
@@ -42,6 +50,8 @@ export function parseDate(raw: string): string | null | undefined {
   let mt = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(s);
   if (mt) [y, m, d] = [Number(mt[1]), Number(mt[2]), Number(mt[3])];
   else if ((mt = /^(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{4})$/.exec(s))) [d, m, y] = [Number(mt[1]), Number(mt[2]), Number(mt[3])];
+  else if ((mt = /^(\d{1,2}) (\S+) (\d{4})$/.exec(normalizeArabic(s))) && MONTHS_AR.includes(mt[2]))
+    [d, m, y] = [Number(mt[1]), MONTHS_AR.indexOf(mt[2]) + 1, Number(mt[3])];
   else return undefined;
   const dt = new Date(Date.UTC(y, m - 1, d));
   if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return undefined;
@@ -85,6 +95,16 @@ const martyrSchema = z.object({
   last_name_ar: requiredText(80),
   first_name_fr: text(80),
   last_name_fr: text(80),
+  father_name_ar: text(80),
+  father_name_fr: text(80),
+  official_number: z.string().trim().default("").refine((v) => /^\d{0,5}$/.test(v), "رقم غير صالح").transform((v) => Number(v) || null),
+  marital_status: z.string().default("").transform((v, ctx) => {
+    const s = v.trim().toLowerCase();
+    if (!s) return "" as const;
+    const found = MARITAL[s] ?? MARITAL[normalizeArabic(s)];
+    if (!found) { ctx.addIssue({ code: "custom", message: "القيمة المقبولة: single، married، divorced، widowed أو ما يقابلها بالعربية" }); return z.NEVER; }
+    return found;
+  }),
   birth_date: dateField,
   birth_place_ar: text(120),
   birth_place_fr: text(120),
@@ -120,6 +140,7 @@ const monumentSchema = z.object({
 
 export type MartyrData = {
   firstNameAr: string; lastNameAr: string; firstNameFr: string; lastNameFr: string;
+  fatherNameAr: string; fatherNameFr: string; officialNumber: number | null; maritalStatus: string;
   birthDate: string | null; birthPlaceAr: string; birthPlaceFr: string;
   deathDate: string | null; deathPlaceAr: string; deathPlaceFr: string;
   deathLat: number | null; deathLng: number | null; regionId: number | null;
@@ -152,7 +173,7 @@ function regionResolver(rows: (typeof regions.$inferSelect)[]) {
     }
   }
   return (raw: string): number | null | undefined => {
-    const s = raw.trim();
+    const s = raw.trim().replace(/^ولاية\s+/, "");
     if (!s) return null;
     return index.get(s.toLowerCase()) ?? index.get(normalizeLatin(s)) ?? index.get(normalizeLatin(s).replace(/\s+/g, "-"))
       ?? index.get(normalizeArabic(s)) ?? index.get(normalizeArabic(s).replace(/^ال/, "")) ?? undefined;
@@ -198,6 +219,7 @@ export async function planImport(kind: ImportKind, rows: CsvRow[], headers: stri
       }
       const data: MartyrData = {
         firstNameAr: v.first_name_ar, lastNameAr: v.last_name_ar, firstNameFr: v.first_name_fr, lastNameFr: v.last_name_fr,
+        fatherNameAr: v.father_name_ar, fatherNameFr: v.father_name_fr, officialNumber: v.official_number, maritalStatus: v.marital_status,
         birthDate: v.birth_date, birthPlaceAr: v.birth_place_ar, birthPlaceFr: v.birth_place_fr,
         deathDate: v.death_date, deathPlaceAr: v.death_place_ar, deathPlaceFr: v.death_place_fr,
         deathLat: v.death_lat, deathLng: v.death_lng, regionId,

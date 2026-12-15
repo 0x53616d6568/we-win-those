@@ -76,7 +76,7 @@ export async function getGalleryItems(locale: Locale): Promise<GalleryItem[]> {
   for (const r of recordMedia) {
     items.push({
       key: `m${r.id}`,
-      type: r.kind === "photo" ? "photo" : "document",
+      type: r.kind === "document" ? "document" : "photo",
       src: mediaUrl(r.path),
       caption: r.captionAr,
       text: "",
