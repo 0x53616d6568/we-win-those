@@ -394,10 +394,15 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
     expect((await lastAudit("login.failed")).ipHash).toBe(hashIp("local"));
   });
 
-  it("logout removes the session on the server and the cookie", async () => {
+  it("the logout form redirects and removes the session on the server and the cookie", async () => {
+    const { logoutAction } = await import("@/app/admin/actions/auth");
     await login(mail("editor"), PW);
     const token = ctx.jar.get("athar_session")!.value;
-    await logout();
+    const form = new FormData();
+    await expect(logoutAction(form)).rejects.toThrow("Invalid logout form");
+    expect(ctx.jar.get("athar_session")?.value).toBe(token);
+    form.set("intent", "logout");
+    await expect(logoutAction(form)).rejects.toThrow("REDIRECT:/admin/login");
     expect(ctx.jar.has("athar_session")).toBe(false);
     expect((await db.select().from(sessions).where(eq(sessions.id, sha256(token)))).length).toBe(0);
     // replaying the old cookie no longer works

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Locale } from "@/lib/i18n";
 import { tCommon } from "@/lib/messages/common";
 import { Logo } from "./Logo";
+import { familyEnabled } from "@/lib/family-api";
 
 export function Footer({ locale }: { locale: Locale }) {
   const t = tCommon(locale);
@@ -23,6 +24,10 @@ export function Footer({ locale }: { locale: Locale }) {
     ["/stats", t("navStats")],
     ["/privacy", t("navPrivacy")],
   ];
+  // The family space only appears once the family backend is configured.
+  if (familyEnabled) {
+    participate.push(["/family", { ar: "مساحة العائلات", fr: "Espace familles", en: "Family space" }[locale]]);
+  }
   const column = (title: string, links: [string, string][]) => (
     <nav aria-label={title}>
       <h2 className="text-sm font-semibold text-ink">{title}</h2>

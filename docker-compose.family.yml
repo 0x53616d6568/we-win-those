@@ -1,0 +1,55 @@
+services:
+  app:
+    environment:
+      FAMILY_INTERNAL_URL: http://family:4310
+      FAMILY_STAFF_KEY: ${FAMILY_STAFF_KEY:?Set a separate 32-byte hex key}
+  caddy:
+    volumes:
+      - ./docker/family.caddy:/etc/caddy/optional/family.caddy:ro
+  family-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: family
+      POSTGRES_DB: athar_family
+      POSTGRES_PASSWORD: ${FAMILY_DB_PASSWORD:?Set a separate hex password}
+    volumes:
+      - family_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "family", "-d", "athar_family"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  family-migrate:
+    image: athar-family:local
+    build: ${ATHAR_FAMILY_DIR:-../AtharPhoneApp/family-service}
+    depends_on:
+      family-db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://family:${FAMILY_DB_PASSWORD:?Set a separate hex password}@family-db:5432/athar_family
+    command:
+      - node
+      - --input-type=module
+      - -e
+      - |
+        import { Pool } from 'pg';
+        import { drizzle } from 'drizzle-orm/node-postgres';
+        import { migrate } from 'drizzle-orm/node-postgres/migrator';
+        const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+        try { await migrate(drizzle(pool), { migrationsFolder: './drizzle' }); }
+        finally { await pool.end(); }
+  family:
+    image: athar-family:local
+    restart: unless-stopped
+    depends_on:
+      family-migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql://family:${FAMILY_DB_PASSWORD:?Set a separate hex password}@family-db:5432/athar_family
+      FAMILY_AUTH_KEY: ${FAMILY_AUTH_KEY:?Set a persistent separate 32-byte hex key}
+      FAMILY_STAFF_KEY: ${FAMILY_STAFF_KEY:?Set a separate 32-byte hex key}
+      FAMILY_TRUST_CADDY: "true"
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: '3310'
+volumes:
+  family_data:

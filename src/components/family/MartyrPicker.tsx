@@ -44,10 +44,11 @@ export function MartyrPicker({
   const [active, setActive] = useState(-1);
   const [searched, setSearched] = useState(false);
   const seq = useRef(0);
+  const term = q.trim();
+  const ready = term.length >= 2;
 
   useEffect(() => {
-    const term = q.trim();
-    if (term.length < 2) { setRows([]); setSearched(false); return; }
+    if (!ready) return;
     const mine = ++seq.current;
     const timer = setTimeout(() => {
       fetch(`/api/suggest?q=${encodeURIComponent(term)}`)
@@ -62,7 +63,10 @@ export function MartyrPicker({
         .catch(() => { if (mine === seq.current) { setRows([]); setSearched(true); } });
     }, 220);
     return () => clearTimeout(timer);
-  }, [q, locale]);
+  }, [ready, term, locale]);
+
+  // A short term shows nothing; the last results stay hidden rather than being cleared inside the effect.
+  const visible = ready ? rows : [];
 
   function choose(m: PickedMartyr) {
     onChange(m);
@@ -93,7 +97,7 @@ export function MartyrPicker({
         className="input"
         type="search"
         role="combobox"
-        aria-expanded={open && rows.length > 0}
+        aria-expanded={open && visible.length > 0}
         aria-controls={`${uid}-list`}
         aria-autocomplete="list"
         aria-activedescendant={active >= 0 ? `${uid}-o${active}` : undefined}
@@ -103,16 +107,16 @@ export function MartyrPicker({
         onChange={(e) => setQ(e.target.value)}
         onFocus={() => setOpen(true)}
         onKeyDown={(e) => {
-          if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setActive((a) => Math.min(rows.length - 1, a + 1)); }
+          if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setActive((a) => Math.min(visible.length - 1, a + 1)); }
           else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(0, a - 1)); }
-          else if (e.key === "Enter" && open && active >= 0 && rows[active]) { e.preventDefault(); choose(rows[active]); }
+          else if (e.key === "Enter" && open && active >= 0 && visible[active]) { e.preventDefault(); choose(visible[active]); }
           else if (e.key === "Enter") { e.preventDefault(); }
           else if (e.key === "Escape") setOpen(false);
         }}
       />
       <p id={`${uid}-h`} className="hint">{labels.hint}</p>
-      <ul id={`${uid}-list`} role="listbox" aria-label={labels.search} className={open && rows.length > 0 ? "card absolute inset-x-0 top-[4.7rem] z-20 max-h-80 overflow-auto p-1 shadow-lg" : "hidden"}>
-        {rows.map((r, i) => (
+      <ul id={`${uid}-list`} role="listbox" aria-label={labels.search} className={open && visible.length > 0 ? "card absolute inset-x-0 top-[4.7rem] z-20 max-h-80 overflow-auto p-1 shadow-lg" : "hidden"}>
+        {visible.map((r, i) => (
           <li
             key={r.publicId}
             id={`${uid}-o${i}`}
@@ -126,7 +130,7 @@ export function MartyrPicker({
           </li>
         ))}
       </ul>
-      <p role="status" aria-live="polite" className="hint">{searched && rows.length === 0 ? labels.noResult : ""}</p>
+      <p role="status" aria-live="polite" className="hint">{ready && searched && visible.length === 0 ? labels.noResult : ""}</p>
     </div>
   );
 }

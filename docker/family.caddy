@@ -1,0 +1,6 @@
+@familyInternal path /api/family/v1/internal /api/family/v1/internal/*
+respond @familyInternal 404
+@family path /api/family/v1/*
+reverse_proxy @family family:4310 {
+    header_up X-Athar-Client-IP {remote_host}
+}
