@@ -17,7 +17,7 @@ Ce document relie chaque risque du **OWASP Top 10 (2021)** à ce que le code fai
 
 ### A01 — Contrôle d'accès défaillant
 
-- **Matrice RBAC unique** (`src/lib/perms.ts`) : trois rôles (`admin`, `editor`, `reviewer`), six permissions. Elle est testée cellule par cellule (`tests/perms.test.ts`).
+- **Matrice RBAC unique** (`src/lib/perms.ts`) : trois rôles (`admin`, `editor`, `reviewer`), sept permissions. Elle est testée cellule par cellule (`tests/perms.test.ts`).
 - **Chaque page et chaque action serveur du back-office commence par `requireUser(permission)`** (`src/lib/auth.ts`) : sans session, redirection vers la connexion ; sans la permission, redirection vers le tableau de bord avec `denied=1`. Une action serveur est un point d'entrée HTTP à part entière : le contrôle y est refait, il ne repose jamais sur le masquage d'un bouton.
 - **Contenus non publiés invisibles** : toutes les requêtes publiques de `src/lib/data.ts` filtrent `status = 'published'` ; les témoignages exigent en plus la portée « public » et l'absence de retrait. Testé (`tests/search.test.ts`, `tests/api.test.ts`).
 - **Fichiers des témoignages** (`src/app/media/[...path]/route.ts`) : servis au public seulement si le témoignage est publié, public et non retiré ; sinon une session du personnel est exigée, et le visiteur reçoit `404` (jamais `403`, pour ne pas révéler l'existence du fichier).
@@ -117,13 +117,19 @@ Ce document relie chaque risque du **OWASP Top 10 (2021)** à ce que le code fai
 | Limitation de débit par IP derrière Caddy uniquement | sans Caddy devant, `X-Forwarded-For` pourrait être forgé | ne jamais publier le port 3000 de l'application |
 | Pas de test d'intrusion réalisé | — | audit externe avant ouverture au public |
 
-## Double authentification des administrateurs
+## Double authentification des administrateurs et des éditeurs
+
+Les comptes `admin` et `editor` utilisent un second facteur : ils peuvent créer ou gérer des comptes. À la mise en service, les éditeurs déjà connectés doivent se reconnecter et inscrire leur appareil. Le rôle `reviewer` n'est pas concerné.
 
 Avant le déploiement, définir un APP_SECRET aléatoire (openssl rand -hex 32), le sauvegarder séparément et appliquer npm run db:migrate. Conserver la même clé sur chaque instance. La perte ou la rotation de cette clé rend les secrets TOTP existants illisibles. Toute session administrateur antérieure à cette migration exige une nouvelle connexion.
 
-Organiser la première connexion avec chaque administrateur avant ouverture publique. La personne qui possède le mot de passe initial peut inscrire le premier appareil. Après saisie du mot de passe, scanner le QR dans une application de double authentification, conserver les huit codes de secours hors ligne puis saisir les six chiffres affichés. Le défi expire après cinq minutes. Chaque code de secours remplace le second facteur une seule fois. En cas de perte du téléphone, contacter l’exploitant pour réinscription avant épuisement des codes. Aucune réinitialisation en libre-service.
+Organiser la première connexion avec chaque administrateur et éditeur avant ouverture publique. La personne qui possède le mot de passe initial peut inscrire le premier appareil. Après saisie du mot de passe, scanner le QR dans une application de double authentification, conserver les huit codes de secours hors ligne puis saisir les six chiffres affichés. Le défi expire après cinq minutes. Chaque code de secours remplace le second facteur une seule fois. En cas de perte du téléphone, contacter l’exploitant pour réinscription avant épuisement des codes. Aucune réinitialisation en libre-service.
 
-Les secrets sont chiffrés en AES-256-GCM. Une fois l’inscription terminée, seuls les condensats des codes de secours sont conservés. Les échecs partagent le seuil de cinq tentatives sur quinze minutes avec le mot de passe. Une promotion au rôle admin impose une nouvelle connexion.
+Les secrets sont chiffrés en AES-256-GCM. Une fois l’inscription terminée, seuls les condensats des codes de secours sont conservés. Les échecs partagent le seuil de cinq tentatives sur quinze minutes avec le mot de passe. Une promotion au rôle admin ou editor impose une nouvelle connexion.
+
+## Comptes des familles
+
+Les comptes des familles sont dans un service et une base séparés. Ce site l'appelle avec FAMILY_STAFF_KEY, et Caddy bloque les routes internes depuis l'extérieur. La permission `family.accounts` (admin, editor) permet d'importer un fichier, de renvoyer un code, de lier un martyr et d'annuler un compte non activé. Seul un admin peut afficher un code d'activation, car la personne qui le détient contrôle le compte. Chaque action est consignée dans le journal d'audit, sans coordonnées ni code. Le fichier importé n'est pas conservé et aucun mot de passe n'est envoyé. Aucun écran ne permet de lire les conversations des familles.
 
 ## Contacts des familles
 

@@ -1,9 +1,9 @@
 import "server-only";
 import { familyFetch } from "./family-api";
 
-export async function familyMediaResponse(id: string, range: string | null, staff = false) {
+export async function familyMediaResponse(id: string, range: string | null) {
   if (!/^[a-f0-9-]{36}$/i.test(id)) return new Response(null, { status: 404 });
-  const result = await familyFetch((staff ? "/internal" : "") + "/memories/" + id + "/media", { staff, range });
+  const result = await familyFetch("/internal/memories/" + id + "/media", { range });
   const type = result.headers.get("content-type")?.split(";")[0];
   if (result.status === 416) return new Response(null, { status: 416, headers: {
     "Cache-Control": "private, no-store", "Content-Range": result.headers.get("content-range") ?? "bytes */0",

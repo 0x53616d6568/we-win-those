@@ -63,8 +63,8 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
   const { and, desc, eq, like } = await import("drizzle-orm");
 
   const { securityOverview } = await import("@/lib/security-center");
-  it.each(["reviewer", "editor"])("denies the security center to %s", async role => {
-    await login(mail(role), PW);
+  it.each(["reviewer", "editor"] as const)("denies the security center to %s", async role => {
+    await signIn((await makeUser("center-" + role, role)).email);
     await expect(securityOverview()).rejects.toThrow("REDIRECT:/admin?denied=1");
   });
 
@@ -125,12 +125,23 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
     return u;
   }
 
+  /** Password, then the second factor on a first sign-in when the role needs one. */
+  async function signIn(email: string) {
+    const res = await login(email, PW);
+    if (res.ok) return;
+    expect(res.reason).toBe("challenge");
+    expect(await currentUser()).toBeNull();
+    const info = (await challengeInfo())!;
+    const { authenticator } = await import("@/lib/mfa");
+    expect((await verifyFactor(authenticator(email, info.setup!.secret).generate())).ok).toBe(true);
+  }
+
   beforeAll(async () => {
     await makeUser("admin", "admin");
     await makeUser("reviewer", "reviewer");
     await makeUser("editor", "editor");
     await makeUser("inactive", "admin", false);
-    await makeUser("locked", "editor");
+    await makeUser("locked", "reviewer");
   });
   afterEach(() => {
     ctx.jar.clear();
@@ -198,7 +209,7 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
   });
 
   it("ignores an expired session", async () => {
-    await login(mail("editor"), PW);
+    await login(mail("reviewer"), PW);
     const token = ctx.jar.get("athar_session")!.value;
     await db.update(sessions).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(sessions.id, sha256(token)));
     expect(await currentUser()).toBeNull();
@@ -210,7 +221,7 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
   });
 
   it("drops the session of an account deactivated after sign-in", async () => {
-    const u = await makeUser("leaver", "editor");
+    const u = await makeUser("leaver", "reviewer");
     await login(u.email, PW);
     expect((await currentUser())?.id).toBe(u.id);
     await db.update(users).set({ active: false }).where(eq(users.id, u.id));
@@ -250,7 +261,8 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
   });
 
   it("requireUser: the editor edits records but cannot review, manage users or read the journal", async () => {
-    await login(mail("editor"), PW);
+    await signIn(mail("editor"));
+    expect((await requireUser("family.accounts")).role).toBe("editor");
     expect((await requireUser("records.write")).role).toBe("editor");
     for (const perm of ["review", "users.manage", "audit.read", "import"] as const) {
       await expect(requireUser(perm)).rejects.toThrow("REDIRECT:/admin?denied=1");
@@ -292,7 +304,7 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
     const key = "security.access:" + sha256(String(user.id));
     const expired = new Date(Date.now() - 16 * 60_000);
     const denied = () => expect(requireUser("audit.read")).rejects.toThrow("REDIRECT:/admin?denied=1");
-    await login(other.email, PW);
+    await signIn(other.email);
     await denied();
     await logout();
     await login(user.email, PW);
@@ -347,6 +359,14 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
     expect(await currentUser()).toBeNull();
   });
 
+  it("stops an editor session that never passed the second factor", async () => {
+    const u = await makeUser("old-session", "reviewer");
+    await login(u.email, PW);
+    expect((await currentUser())?.id).toBe(u.id);
+    await db.update(users).set({ role: "editor" }).where(eq(users.id, u.id));
+    expect(await currentUser()).toBeNull();
+  });
+
   it("a role change takes effect on the very next request", async () => {
     const u = await makeUser("promoted", "reviewer");
     await login(u.email, PW);
@@ -380,11 +400,11 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
     expect(alerts[0].message).not.toContain(ctx.ip);
     expect(alerts[0].message).not.toContain(admin.email);
     ctx.ip = "192.0.2.102";
-    expect((await login(mail("editor"), PW)).ok).toBe(true);
+    expect((await login(mail("reviewer"), PW)).ok).toBe(true);
     await logout();
     ctx.ip = "192.0.2.101";
     await db.update(loginAttempts).set({ at: new Date(Date.now() - 16 * 60000) }).where(eq(loginAttempts.ipHash, source));
-    expect((await login(mail("editor"), PW)).ok).toBe(true);
+    expect((await login(mail("reviewer"), PW)).ok).toBe(true);
   });
 
   it("ignores forwarding headers without a trusted proxy", async () => {
@@ -396,7 +416,7 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
 
   it("the logout form redirects and removes the session on the server and the cookie", async () => {
     const { logoutAction } = await import("@/app/admin/actions/auth");
-    await login(mail("editor"), PW);
+    await login(mail("reviewer"), PW);
     const token = ctx.jar.get("athar_session")!.value;
     const form = new FormData();
     await expect(logoutAction(form)).rejects.toThrow("Invalid logout form");
@@ -408,6 +428,6 @@ describe.skipIf(!dbUp)("login, sessions and permissions (database)", async () =>
     // replaying the old cookie no longer works
     ctx.jar.set("athar_session", { value: token });
     expect(await currentUser()).toBeNull();
-    expect((await lastAudit("logout")).actorEmail).toBe(mail("editor"));
+    expect((await lastAudit("logout")).actorEmail).toBe(mail("reviewer"));
   });
 });

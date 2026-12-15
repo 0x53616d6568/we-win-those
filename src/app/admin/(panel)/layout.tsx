@@ -35,12 +35,13 @@ export default async function PanelLayout({ children }: { children: React.ReactN
               <NavLink href="/admin/outbox" label="الإشعارات المرسلة" />
             </NavGroup>
           )}
-          {(can(role, "users.manage") || can(role, "audit.read") || can(role, "import")) && (
+          {(can(role, "users.manage") || can(role, "audit.read") || can(role, "import") || (familyEnabled && can(role, "family.accounts"))) && (
             <NavGroup label="المنظومة">
               {can(role, "users.manage") && <NavLink href="/admin/users" label="المستخدمون والصلاحيات" />}
               {can(role, "audit.read") && <NavLink href="/admin/security" label="مركز الأمن" />}
               {can(role, "audit.read") && <NavLink href="/admin/audit" label="سجل التدقيق" />}
               {can(role, "import") && <NavLink href="/admin/import" label="استيراد المعطيات" />}
+              {familyEnabled && can(role, "family.accounts") && <NavLink href="/admin/family/accounts" label="حسابات العائلات" />}
               {familyEnabled && can(role, "users.manage") && <NavLink href="/admin/family" label="طلبات العائلات" />}
             </NavGroup>
           )}

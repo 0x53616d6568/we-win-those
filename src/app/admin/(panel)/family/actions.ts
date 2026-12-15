@@ -22,7 +22,7 @@ export async function reviewFamily(data: FormData) {
   if (input.data.status === "approved" && (!input.data.memorialPublicId || !await getMartyr(input.data.memorialPublicId))) {
     redirect("/admin/family?status=memorial");
   }
-  const res = await familyFetch("/internal/reviews", { staff: true, body: {
+  const res = await familyFetch("/internal/reviews", { body: {
     ...input.data, memorialPublicId: input.data.memorialPublicId || undefined, actor: String(actor.id),
   } });
   redirect("/admin/family?status=" + (res.ok ? "saved" : "error"));
@@ -33,7 +33,7 @@ export async function issueFamilyRecovery(requestId: string, _previous: Recovery
   const actor = await requireUser("users.manage");
   if (!z.uuid().safeParse(requestId).success || data.get("identityChecked") !== "yes") return { error: true };
   const res = await familyFetch("/internal/recovery", {
-    staff: true, body: { requestId, actor: String(actor.id), identityChecked: true },
+    body: { requestId, actor: String(actor.id), identityChecked: true },
   });
   if (!res.ok) return { error: true };
   const result = await res.json();

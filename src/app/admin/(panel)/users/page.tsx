@@ -17,6 +17,7 @@ const PERM_LABEL: Record<Perm, string> = {
   "users.manage": "إدارة المستخدمين والصلاحيات",
   "audit.read": "الاطّلاع على سجل التدقيق",
   import: "استيراد المعطيات وحذف البيانات التجريبية",
+  "family.accounts": "رفع قوائم العائلات وإدارة حسابات مؤسسيها",
   "stats.read": "الاطّلاع على الإحصائيات الداخلية",
 };
 const roleOptions = ROLES.map((r) => ({ value: r, label: ROLE_LABEL[r] }));
