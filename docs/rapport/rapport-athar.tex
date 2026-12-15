@@ -7,6 +7,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{textcomp}
+\usepackage{amsmath}
 \usepackage[french]{babel}
 \frenchsetup{og=«,fg=»}
 \usepackage{microtype}
@@ -42,7 +43,7 @@
 \setlist{itemsep=.15em,topsep=.3em}
 
 \titleformat{\chapter}[display]{\normalfont\sffamily\bfseries\color{ink}}
-  {\color{flame}\large Chapitre \thechapter}{.4em}{\Huge}
+  {\color{flame}\large\chaptertitlename\ \thechapter}{.4em}{\Huge\raggedright\hyphenpenalty=10000 }
 \titlespacing*{\chapter}{0pt}{-10pt}{22pt}
 \titleformat*{\section}{\Large\sffamily\bfseries\color{ink}}
 \titleformat*{\subsection}{\large\sffamily\bfseries\color{sea}}
@@ -606,6 +607,7 @@ sharp, file-type & Réencodage des images et détection du type réel & Confianc
 \bottomrule
 \end{longtable}
 
+\clearpage
 \section{Application mobile et service des familles}
 \begin{longtable}{@{}L{3.3cm}L{6.7cm}L{5.0cm}@{}}
 \toprule

@@ -12,7 +12,7 @@
 
 ---
 
-[Rapport complet (LaTeX)](docs/rapport/rapport-athar.tex) · [Résumé technique](docs/rapport-technique.md) · [Déploiement](docs/deployment.md) · [Sécurité](docs/security.md) · [Pare-feu web](docs/waf.md) · [Courriel](docs/mailpit.md)
+[Rapport complet (PDF)](docs/rapport/rapport-athar.pdf) · [Résumé technique](docs/rapport-technique.md) · [Déploiement](docs/deployment.md) · [Sécurité](docs/security.md) · [Pare-feu web](docs/waf.md) · [Courriel](docs/mailpit.md)
 
 ## Parcours de démonstration
 
