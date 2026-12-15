@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 
 const LOCALES = ["ar", "fr", "en"];
 
@@ -12,8 +12,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   const accept = (req.headers.get("accept-language") ?? "").toLowerCase();
   const fromHeader = accept.split(",").map((p) => p.trim().slice(0, 2)).find((l) => LOCALES.includes(l));
   const locale = cookie && LOCALES.includes(cookie) ? cookie : fromHeader ?? "ar";
-  const url = req.nextUrl.clone();
-  url.pathname = `/${locale}/m/${encodeURIComponent(id)}`;
-  url.search = "";
-  return NextResponse.redirect(url, 307);
+  // Relative: behind the reverse proxy, the request only knows the server's internal address.
+  return new Response(null, { status: 307, headers: { Location: `/${locale}/m/${encodeURIComponent(id)}` } });
 }

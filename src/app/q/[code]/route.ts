@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 import { getMonument } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
@@ -15,13 +15,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ code
 
   const clean = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
   const mo = clean ? await getMonument({ qrCode: clean }) : null;
-  const url = req.nextUrl.clone();
-  url.search = "";
-  if (mo) {
-    url.pathname = `/${locale}/monuments/${mo.slug}`;
-    url.searchParams.set("src", "qr");
-  } else {
-    url.pathname = `/${locale}/monuments`;
-  }
-  return NextResponse.redirect(url, 302);
+  const page = `/${locale}/monuments`;
+  // Relative: behind the reverse proxy, the request only knows the server's internal address.
+  return new Response(null, { status: 302, headers: { Location: mo ? `${page}/${mo.slug}?src=qr` : page } });
 }

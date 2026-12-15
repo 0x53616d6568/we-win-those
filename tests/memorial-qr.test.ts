@@ -17,13 +17,13 @@ describe.skipIf(!dbUp)("memorial plaques", () => {
     const req = new NextRequest("https://demo.test/q/TESTQR01", { headers: { "accept-language": language } });
     const res = await redirect(req, { params: Promise.resolve({ code: "TESTQR01" }) });
     expect(res.status).toBe(302);
-    expect(res.headers.get("location")).toBe(`https://demo.test/${language}/monuments/test-memorial?src=qr`);
+    expect(res.headers.get("location")).toBe(`/${language}/monuments/test-memorial?src=qr`);
   });
 
   it.each(["TESTQR02", "UNKNOWN"])("does not disclose missing or draft sites (%s)", async code => {
     const req = new NextRequest("https://demo.test/q/" + code);
     const res = await redirect(req, { params: Promise.resolve({ code }) });
-    expect(res.headers.get("location")).toBe("https://demo.test/ar/monuments");
+    expect(res.headers.get("location")).toBe("/ar/monuments");
   });
 
   it.each([null, "reviewer"])("restricts both export routes for %s", async role => {
