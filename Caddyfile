@@ -66,6 +66,8 @@
 
 		header -Server
 
+		import /etc/caddy/optional/*.caddy
+
 		# Caddy replaces any client-supplied X-Forwarded-For, so the address the application
 		# hashes for rate limiting cannot be forged.
 		reverse_proxy {$ATHAR_UPSTREAM:app:3000} {

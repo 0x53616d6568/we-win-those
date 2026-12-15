@@ -143,6 +143,18 @@ export type Light = Awaited<ReturnType<typeof getLights>>[number];
 
 /* ------------------------------------------------------------------ records */
 
+export async function getPublishedMartyrName(publicId: string) {
+  const [row] = await db.select({
+    firstNameAr: martyrs.firstNameAr, lastNameAr: martyrs.lastNameAr,
+    firstNameFr: martyrs.firstNameFr, lastNameFr: martyrs.lastNameFr,
+  }).from(martyrs).where(and(eq(martyrs.publicId, publicId), published)).limit(1);
+  if (!row) return null;
+  return {
+    ar: [row.firstNameAr, row.lastNameAr].filter(Boolean).join(" ").trim(),
+    fr: [row.firstNameFr, row.lastNameFr].filter(Boolean).join(" ").trim(),
+  };
+}
+
 export async function getMartyr(publicId: string) {
   const [row] = await db
     .select({ m: martyrs, region: regions })
