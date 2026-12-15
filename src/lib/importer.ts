@@ -26,7 +26,7 @@ export const MARTYR_COLUMNS = [
   "bio_ar", "bio_fr", "bio_en", "status",
 ] as const;
 export const MONUMENT_COLUMNS = [
-  "slug", "name_ar", "name_fr", "name_en", "story_ar", "story_fr", "story_en", "address_ar", "region", "lat", "lng",
+  "slug", "name_ar", "name_fr", "name_en", "story_ar", "story_fr", "story_en", "address_ar", "address_fr", "address_en", "region", "lat", "lng",
   "status", "martyr_public_ids",
 ] as const;
 
@@ -129,6 +129,8 @@ const monumentSchema = z.object({
   story_fr: text(20000),
   story_en: text(20000),
   address_ar: text(240),
+  address_fr: text(240),
+  address_en: text(240),
   region: text(80),
   lat: lat.refine((v) => v !== null, "حقل إجباري"),
   lng: lng.refine((v) => v !== null, "حقل إجباري"),
@@ -148,7 +150,7 @@ export type MartyrData = {
 };
 export type MonumentData = {
   nameAr: string; nameFr: string; nameEn: string; storyAr: string; storyFr: string; storyEn: string;
-  addressAr: string; regionId: number | null; lat: number; lng: number; status: "draft" | "published";
+  addressAr: string; addressFr: string; addressEn: string; regionId: number | null; lat: number; lng: number; status: "draft" | "published";
   martyrIds: number[];
 };
 
@@ -267,7 +269,7 @@ export async function planImport(kind: ImportKind, rows: CsvRow[], headers: stri
     if (bad) continue;
     const data: MonumentData = {
       nameAr: v.name_ar, nameFr: v.name_fr, nameEn: v.name_en, storyAr: v.story_ar, storyFr: v.story_fr, storyEn: v.story_en,
-      addressAr: v.address_ar, regionId, lat: v.lat as number, lng: v.lng as number, status: v.status, martyrIds,
+      addressAr: v.address_ar, addressFr: v.address_fr, addressEn: v.address_en, regionId, lat: v.lat as number, lng: v.lng as number, status: v.status, martyrIds,
     };
     if (v.slug && bySlug.has(v.slug)) {
       if (seen.has(v.slug)) { errors.push({ line: row.line, field: "slug", message: "slug مكرّر في الملف" }); continue; }

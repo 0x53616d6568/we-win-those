@@ -164,7 +164,7 @@
     <div class="w-14 h-14 border-2 border-[#d4af37]/30 border-t-[#d4af37] rounded-full animate-spin mb-5"></div>
     <h2 class="font-arabic text-3xl font-bold tracking-wide mb-1">جِدَارُ الشُّهَدَاء</h2>
     <p class="font-cinzel text-sm tracking-[0.25em] text-[#d6c2a5] uppercase mb-3">Mur des Martyrs 2010 - 2011</p>
-    <p id="loaderStatus" class="text-xs text-[#a89882]">Sculpture des 8 stèles et gravure des 109 noms en cours...</p>
+    <p id="loaderStatus" class="text-xs text-[#a89882]">…</p>
   </div>
 
   <!-- 3D WebGL Canvas Container -->
@@ -176,17 +176,17 @@
       <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
       </svg>
-      <span class="sr-only">Rechercher un nom</span>
-      <input id="searchInput" type="search" autocomplete="off" spellcheck="false"
+      <span class="sr-only" data-t="searchLabel">Rechercher un nom</span>
+      <input id="searchInput" data-t-placeholder="search" type="search" autocomplete="off" spellcheck="false"
         placeholder="Rechercher un nom, une date ou un numéro"
         role="combobox" aria-expanded="false" aria-controls="searchResults" aria-autocomplete="list" />
     </label>
-    <ul id="searchResults" class="results" role="listbox" aria-label="Résultats" hidden></ul>
+    <ul id="searchResults" class="results" role="listbox" aria-label="Résultats" data-t-label="results" hidden></ul>
   </div>
 
   <!-- Name navigator: previous / current name / next -->
-  <nav id="navigator" class="hud" aria-label="Parcourir les noms">
-    <button id="prevBtn" type="button" class="nav-arrow" aria-label="Nom précédent">
+  <nav id="navigator" class="hud" aria-label="Parcourir les noms" data-t-label="browse">
+    <button id="prevBtn" type="button" class="nav-arrow" aria-label="Nom précédent" data-t-label="prev">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
     </button>
     <div id="nameCard" class="name-card" aria-live="polite">
@@ -197,23 +197,23 @@
       </span>
       <span id="cardDate" class="card-date"></span>
     </div>
-    <button id="nextBtn" type="button" class="nav-arrow" aria-label="Nom suivant">
+    <button id="nextBtn" type="button" class="nav-arrow" aria-label="Nom suivant" data-t-label="next">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
     </button>
-    <a id="cardLink" class="nav-text card-link" target="_top" hidden>Voir la fiche</a>
+    <a id="cardLink" class="nav-text card-link" target="_top" data-t="record" hidden>Voir la fiche</a>
     <span class="nav-divider" aria-hidden="true"></span>
-    <button id="listBtn" type="button" class="nav-text" aria-expanded="false" aria-controls="namesPanel">Tous les noms</button>
-    <button id="overviewBtn" type="button" class="nav-text">Vue d'ensemble</button>
+    <button id="listBtn" type="button" class="nav-text" aria-expanded="false" aria-controls="namesPanel" data-t="all">Tous les noms</button>
+    <button id="overviewBtn" type="button" class="nav-text" data-t="overview">Vue d'ensemble</button>
   </nav>
   <p class="demo-note"><span>Noms fictifs de démonstration · أسماء تجريبية</span></p>
 
   <!-- All names, grouped by date -->
-  <aside id="namesPanel" class="hud names-panel" aria-label="Tous les noms" hidden>
+  <aside id="namesPanel" class="hud names-panel" aria-label="Tous les noms" data-t-label="all" hidden>
     <div class="panel-head">
-      <span>109 noms</span>
-      <button id="closeListBtn" type="button" class="nav-text" aria-label="Fermer la liste">Fermer</button>
+      <span id="namesCount"></span>
+      <button id="closeListBtn" type="button" class="nav-text" aria-label="Fermer la liste" data-t-label="closeList" data-t="close">Fermer</button>
     </div>
-    <p id="noGlNote" class="no-gl-note" hidden>La vue 3D n'est pas disponible sur cet appareil. Voici la liste des noms.</p>
+    <p id="noGlNote" class="no-gl-note" data-t="noGl" hidden>La vue 3D n'est pas disponible sur cet appareil. Voici la liste des noms.</p>
     <div id="namesList" class="names-list"></div>
   </aside>
 
@@ -2288,6 +2288,46 @@
     // ---------- Links to each name's record in the register (/m/ATH-xxxx) ----------
     const LANG = (new URLSearchParams(location.search).get("lang") || "").toLowerCase();
     const LOCALE = ["ar", "fr", "en"].includes(LANG) ? LANG : "";
+
+    // ---------- Interface texts. The words carved in the stone never change with the language. ----------
+    const UI = {
+      ar: {
+        searchLabel: "ابحث عن اسم", search: "ابحث عن اسم أو تاريخ أو رقم", results: "النتائج", browse: "تصفّح الأسماء",
+        prev: "الاسم السابق", next: "الاسم التالي", record: "افتح الملف", recordOf: n => `افتح ملف ${n}`, all: "كل الأسماء",
+        overview: "نظرة شاملة", close: "إغلاق", closeList: "إغلاق القائمة", noGl: "العرض ثلاثي الأبعاد غير متاح على هذا الجهاز. إليك قائمة الأسماء.",
+        count: n => `عدد الأسماء: ${n}`, range: (a, b) => `الأسماء من ${a} إلى ${b}`, left: "الجناح الأيسر", right: "الجناح الأيمن",
+        wall: "جدار الشهداء", none: q => `لا يوجد اسم مطابق لـ «${q}»`, loading: "جارٍ تجهيز الجدار…", failed: "تعذّر عرض الجدار ثلاثي الأبعاد.",
+      },
+      fr: {
+        searchLabel: "Rechercher un nom", search: "Rechercher un nom, une date ou un numéro", results: "Résultats", browse: "Parcourir les noms",
+        prev: "Nom précédent", next: "Nom suivant", record: "Voir la fiche", recordOf: n => `Voir la fiche de ${n}`, all: "Tous les noms",
+        overview: "Vue d'ensemble", close: "Fermer", closeList: "Fermer la liste", noGl: "La vue 3D n'est pas disponible sur cet appareil. Voici la liste des noms.",
+        count: n => `${n} noms`, range: (a, b) => `Noms ${a} à ${b}`, left: "Aile gauche", right: "Aile droite",
+        wall: "Mur des Martyrs", none: q => `Aucun nom trouvé pour « ${q} »`, loading: "Préparation du mur…", failed: "Le mur en 3D n'a pas pu s'afficher.",
+      },
+      en: {
+        searchLabel: "Search for a name", search: "Search for a name, a date or a number", results: "Results", browse: "Browse the names",
+        prev: "Previous name", next: "Next name", record: "Open the record", recordOf: n => `Open the record of ${n}`, all: "All names",
+        overview: "Overview", close: "Close", closeList: "Close the list", noGl: "The 3D view is not available on this device. Here is the list of names.",
+        count: n => `${n} names`, range: (a, b) => `Names ${a} to ${b}`, left: "Left wing", right: "Right wing",
+        wall: "Martyrs' Wall", none: q => `No name found for “${q}”`, loading: "Preparing the wall…", failed: "The 3D wall could not be displayed.",
+      },
+    };
+    const T = UI[LOCALE || "fr"];
+    const DATE_UI = new Intl.DateTimeFormat({ ar: "ar-TN-u-nu-latn", en: "en-GB" }[LOCALE] || "fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+    const shownDate = e => e.iso ? DATE_UI.format(new Date(e.iso)) : e.date;
+
+    function translateUi() {
+      document.documentElement.lang = LOCALE || "fr";
+      for (const [attr, put] of [
+        ["data-t", (el, v) => { el.textContent = v; }],
+        ["data-t-label", (el, v) => el.setAttribute("aria-label", v)],
+        ["data-t-placeholder", (el, v) => { el.placeholder = v; }],
+      ]) document.querySelectorAll(`[${attr}]`).forEach(el => put(el, T[el.getAttribute(attr)]));
+      if (LOCALE === "ar") ["searchBox", "namesPanel"].forEach(id => { document.getElementById(id).dir = "rtl"; });
+      document.getElementById("loaderStatus").textContent = T.loading;
+    }
+    translateUi();
     const DATE_FR = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
     /** Fingerprint of the names in wall order: tells whether the baked steles still match them. */
@@ -2312,7 +2352,7 @@
       }
       const builtIn = namesSig();
       MEMORIAL_ENTRIES.splice(0, MEMORIAL_ENTRIES.length, ...rows.map((m, i) => ({
-        id: i + 1, rid: m.id, ar: m.ar, latin: m.latin, date: m.date ? DATE_FR.format(new Date(m.date)) : ""
+        id: i + 1, rid: m.id, iso: m.date, ar: m.ar, latin: m.latin, date: m.date ? DATE_FR.format(new Date(m.date)) : ""
       })));
       if (namesSig() === builtIn) return; // same names: keep the hand-made split the baked steles were cut for
       // shortcut: even split in wall order, so a date can continue on the next stele; revisit past ~400 names
@@ -2365,7 +2405,7 @@
       link.hidden = !e;
       if (e) {
         link.href = recordUrl(e);
-        link.setAttribute("aria-label", `Voir la fiche de ${e.latin}`);
+        link.setAttribute("aria-label", T.recordOf(LOCALE === "ar" ? e.ar : e.latin));
       }
       if (!e && (currentView === "left" || currentView === "right")) {
         const defs = STELE_DEFINITIONS.filter(d => d.wing === currentView);
@@ -2373,18 +2413,18 @@
         const last = MEMORIAL_ENTRIES.find(x => x.id === defs[defs.length - 1].endId);
         set("cardNumber", "");
         set("cardAr", currentView === "left" ? "الجناح الأيسر" : "الجناح الأيمن");
-        set("cardLatin", currentView === "left" ? "Aile gauche" : "Aile droite");
-        set("cardDate", `Noms ${first.id} à ${last.id}`);
+        set("cardLatin", LOCALE === "ar" ? "" : currentView === "left" ? T.left : T.right);
+        set("cardDate", T.range(first.id, last.id));
       } else if (!e) {
         set("cardNumber", "");
         set("cardAr", "جدار الشهداء");
-        set("cardLatin", `Mur des Martyrs · ${MEMORIAL_ENTRIES.length} noms`);
+        set("cardLatin", LOCALE === "ar" ? T.count(MEMORIAL_ENTRIES.length) : `${T.wall} · ${T.count(MEMORIAL_ENTRIES.length)}`);
         set("cardDate", "2010 – 2011");
       } else {
         set("cardNumber", `${e.id}`);
         set("cardAr", e.ar);
         set("cardLatin", e.latin);
-        set("cardDate", e.date);
+        set("cardDate", shownDate(e));
       }
       document.getElementById("prevBtn").disabled = currentIdx <= 0 && !(currentView === "right");
       document.getElementById("nextBtn").disabled = currentIdx >= MEMORIAL_ENTRIES.length - 1;
@@ -2441,12 +2481,13 @@
 
     function buildNamesList() {
       const list = document.getElementById("namesList");
+      document.getElementById("namesCount").textContent = T.count(MEMORIAL_ENTRIES.length);
       let date = null;
       MEMORIAL_ENTRIES.forEach((e, i) => {
         if (e.date !== date) {
           date = e.date;
           const h = document.createElement("h3");
-          h.textContent = date;
+          h.textContent = shownDate(e);
           list.appendChild(h);
         }
         const b = document.createElement("button");
@@ -2481,7 +2522,7 @@
       return MEMORIAL_ENTRIES.filter(e =>
         normalizeArabicLatin(e.ar).includes(clean) ||
         normalizeArabicLatin(e.latin).includes(clean) ||
-        normalizeArabicLatin(e.date).includes(clean)
+        normalizeArabicLatin(`${e.date} ${shownDate(e)}`).includes(clean)
       );
     }
 
@@ -2497,7 +2538,7 @@
       if (!searchMatches.length) {
         const li = document.createElement("li");
         li.className = "r-empty";
-        li.textContent = `Aucun nom trouvé pour « ${query} »`;
+        li.textContent = T.none(query);
         ul.appendChild(li);
       }
       searchMatches.forEach((e, k) => {
@@ -2740,7 +2781,7 @@
 
     window.addEventListener("load", async () => {
       const status = document.getElementById("loaderStatus");
-      const progress = msg => { if (status) status.textContent = msg; };
+      const progress = msg => { if (status && LOCALE === "fr") status.textContent = msg; }; // the steps exist in French only
       const names = loadWallNames();
       try {
         progress("Chargement des polices (Amiri, Cinzel, Inter)…");
@@ -2773,7 +2814,8 @@
           if (back >= 0) goTo(back);
           return;
         }
-        progress("Erreur de rendu 3D : " + (err && err.message ? err.message : err));
+        console.error(err);
+        if (status) status.textContent = T.failed;
       }
     });
   </script>

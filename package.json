@@ -21,6 +21,8 @@
     "test:a11y": "node scripts/accessibility.mjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "db:purge": "tsx --conditions=react-server scripts/purge.ts",
+    "db:gallery": "tsx --conditions=react-server scripts/seed-gallery.ts",
     "db:reindex": "tsx --conditions=react-server scripts/reindex.ts",
     "test:watch": "vitest"
   },

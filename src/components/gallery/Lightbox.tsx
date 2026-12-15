@@ -139,7 +139,7 @@ export function Lightbox({ locale, items, index, onIndex, onClose }: {
         </div>
 
         <div className="max-h-[30vh] overflow-y-auto px-5 py-4">
-          <h2 id={titleId} className="text-[1.02rem] text-ink" dir="auto" lang={item.caption ? "ar" : undefined}>{caption}</h2>
+          <h2 id={titleId} className="text-[1.02rem] text-ink" dir="auto">{caption}</h2>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
             <span className="display text-base text-ink-2">{item.ownerName}</span>
             {item.dateLabel && <span className="text-mute">{item.dateLabel}</span>}

@@ -22,6 +22,7 @@ npm run --silent db:migrate
 if [ "${DEMO_MODE:-false}" = "true" ]; then
   echo "[athar] DEMO_MODE=true: loading reference data and the FICTIONAL demonstration dataset (skipped if records exist)…"
   npm run --silent db:seed -- --demo
+  npm run --silent db:gallery
 else
   echo "[athar] loading reference data (governorates, first administrator account)…"
   npm run --silent db:seed

@@ -154,7 +154,7 @@ export function serializeMartyr(base: string, m: MartyrDetail) {
     coordinates: m.deathLat != null && m.deathLng != null ? { latitude: m.deathLat, longitude: m.deathLng } : null,
     region: m.region ? serializeRegion(m.region) : null,
     biography: tri(m.bioAr, m.bioFr, m.bioEn),
-    gallery: m.gallery.map((g) => ({ kind: g.kind, url: mediaUrl(base, g.path), caption: { ar: g.captionAr } })),
+    gallery: m.gallery.map((g) => ({ kind: g.kind, url: mediaUrl(base, g.path), caption: tri(g.captionAr, g.captionFr, g.captionEn) })),
     // Only testimonies published with a "public" consent that has not been withdrawn reach this point
     // (see getMartyr). The author's name and contact details are never exposed: the relation is enough.
     testimonies: m.testimonies.map((t) => ({
@@ -182,7 +182,7 @@ export function serializeMonumentSummary(base: string, mo: MonumentRow) {
   return {
     slug: mo.slug,
     name: tri(mo.nameAr, mo.nameFr, mo.nameEn),
-    address: { ar: mo.addressAr },
+    address: tri(mo.addressAr, mo.addressFr, mo.addressEn),
     coordinates: { latitude: mo.lat, longitude: mo.lng },
     region: mo.regionCode ? { code: mo.regionCode, name: tri(mo.regionNameAr, mo.regionNameFr, mo.regionNameEn) } : null,
     photo_url: mediaUrl(base, mo.photo),
@@ -199,7 +199,7 @@ export function serializeMonument(base: string, mo: MonumentDetail) {
     slug: mo.slug,
     name: tri(mo.nameAr, mo.nameFr, mo.nameEn),
     story: tri(mo.storyAr, mo.storyFr, mo.storyEn),
-    address: { ar: mo.addressAr },
+    address: tri(mo.addressAr, mo.addressFr, mo.addressEn),
     coordinates: { latitude: mo.lat, longitude: mo.lng },
     region: mo.region ? serializeRegion(mo.region) : null,
     photo_url: mediaUrl(base, mo.photo),
@@ -297,7 +297,7 @@ export async function exportMonuments(base: string) {
   const rows = await db
     .select({
       slug: monuments.slug, nameAr: monuments.nameAr, nameFr: monuments.nameFr, nameEn: monuments.nameEn,
-      addressAr: monuments.addressAr, lat: monuments.lat, lng: monuments.lng, isDemo: monuments.isDemo,
+      addressAr: monuments.addressAr, addressFr: monuments.addressFr, addressEn: monuments.addressEn, lat: monuments.lat, lng: monuments.lng, isDemo: monuments.isDemo,
       regionCode: regions.code,
       martyrCount: sql<number>`(select count(*)::int from monument_martyrs mm where mm.monument_id = ${monuments.id})`,
     })
@@ -311,6 +311,8 @@ export async function exportMonuments(base: string) {
     name_fr: r.nameFr,
     name_en: r.nameEn,
     address_ar: r.addressAr,
+    address_fr: r.addressFr,
+    address_en: r.addressEn,
     region_code: r.regionCode,
     latitude: r.lat,
     longitude: r.lng,

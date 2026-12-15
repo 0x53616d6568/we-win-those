@@ -29,6 +29,7 @@ function scoreExpr(q: string): SQL<number> {
   const compact = key.replace(/\s+/g, "");
   const norm = /[؀-ۿ]/.test(q) ? normalizeArabic(q) : normalizeLatin(q);
   const like = `%${norm.replace(/[%_\\]/g, "")}%`;
+  const short = key.replace(/[^a-z0-9 ]/g, "");
   const keyLike = `%${key.replace(/[%_\\]/g, "")}%`;
   // a one-consonant key ("zzzz" → z) carries no signal: only the literal text may match
   if (compact.length < 2) {
@@ -37,7 +38,8 @@ function scoreExpr(q: string): SQL<number> {
   return sql<number>`greatest(
     case when ${norm} <> '' and ${martyrs.searchText} like ${like} then 1.0 else 0 end,
     case when ${compact.length >= 3} and ${martyrs.searchKey} like ${keyLike} then 0.9
-         when ${compact.length === 2} and ${martyrs.searchKey} ~ ${"(^| )" + key.replace(/[^a-z0-9 ]/g, "")} then 0.85
+         when ${compact.length === 2} and ${martyrs.searchKey} ~ ${`(^| )${short}( |$)`} then 0.9
+         when ${compact.length === 2} and ${martyrs.searchKey} ~ ${`(^| )${short}`} then 0.5
          else 0 end,
     similarity(${martyrs.searchKey}, ${key}),
     similarity(${martyrs.searchKeyCompact}, ${compact}),
@@ -46,6 +48,8 @@ function scoreExpr(q: string): SQL<number> {
 }
 
 const SCORE_MIN = 0.42;
+/** Once a name really matches, loosely similar ones are noise: they only help when nothing better exists. */
+const SCORE_SURE = 0.9, SCORE_MIN_WHEN_SURE = 0.65;
 
 function filters(p: SearchParams): SQL[] {
   const w: SQL[] = [published];
@@ -71,7 +75,10 @@ export async function searchMartyrs(p: SearchParams) {
   const q = (p.q ?? "").trim().slice(0, 80);
   const w = filters(p);
   const score = q ? scoreExpr(q) : sql<number>`0::float`;
-  if (q) w.push(sql`${score} >= ${SCORE_MIN}`);
+  if (q) {
+    const [{ best }] = await db.select({ best: sql<number>`coalesce(max(${score}), 0)::float` }).from(martyrs).where(and(...w));
+    w.push(sql`${score} >= ${best >= SCORE_SURE ? SCORE_MIN_WHEN_SURE : SCORE_MIN}`);
+  }
 
   const order =
     p.sort === "name" ? [asc(martyrs.lastNameAr), asc(martyrs.firstNameAr)]
@@ -214,7 +221,7 @@ export async function listMonuments() {
     .select({
       id: monuments.id, slug: monuments.slug, qrCode: monuments.qrCode,
       nameAr: monuments.nameAr, nameFr: monuments.nameFr, nameEn: monuments.nameEn,
-      addressAr: monuments.addressAr, lat: monuments.lat, lng: monuments.lng, photo: monuments.photo,
+      addressAr: monuments.addressAr, addressFr: monuments.addressFr, addressEn: monuments.addressEn, lat: monuments.lat, lng: monuments.lng, photo: monuments.photo,
       regionCode: regions.code, regionNameAr: regions.nameAr, regionNameFr: regions.nameFr, regionNameEn: regions.nameEn,
       martyrCount: sql<number>`(select count(*)::int from monument_martyrs mm where mm.monument_id = ${monuments.id})`,
     })

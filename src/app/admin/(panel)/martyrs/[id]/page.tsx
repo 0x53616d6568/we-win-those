@@ -67,6 +67,12 @@ export default async function EditMartyrPage({ params, searchParams }: {
                     <label className="a-label" htmlFor={`cap-${g.id}`}>{g.kind === "portrait" ? "التعليق (الصورة الشخصية)" : "التعليق"}</label>
                     <input id={`cap-${g.id}`} className="a-input" name="captionAr" defaultValue={g.captionAr} maxLength={300} />
                   </div>
+                  {([["captionFr", "التعليق بالفرنسية", g.captionFr], ["captionEn", "التعليق بالإنجليزية", g.captionEn]] as const).map(([field, label, value]) => (
+                    <div key={field} className="a-field min-w-56 flex-1">
+                      <label className="a-label" htmlFor={`${field}-${g.id}`}>{label}</label>
+                      <input id={`${field}-${g.id}`} className="a-input a-ltr" name={field} defaultValue={value} maxLength={300} />
+                    </div>
+                  ))}
                   <div className="a-field w-24">
                     <label className="a-label" htmlFor={`sort-${g.id}`}>الترتيب</label>
                     <input id={`sort-${g.id}`} className="a-input a-ltr" name="sort" type="number" defaultValue={g.sort} />
@@ -91,6 +97,8 @@ export default async function EditMartyrPage({ params, searchParams }: {
               options={[{ value: "", label: "صورة أو وثيقة في المعرض" }, { value: "yes", label: "الصورة الشخصية للشهيد" }]}
             />
             <Field name="captionAr" label="التعليق (بالعربية)" maxLength={300} />
+            <Field name="captionFr" label="التعليق بالفرنسية" ltr maxLength={300} />
+            <Field name="captionEn" label="التعليق بالإنجليزية" ltr maxLength={300} />
             <Field name="sort" label="الترتيب" type="number" ltr defaultValue={gallery.length} />
           </div>
           <div className="mt-3"><Submit>رفع إلى المعرض</Submit></div>

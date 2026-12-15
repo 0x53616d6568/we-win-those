@@ -167,21 +167,21 @@ const TESTIMONY_TEXTS: { rel: string; ar: string }[] = [
   { rel: "صديق الطفولة", ar: "لعبنا في الحيّ نفسه ودرسنا في القسم نفسه. كان أوّل من يمدّ يده للمساعدة. (شهادة وهميّة لأغراض العرض)" },
 ];
 
-const MONUMENT_DEFS: { place: string; ar: string; fr: string; en: string; addr: string; img: number }[] = [
-  { place: "Kasserine", ar: "نصب شهداء القصرين", fr: "Mémorial des martyrs de Kasserine", en: "Kasserine Martyrs Memorial", addr: "ساحة الشهداء، وسط المدينة", img: 1 },
-  { place: "Thala", ar: "نصب شهداء تالة", fr: "Mémorial des martyrs de Thala", en: "Thala Martyrs Memorial", addr: "الشارع الرئيسي، تالة", img: 5 },
-  { place: "Sidi Bouzid", ar: "ساحة الذاكرة بسيدي بوزيد", fr: "Place de la Mémoire, Sidi Bouzid", en: "Memory Square, Sidi Bouzid", addr: "وسط مدينة سيدي بوزيد", img: 2 },
-  { place: "Regueb", ar: "نصب شهداء الرقاب", fr: "Mémorial des martyrs de Regueb", en: "Regueb Martyrs Memorial", addr: "ساحة البلدية، الرقاب", img: 6 },
-  { place: "Menzel Bouzaiane", ar: "نصب شهداء منزل بوزيان", fr: "Mémorial des martyrs de Menzel Bouzaiane", en: "Menzel Bouzaiane Martyrs Memorial", addr: "مدخل المدينة، منزل بوزيان", img: 2 },
-  { place: "Tunis", ar: "جدار الأسماء بتونس العاصمة", fr: "Mur des Noms, Tunis", en: "Wall of Names, Tunis", addr: "حديقة عمومية، تونس العاصمة", img: 3 },
-  { place: "Cité Ettadhamen", ar: "حديقة الذكرى بحي التضامن", fr: "Jardin du Souvenir, Cité Ettadhamen", en: "Garden of Remembrance, Ettadhamen", addr: "حي التضامن", img: 8 },
-  { place: "Le Kram", ar: "نصب الوفاء بالكرم", fr: "Mémorial de la Fidélité, Le Kram", en: "Memorial of Fidelity, Le Kram", addr: "الكورنيش، الكرم", img: 4 },
-  { place: "Bizerte", ar: "نصب شهداء بنزرت", fr: "Mémorial des martyrs de Bizerte", en: "Bizerte Martyrs Memorial", addr: "الميناء القديم، بنزرت", img: 4 },
-  { place: "Sfax", ar: "ساحة الشهداء بصفاقس", fr: "Place des Martyrs, Sfax", en: "Martyrs' Square, Sfax", addr: "باب الديوان، صفاقس", img: 7 },
-  { place: "Hammamet", ar: "نصب الحرية بالحمامات", fr: "Mémorial de la Liberté, Hammamet", en: "Freedom Memorial, Hammamet", addr: "وسط مدينة الحمامات", img: 7 },
-  { place: "Douz", ar: "نصب شهداء دوز", fr: "Mémorial des martyrs de Douz", en: "Douz Martyrs Memorial", addr: "ساحة السوق، دوز", img: 2 },
-  { place: "Kairouan", ar: "حديقة الشهداء بالقيروان", fr: "Jardin des Martyrs, Kairouan", en: "Martyrs' Garden, Kairouan", addr: "قرب المدينة العتيقة، القيروان", img: 6 },
-  { place: "Gafsa", ar: "نصب شهداء قفصة", fr: "Mémorial des martyrs de Gafsa", en: "Gafsa Martyrs Memorial", addr: "وسط مدينة قفصة", img: 1 },
+const MONUMENT_DEFS: { place: string; ar: string; fr: string; en: string; addr: [ar: string, fr: string, en: string]; img: number }[] = [
+  { place: "Kasserine", ar: "نصب شهداء القصرين", fr: "Mémorial des martyrs de Kasserine", en: "Kasserine Martyrs Memorial", addr: ["ساحة الشهداء، وسط المدينة", "Place des Martyrs, centre-ville", "Martyrs' Square, city centre"], img: 1 },
+  { place: "Thala", ar: "نصب شهداء تالة", fr: "Mémorial des martyrs de Thala", en: "Thala Martyrs Memorial", addr: ["الشارع الرئيسي، تالة", "Rue principale, Thala", "Main street, Thala"], img: 5 },
+  { place: "Sidi Bouzid", ar: "ساحة الذاكرة بسيدي بوزيد", fr: "Place de la Mémoire, Sidi Bouzid", en: "Memory Square, Sidi Bouzid", addr: ["وسط مدينة سيدي بوزيد", "Centre-ville de Sidi Bouzid", "Sidi Bouzid city centre"], img: 2 },
+  { place: "Regueb", ar: "نصب شهداء الرقاب", fr: "Mémorial des martyrs de Regueb", en: "Regueb Martyrs Memorial", addr: ["ساحة البلدية، الرقاب", "Place de la Municipalité, Regueb", "Town hall square, Regueb"], img: 6 },
+  { place: "Menzel Bouzaiane", ar: "نصب شهداء منزل بوزيان", fr: "Mémorial des martyrs de Menzel Bouzaiane", en: "Menzel Bouzaiane Martyrs Memorial", addr: ["مدخل المدينة، منزل بوزيان", "Entrée de la ville, Menzel Bouzaiane", "Town entrance, Menzel Bouzaiane"], img: 2 },
+  { place: "Tunis", ar: "جدار الأسماء بتونس العاصمة", fr: "Mur des Noms, Tunis", en: "Wall of Names, Tunis", addr: ["حديقة عمومية، تونس العاصمة", "Jardin public, Tunis", "Public garden, Tunis"], img: 3 },
+  { place: "Cité Ettadhamen", ar: "حديقة الذكرى بحي التضامن", fr: "Jardin du Souvenir, Cité Ettadhamen", en: "Garden of Remembrance, Ettadhamen", addr: ["حي التضامن", "Cité Ettadhamen", "Cité Ettadhamen"], img: 8 },
+  { place: "Le Kram", ar: "نصب الوفاء بالكرم", fr: "Mémorial de la Fidélité, Le Kram", en: "Memorial of Fidelity, Le Kram", addr: ["الكورنيش، الكرم", "Corniche, Le Kram", "Seafront, Le Kram"], img: 4 },
+  { place: "Bizerte", ar: "نصب شهداء بنزرت", fr: "Mémorial des martyrs de Bizerte", en: "Bizerte Martyrs Memorial", addr: ["الميناء القديم، بنزرت", "Vieux port, Bizerte", "Old port, Bizerte"], img: 4 },
+  { place: "Sfax", ar: "ساحة الشهداء بصفاقس", fr: "Place des Martyrs, Sfax", en: "Martyrs' Square, Sfax", addr: ["باب الديوان، صفاقس", "Bab Diwan, Sfax", "Bab Diwan, Sfax"], img: 7 },
+  { place: "Hammamet", ar: "نصب الحرية بالحمامات", fr: "Mémorial de la Liberté, Hammamet", en: "Freedom Memorial, Hammamet", addr: ["وسط مدينة الحمامات", "Centre-ville de Hammamet", "Hammamet town centre"], img: 7 },
+  { place: "Douz", ar: "نصب شهداء دوز", fr: "Mémorial des martyrs de Douz", en: "Douz Martyrs Memorial", addr: ["ساحة السوق، دوز", "Place du marché, Douz", "Market square, Douz"], img: 2 },
+  { place: "Kairouan", ar: "حديقة الشهداء بالقيروان", fr: "Jardin des Martyrs, Kairouan", en: "Martyrs' Garden, Kairouan", addr: ["قرب المدينة العتيقة، القيروان", "Près de la médina, Kairouan", "Near the medina, Kairouan"], img: 6 },
+  { place: "Gafsa", ar: "نصب شهداء قفصة", fr: "Mémorial des martyrs de Gafsa", en: "Gafsa Martyrs Memorial", addr: ["وسط مدينة قفصة", "Centre-ville de Gafsa", "Gafsa city centre"], img: 1 },
 ];
 
 /* Timeline: neutral, widely documented milestones, with no personal names.
@@ -284,7 +284,7 @@ async function main() {
       storyAr: `أُقيم هذا النصب تخليداً لذكرى شهداء ${place.ar} الذين سقطوا خلال الثورة. يجتمع عنده الأهالي كل سنة لإحياء الذكرى. — نصّ وهميّ لأغراض العرض.`,
       storyFr: `Ce mémorial a été érigé à la mémoire des martyrs de ${place.fr} tombés pendant la révolution. Les habitants s'y rassemblent chaque année. — Texte fictif, à des fins de démonstration.`,
       storyEn: `This memorial honours the martyrs of ${place.fr} who fell during the revolution. Residents gather here every year. — Fictional text, for demonstration only.`,
-      addressAr: def.addr, regionId: regionId(place.region),
+      addressAr: def.addr[0], addressFr: def.addr[1], addressEn: def.addr[2], regionId: regionId(place.region),
       lat: place.lat + (rnd() - 0.5) * 0.008, lng: place.lng + (rnd() - 0.5) * 0.008,
       photo: `/demo/monument-${def.img}.webp`, status: "published", isDemo: true,
     }).returning({ id: monuments.id });

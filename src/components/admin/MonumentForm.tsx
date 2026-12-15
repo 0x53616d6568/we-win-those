@@ -24,7 +24,9 @@ export function MonumentForm({ monument, regions, options, linked }: {
       <fieldset className="a-fieldset">
         <legend>الموقع</legend>
         <div className="a-form-grid">
-          <Field name="addressAr" label="العنوان" defaultValue={mo?.addressAr} maxLength={240} />
+          <Field name="addressAr" label="العنوان (بالعربية)" defaultValue={mo?.addressAr} maxLength={240} />
+          <Field name="addressFr" label="العنوان بالفرنسية" ltr defaultValue={mo?.addressFr} maxLength={240} />
+          <Field name="addressEn" label="العنوان بالإنجليزية" ltr defaultValue={mo?.addressEn} maxLength={240} />
           <Field name="regionId" label="الجهة (الولاية)" options={regionOptions} defaultValue={mo?.regionId ?? ""} />
           <Field name="lat" label="خط العرض (latitude)" ltr required defaultValue={mo?.lat} placeholder="36.8065" hint="بين 30 و 38." />
           <Field name="lng" label="خط الطول (longitude)" ltr required defaultValue={mo?.lng} placeholder="10.1815" hint="بين 7 و 12." />

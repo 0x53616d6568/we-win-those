@@ -21,6 +21,8 @@ Tout est libre et open source. Aucun service payant, aucune clé d'API, aucun CD
 | [sharp](https://sharp.pixelplumbing.com) | 0.35 | Apache-2.0 (embarque [libvips](https://www.libvips.org), LGPL-3.0-or-later, bibliothèque liée dynamiquement et non modifiée) | réencodage des images, suppression des métadonnées |
 | [file-type](https://github.com/sindresorhus/file-type) | 21 | MIT | détection du type réel des fichiers envoyés |
 | [zod](https://zod.dev) | 4 | MIT | validation des entrées |
+| [Nodemailer](https://nodemailer.com) | 10 | MIT-0 | envoi des courriels par le serveur SMTP choisi |
+| [read-excel-file](https://gitlab.com/catamphetamine/read-excel-file) | 9 | MIT | lecture des fichiers Excel des comptes familles |
 | [server-only](https://www.npmjs.com/package/server-only) | 0.0.1 | MIT | empêche l'envoi de code serveur au navigateur |
 | [three.js](https://threejs.org) | 0.187 | MIT | rendu 3D des plaques de noms (`src/components/wall`) |
 | [OTPAuth](https://github.com/hectorm/otpauth) | 9.6 | MIT | double authentification des administrateurs |
@@ -47,6 +49,7 @@ Tout est libre et open source. Aucun service payant, aucune clé d'API, aucun CD
 | [Node.js](https://nodejs.org) 22 | MIT | environnement d'exécution |
 | [Coraza pour Caddy](https://github.com/corazawaf/coraza-caddy) | Apache-2.0 | inspection des requêtes HTTP |
 | [OWASP Core Rule Set](https://coreruleset.org/) | Apache-2.0 | règles de détection web |
+| [FFmpeg](https://ffmpeg.org) (avec libx264) | LGPL-2.1-or-later et GPL-2.0-or-later | conversion des vidéos envoyées |
 | [ClamAV](https://www.clamav.net) | GPL-2.0 | analyse antivirus des fichiers envoyés |
 
 ## Polices (hébergées sur le serveur, dans `public/fonts`, aucun appel à un service de polices)
@@ -100,6 +103,7 @@ Le vers affiché sur la page d'accueil — « إذا الشعبُ يومًا أ�
 
 - **Noms, biographies, témoignages, mémoriaux** : entièrement **fictifs**, produits par `scripts/seed.ts` (combinaisons aléatoires de prénoms et de noms courants, phrases types, positions approximatives des centres-villes). Toute ressemblance avec une personne réelle serait fortuite. Aucun nom ni aucune image de martyr réel n'est utilisé.
 - **Photographies de démonstration** (`public/demo/` : mémoriaux `monument-1` à `monument-8`, paysages `dawn`, `hero-stone`, `texture`, bande de mosaïque `mosaic`, scènes de drapeau `flag-crowd` et `flag-wall`, bougies `candles`) : images **générées** avec **Google Gemini 3 Pro Image (« Nano Banana Pro »)**. Ce sont des illustrations de remplissage : elles ne représentent **aucune personne réelle**, ni le lieu réel du martyre d'une personne réelle, ni un mémorial existant. Elles doivent être remplacées par les photographies réelles fournies par la fondation.
+- **Enregistrements de démonstration** : le son est une suite de notes calculée par `scripts/seed-gallery.ts` ; la vidéo `public/demo/testimony-demo.mp4` est une bougie dessinée par programme avec la mention « enregistrement fictif ». Aucune voix, aucune personne, aucun élément tiers.
 - **Chronologie** : jalons largement documentés, formulés de façon neutre et sans nom de personne, marqués comme contenu de démonstration à valider par la fondation.
 
 ## Assistance par intelligence artificielle

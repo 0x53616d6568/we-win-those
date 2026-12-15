@@ -14,7 +14,9 @@ Référence : cahier des charges du registre numérique de la mémoire de la ré
 | Originalité · 15 points | Frise, marche de mémoire, bougies, statistiques, API et mode hors ligne partiel. Les noms et chiffres fictifs ne constituent pas des données historiques. | Tester hors connexion après une première visite dans une version de production et vérifier les crédits. Aucun récit réel ne doit être généré. |
 | Présentation et équipe · 10 points | Film de deux minutes et visite interactive locale disponibles dans le dossier de travail. | Confirmer l’URL de démonstration et la remise des supports. Répéter cinq minutes de présentation puis cinq minutes de démonstration. |
 
-La dernière exécution des 24 parcours Playwright et axe sur le port 3215 a abouti sans erreur signalée. Le parcours de lecture agrandie a aussi vérifié le reçu simulé dans les trois langues à 320 pixecan ls.
+Mise à jour du 15 décembre : la refonte de l’en-tête avait cassé ce script. Il est réparé et couvre 27 parcours, voir [accessibility.md](accessibility.md).
+
+L’exécution du 14 décembre des 24 parcours Playwright et axe sur le port 3215 a abouti sans erreur signalée. Le parcours de lecture agrandie a aussi vérifié le reçu simulé dans les trois langues à 320 pixecan ls.
 
 ## Séance avec des visiteurs peu habitués au numérique
 

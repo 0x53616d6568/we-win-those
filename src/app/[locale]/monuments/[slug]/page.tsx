@@ -77,8 +77,8 @@ export default async function MonumentPage({ params, searchParams }: Props) {
       <section aria-labelledby="where" className="card mt-10 p-5">
         <h2 id="where" className="display text-xl">{t("whereTitle")}</h2>
         <dl className="mt-3 grid gap-2 text-ink-2">
-          {mo.addressAr && (
-            <div className="flex flex-wrap gap-2"><dt className="muted">{t("address")}</dt><dd lang="ar" dir="rtl">{mo.addressAr}</dd></div>
+          {pick(mo, "address", locale) && (
+            <div className="flex flex-wrap gap-2"><dt className="muted">{t("address")}</dt><dd dir="auto">{pick(mo, "address", locale)}</dd></div>
           )}
           <div className="flex flex-wrap gap-2">
             <dt className="muted">{t("coords")}</dt>

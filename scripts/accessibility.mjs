@@ -11,7 +11,7 @@ try {
   if (!routes.length) routes.push("/ar", "/fr", "/en/martyrs", "/ar/map", "/fr/testify", "/ar/track", "/en/gallery", "/admin/login",
     "/en", "/fr/map", "/ar/testify", "/en/testify", "/fr/track", "/ar/martyrs", "/fr/stats",
     "/ar/timeline", "/en/walk", "/ar/candle", "/fr/monuments", "/fr/gallery", "/en/ask",
-    "/ar/privacy", "/fr/developers", "/en/contribute");
+    "/ar/privacy", "/fr/developers", "/en/contribute", "/ar/family", "/ar/m/ATH-0001", "/en/m/ATH-0002");
   for (const route of routes) {
     await page.setViewportSize({ width: 1280, height: 850 });
     const response = await page.goto(route, { waitUntil: "load", timeout: 45000 });
@@ -30,17 +30,19 @@ try {
         await document.fonts.ready;
       });
       if (!route.startsWith("/admin")) {
-        const menu = page.locator("header summary:visible");
+        const menus = page.locator("header summary:visible");
         const clipped = await page.locator("header a:visible, header summary:visible").evaluateAll(nodes =>
           nodes.filter(el => el.getBoundingClientRect().left < -1 || el.getBoundingClientRect().right > innerWidth + 1).map(el => [el.textContent, el.getBoundingClientRect().left, el.getBoundingClientRect().right]));
         if (clipped.length) issues.set(route + " header clipping " + width, clipped);
-        await expect(menu).toBeInViewport({ ratio: 0.98 });
-        await menu.focus();
-        await page.keyboard.press("Enter");
-        await page.keyboard.press("Tab");
-        await page.keyboard.press("Escape");
-        await expect(menu).toBeFocused({ timeout: 1500 });
-        await expect(page.locator("header details[open]")).toHaveCount(0);
+        for (const menu of await menus.all()) { // every menu: navigation groups, language, small-screen menu
+          await expect(menu).toBeInViewport({ ratio: 0.98 });
+          await menu.focus();
+          await page.keyboard.press("Enter");
+          await page.keyboard.press("Tab");
+          await page.keyboard.press("Escape");
+          await expect(menu).toBeFocused({ timeout: 1500 });
+          await expect(page.locator("header details[open]")).toHaveCount(0);
+        }
         await expect(page.locator("html")).toHaveAttribute("dir", route.startsWith("/ar") ? "rtl" : "ltr");
       }
       if (width === 1024) continue;

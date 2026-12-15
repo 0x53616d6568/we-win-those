@@ -4,7 +4,7 @@
  * - never cached: admin, API (but the public monument and wall-name lists), testimony files, anything that is not a GET
  * - {type:"CACHE_URLS", urls} from the memory walk stores a route for use without network
  */
-const VERSION = "athar-v5";
+const VERSION = "athar-v6";
 const PAGES = `${VERSION}-pages`;
 const ASSETS = `${VERSION}-assets`;
 const LOCALES = ["ar", "fr", "en"];

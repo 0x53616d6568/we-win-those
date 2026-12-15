@@ -84,6 +84,7 @@ export APP_SECRET="$(openssl rand -hex 32)"
 docker compose -f docker-compose.dev.yml up -d     # PostgreSQL sur le port 5439
 npm run db:migrate
 SEED_ADMIN_PASSWORD='un-mot-de-passe-long' npm run db:seed -- --demo
+npm run db:gallery
 npm run dev                                        # http://localhost:3000
 ```
 
@@ -96,6 +97,8 @@ npm run dev                                        # http://localhost:3000
 | `npm run db:migrate` | applique les migrations du dossier `drizzle/` |
 | `npm run db:seed [-- --demo]` | gouvernorats et compte administrateur ; `--demo` ajoute les données fictives |
 | `npm run db:clear-demo [-- --yes]` | retire les données fictives |
+| `npm run db:gallery` | ajoute la galerie et deux enregistrements fictifs (automatique avec Docker si `DEMO_MODE=true`) |
+| `npm run db:purge [-- --yes]` | efface les données dont la durée de conservation est dépassée |
 | `npm run db:reindex` | recalcule les colonnes de recherche après une modification des règles de noms |
 | `npm run import -- …` | importe les données réelles (CSV ou JSON) |
 

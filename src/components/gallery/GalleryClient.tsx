@@ -147,7 +147,7 @@ export function GalleryClient({ locale, items, initial }: { locale: Locale; item
                       {i.dateLabel && <span className="text-mute">{i.dateLabel}</span>}
                     </p>
                     {i.owner === "record" && (
-                      <p className={`mt-1.5 text-ink ${isRecording ? "font-semibold" : "text-[0.95rem]"}`} lang={i.caption ? "ar" : undefined} dir="auto">
+                      <p className={`mt-1.5 text-ink ${isRecording ? "font-semibold" : "text-[0.95rem]"}`} dir="auto">
                         {caption}
                       </p>
                     )}

@@ -40,7 +40,7 @@ export async function getGalleryItems(locale: Locale): Promise<GalleryItem[]> {
   const [recordMedia, testimonyFiles, memorials] = await Promise.all([
     db
       .select({
-        id: media.id, kind: media.kind, path: media.path, captionAr: media.captionAr,
+        id: media.id, kind: media.kind, path: media.path, captionAr: media.captionAr, captionFr: media.captionFr, captionEn: media.captionEn,
         publicId: martyrs.publicId, firstNameAr: martyrs.firstNameAr, lastNameAr: martyrs.lastNameAr,
         firstNameFr: martyrs.firstNameFr, lastNameFr: martyrs.lastNameFr, deathDate: martyrs.deathDate, isDemo: martyrs.isDemo,
       })
@@ -78,7 +78,7 @@ export async function getGalleryItems(locale: Locale): Promise<GalleryItem[]> {
       key: `m${r.id}`,
       type: r.kind === "document" ? "document" : "photo",
       src: mediaUrl(r.path),
-      caption: r.captionAr,
+      caption: pick(r, "caption", locale),
       text: "",
       owner: "record",
       ownerName: fullName(r, locale),

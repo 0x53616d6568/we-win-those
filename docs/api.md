@@ -79,6 +79,8 @@ Pour tout parcourir, suivre `links.next` jusqu'à ce qu'il vaille `null`.
 
 Renvoie `{ "data": { … } }` avec : `id`, `name`, `first_name`, `last_name`, `father_name`, `official_number`, `birth_date`, `birth_place`, `death_date`, `death_place`, `coordinates`, `region`, `biography` (trois langues), `gallery`, `testimonies`, `memorials`, `candles`, `is_demo`, `record_hash`, `updated_at`, `permalink`.
 
+Dans `gallery`, `caption` est traduit (`ar`, `fr`, `en`) ; l'adresse (`address`) d'un mémorial l'est aussi. `fr` et `en` valent `null` tant qu'ils ne sont pas saisis : afficher alors l'arabe.
+
 `record_hash` est l'empreinte SHA-256 du contenu du dossier : un chercheur qui la note avec sa citation peut vérifier plus tard que le texte n'a pas changé.
 
 ### `GET /stats`

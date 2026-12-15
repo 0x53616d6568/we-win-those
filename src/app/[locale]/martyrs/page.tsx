@@ -160,7 +160,7 @@ export default async function RegisterPage({
               {result.page > 1 ? (
                 <Link href={hrefFor(result.page - 1)} rel="prev" className="btn btn-ghost min-h-11 px-4">{t("prev")}</Link>
               ) : (
-                <span aria-hidden="true" className="btn btn-ghost min-h-11 px-4 opacity-40">{t("prev")}</span>
+                <span aria-hidden="true" className="btn btn-ghost min-h-11 border-dashed px-4 text-mute">{t("prev")}</span>
               )}
               {pagesList.map((p, i) =>
                 p === "gap" ? (
@@ -180,7 +180,7 @@ export default async function RegisterPage({
               {result.page < result.pages ? (
                 <Link href={hrefFor(result.page + 1)} rel="next" className="btn btn-ghost min-h-11 px-4">{t("next")}</Link>
               ) : (
-                <span aria-hidden="true" className="btn btn-ghost min-h-11 px-4 opacity-40">{t("next")}</span>
+                <span aria-hidden="true" className="btn btn-ghost min-h-11 border-dashed px-4 text-mute">{t("next")}</span>
               )}
             </div>
           </nav>

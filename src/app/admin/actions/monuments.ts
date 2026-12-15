@@ -28,6 +28,8 @@ const schema = z.object({
   storyFr: z.string().max(20000),
   storyEn: z.string().max(20000),
   addressAr: z.string().max(240),
+  addressFr: z.string().max(240),
+  addressEn: z.string().max(240),
   regionId: z.string().transform((v) => (v ? Number(v) : null)).refine((v) => v === null || Number.isInteger(v), "جهة غير صالحة"),
   lat: num(30, 38),
   lng: num(7, 12),

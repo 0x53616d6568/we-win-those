@@ -10,7 +10,7 @@ import { Stone } from "@/components/wall/StoneWall";
 import { getMartyr, getTotals } from "@/lib/data";
 import { ageAt, formatDate, fullName, isLocale, pick, type Locale } from "@/lib/i18n";
 import { tCommon } from "@/lib/messages/common";
-import { tRecord } from "@/lib/messages/record";
+import { relationLabel, tRecord } from "@/lib/messages/record";
 import { tWall } from "@/lib/messages/wall";
 
 export const dynamic = "force-dynamic";
@@ -192,12 +192,12 @@ export default async function RecordPage({ params }: Props) {
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={`/media/${g.path}`}
-                        alt={g.captionAr || t("photoOf", { name })}
+                        alt={pick(g, "caption", locale) || t("photoOf", { name })}
                         loading="lazy"
                         className="aspect-square w-full rounded-lg border border-line object-cover"
                       />
                     </a>
-                    {g.captionAr && <figcaption className="mt-1 text-sm text-mute" lang="ar" dir="rtl">{g.captionAr}</figcaption>}
+                    {pick(g, "caption", locale) && <figcaption className="mt-1 text-sm text-mute" dir="auto">{pick(g, "caption", locale)}</figcaption>}
                   </figure>
                 </li>
               ))}
@@ -207,8 +207,8 @@ export default async function RecordPage({ params }: Props) {
             <ul className="mt-4 grid gap-2">
               {documents.map((g) => (
                 <li key={g.id}>
-                  <a href={`/media/${g.path}`} className="link" lang={g.captionAr ? "ar" : undefined}>
-                    {g.captionAr || t("document")}
+                  <a href={`/media/${g.path}`} className="link" dir="auto">
+                    {pick(g, "caption", locale) || t("document")}
                   </a>
                 </li>
               ))}
@@ -226,7 +226,7 @@ export default async function RecordPage({ params }: Props) {
           <ul className="mt-4 grid gap-4">
             {m.testimonies.map((te) => (
               <li key={te.id} className="card p-5">
-                <Testimony te={te} locale={locale} transcriptLabel={t("transcript")} byline={t("by", { name: te.authorName, relation: te.relation })} />
+                <Testimony te={te} locale={locale} transcriptLabel={t("transcript")} byline={relationLabel(te.relation, locale)} />
               </li>
             ))}
           </ul>

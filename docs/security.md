@@ -91,6 +91,7 @@ Ce document relie chaque risque du **OWASP Top 10 (2021)** à ce que le code fai
 ### Falsification de requête intersites (CSRF)
 
 - Actions serveur Next.js : vérification intégrée de l'en-tête `Origin` par rapport à l'hôte ; cookie `SameSite=Lax`.
+- Routes JSON publiques (`/api/candles`, `/api/testimonies/status`) : une origine différente de `SITE_URL` (ou, sans cette variable, de l'hôte appelé) est refusée.
 - Route de dépôt de témoignage (`/api/testimonies`) : refus si `Origin` absent ou différent de l'hôte (`sameOrigin`).
 
 ## Tests automatisés liés à la sécurité

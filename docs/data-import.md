@@ -60,7 +60,7 @@ Also checked: birth date not after the date of martyrdom; a `public_id` appearin
 | `name_ar` | **yes** | |
 | `name_fr`, `name_en` | no | |
 | `story_ar`, `story_fr`, `story_en` | no | the story of the memorial |
-| `address_ar` | no | |
+| `address_ar`, `address_fr`, `address_en` | no | an empty translation falls back to another language |
 | `region` | no | governorate |
 | `lat`, `lng` | **yes** | exact position: the field visitor's walk relies on it |
 | `status` | no | `draft` (default) or `published` |

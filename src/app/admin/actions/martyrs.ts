@@ -56,7 +56,13 @@ const schema = z.object({
 
 const mediaMeta = z.object({
   captionAr: z.string().trim().max(300, "التعليق أطول من 300 حرف"),
+  captionFr: z.string().trim().max(300, "التعليق أطول من 300 حرف"),
+  captionEn: z.string().trim().max(300, "التعليق أطول من 300 حرف"),
   sort: z.coerce.number().int().min(-9999).max(9999).catch(0),
+});
+
+const readMediaMeta = (fd: FormData) => mediaMeta.safeParse({
+  captionAr: fd.get("captionAr") ?? "", captionFr: fd.get("captionFr") ?? "", captionEn: fd.get("captionEn") ?? "", sort: fd.get("sort") ?? 0,
 });
 
 function refresh() {
@@ -145,13 +151,13 @@ export async function deleteMartyr(_prev: FormState, fd: FormData): Promise<Form
 export async function addMedia(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser("records.write");
   const martyrId = z.coerce.number().int().positive().catch(0).parse(fd.get("martyrId"));
-  const meta = mediaMeta.safeParse({ captionAr: fd.get("captionAr") ?? "", sort: fd.get("sort") ?? 0 });
+  const meta = readMediaMeta(fd);
   if (!meta.success) return zodFail(fd, meta.error);
   const [m] = await db.select({ publicId: martyrs.publicId }).from(martyrs).where(eq(martyrs.id, martyrId)).limit(1);
   if (!m) return fail(fd, "الملف غير موجود.");
   const file = fd.get("file");
   if (!(file instanceof File) || file.size === 0) return fail(fd, uploadErrorMessage({ code: "empty" }));
-  const { captionAr: caption, sort } = meta.data;
+  const { captionAr: caption } = meta.data;
   let saved;
   try {
     saved = await saveUpload(file, { allow: ["image", "pdf"], prefix: "m" });
@@ -162,7 +168,7 @@ export async function addMedia(_prev: FormState, fd: FormData): Promise<FormStat
   const row = await db.transaction(async (tx) => {
     // one portrait per record: the previous one goes back to the gallery
     if (kind === "portrait") await tx.update(media).set({ kind: "photo" }).where(and(eq(media.martyrId, martyrId), eq(media.kind, "portrait")));
-    const [added] = await tx.insert(media).values({ martyrId, kind, path: saved.path, captionAr: caption, sort }).returning({ id: media.id });
+    const [added] = await tx.insert(media).values({ martyrId, kind, path: saved.path, ...meta.data }).returning({ id: media.id });
     return added;
   });
   await logAudit({
@@ -176,16 +182,15 @@ export async function addMedia(_prev: FormState, fd: FormData): Promise<FormStat
 export async function updateMedia(fd: FormData): Promise<void> {
   const user = await requireUser("records.write");
   const id = z.coerce.number().int().positive().parse(fd.get("id"));
-  const meta = mediaMeta.safeParse({ captionAr: fd.get("captionAr") ?? "", sort: fd.get("sort") ?? 0 });
+  const meta = readMediaMeta(fd);
   if (!meta.success) return;
-  const { captionAr, sort } = meta.data;
   const [row] = await db
     .select({ me: media, publicId: martyrs.publicId })
     .from(media).innerJoin(martyrs, eq(martyrs.id, media.martyrId)).where(eq(media.id, id)).limit(1);
   if (!row) return;
-  const changes = diffFields(row.me, { captionAr, sort });
+  const changes = diffFields(row.me, meta.data);
   if (!Object.keys(changes).length) return;
-  await db.update(media).set({ captionAr, sort }).where(eq(media.id, id));
+  await db.update(media).set(meta.data).where(eq(media.id, id));
   await logAudit({ actor: user, action: "media.update", entity: "martyr", entityId: row.publicId, summary: `تعديل عنصر من معرض ${row.publicId}`, details: { mediaId: id, changes } });
   refresh();
 }

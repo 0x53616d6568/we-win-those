@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n";
 import { makeT, type Dict } from "./make";
 
 const dict = {
@@ -18,7 +19,6 @@ const dict = {
   testimonies: { ar: "شهادات العائلة", fr: "Témoignages de la famille", en: "Family testimonies" },
   noTestimonies: { ar: "لا توجد شهادات منشورة بعد.", fr: "Aucun témoignage publié pour l'instant.", en: "No testimony has been published yet." },
   transcript: { ar: "النصّ المرافق", fr: "Texte d'accompagnement", en: "Accompanying text" },
-  by: { ar: "{name}، {relation}", fr: "{name}, {relation}", en: "{name}, {relation}" },
   shareTestimony: { ar: "شارك شهادة عنه", fr: "Partager un témoignage à son sujet", en: "Share a testimony about this person" },
   memorials: { ar: "النصب التذكارية المرتبطة", fr: "Mémoriaux associés", en: "Related memorials" },
   candle: { ar: "شمعة ذكرى", fr: "Bougie du souvenir", en: "Memorial candle" },
@@ -44,3 +44,16 @@ const dict = {
 } satisfies Dict;
 
 export const tRecord = makeT(dict);
+
+/** Family links are stored in Arabic. The author's name is never shown: the link alone says who speaks. */
+const RELATIONS: Record<string, { fr: string; en: string }> = {
+  "الأم": { fr: "Mère", en: "Mother" }, "الأب": { fr: "Père", en: "Father" },
+  "الأخ": { fr: "Frère", en: "Brother" }, "الأخت": { fr: "Sœur", en: "Sister" },
+  "الأخ أو الأخت": { fr: "Frère ou sœur", en: "Brother or sister" },
+  "الزوج أو الزوجة": { fr: "Époux ou épouse", en: "Spouse" }, "الابن أو الابنة": { fr: "Fils ou fille", en: "Son or daughter" },
+  "قريب": { fr: "Parent proche", en: "Relative" }, "صديق": { fr: "Ami·e", en: "Friend" },
+  "صديق الطفولة": { fr: "Ami d'enfance", en: "Childhood friend" }, "صلة أخرى": { fr: "Autre lien", en: "Other link" },
+};
+
+export const relationLabel = (relation: string, locale: Locale) =>
+  locale === "ar" ? relation : RELATIONS[relation]?.[locale] ?? relation;

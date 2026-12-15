@@ -57,6 +57,13 @@
       "when": 1797084969061,
       "tag": "0007_foundation_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797084970061,
+      "tag": "0008_translations_links",
+      "breakpoints": true
     }
   ]
 }

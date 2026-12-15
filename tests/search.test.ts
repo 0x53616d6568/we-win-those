@@ -67,6 +67,11 @@ describe.skipIf(!dbUp)("search engine (database)", async () => {
     expect(await ids({ q: "الطرابلسي" })).toContain(FX.abdelkader);
   });
 
+  it("drops loosely similar names once a name really matches", async () => {
+    expect(await ids({ q: "وسيم التليلي" })).toEqual([FX.wassim]);
+    expect(await ids({ q: "Ghassen" })).toEqual([FX.ghassen]);
+  });
+
   it("returns nothing for text that matches nobody", async () => {
     expect(await ids({ q: "zzzz" })).toEqual([]);
     expect(await ids({ q: "qqqqqq xxxxxx" })).toEqual([]);

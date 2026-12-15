@@ -50,7 +50,7 @@ const schemas: Record<string, Schema> = {
     coordinates: nullable(coords),
     region: nullable(ref("Region")),
     biography: tri("سيرة وجيزة…", "Courte biographie…", "Short biography…"),
-    gallery: arr(obj({ kind: { type: "string", enum: ["portrait", "photo", "document"] }, url: str(undefined, "https://example.tn/media/m/2026/01/abc.webp"), caption: obj({ ar: str() }) })),
+    gallery: arr(obj({ kind: { type: "string", enum: ["portrait", "photo", "document"] }, url: str(undefined, "https://example.tn/media/m/2026/01/abc.webp"), caption: tri("صورة توضيحية", "Photo d'illustration", "Illustrative photo") })),
     testimonies: arr(obj({
       kind: { type: "string", enum: ["text", "photo", "audio", "video", "document"] },
       title: str(undefined, "شهادة الأخ"),
@@ -69,7 +69,7 @@ const schemas: Record<string, Schema> = {
   MonumentSummary: obj({
     slug: str(undefined, "kasserine-martyrs-memorial"),
     name: tri("نصب شهداء القصرين", "Mémorial des martyrs de Kasserine", "Kasserine Martyrs Memorial"),
-    address: obj({ ar: str(undefined, "ساحة الشهداء، وسط المدينة") }),
+    address: tri("ساحة الشهداء، وسط المدينة", "Place des Martyrs, centre-ville", "Martyrs' Square, city centre"),
     coordinates: coords,
     region: nullable(ref("RegionRef")),
     photo_url: nullable(str()),
@@ -81,7 +81,7 @@ const schemas: Record<string, Schema> = {
     slug: str(undefined, "kasserine-martyrs-memorial"),
     name: tri("نصب شهداء القصرين", "Mémorial des martyrs de Kasserine", "Kasserine Martyrs Memorial"),
     story: tri("قصة النصب…", "Histoire du mémorial…", "Story of the memorial…"),
-    address: obj({ ar: str() }),
+    address: tri("ساحة الشهداء، وسط المدينة", "Place des Martyrs, centre-ville", "Martyrs' Square, city centre"),
     coordinates: coords,
     region: nullable(ref("Region")),
     photo_url: nullable(str()),

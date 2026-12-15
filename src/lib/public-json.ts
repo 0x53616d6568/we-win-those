@@ -2,10 +2,19 @@ export const publicReply = (data: object, status: number) => Response.json(data,
   status, headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" },
 });
 
+/** SITE_URL decides; without it (local run, preview), the origin must be the host that was called. */
+function sameSite(origin: string, req: Request): boolean {
+  const canonical = process.env.SITE_URL;
+  try {
+    if (canonical) return new URL(canonical).origin === origin;
+    const host = (req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? "").split(",")[0].trim();
+    return new URL(origin).host === host;
+  } catch { return false; }
+}
+
 export async function readPublicJson(req: Request, limit = 2048): Promise<{ body: unknown } | Response> {
   const origin = req.headers.get("origin");
-  const canonical = process.env.SITE_URL;
-  if (origin && (!canonical || new URL(canonical).origin !== origin)) return publicReply({ error: "origin" }, 403);
+  if (origin && !sameSite(origin, req)) return publicReply({ error: "origin" }, 403);
   if (req.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json")
     return publicReply({ error: "invalid" }, 415);
   const reader = req.body?.getReader();

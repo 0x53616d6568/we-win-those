@@ -69,15 +69,21 @@ Aucune autre utilisation : ni prospection, ni profilage, ni cession, ni transfer
 | Témoignage publié ou conservé (consentement valide) | tant que le consentement n'est pas retiré | — |
 | Témoignage refusé | 6 mois après la décision, puis suppression | **manuelle** (back-office) |
 | Témoignage retiré | texte et fichier effacés sous 1 mois ; trace du consentement et du retrait conservée 5 ans | **manuelle** |
-| Contact de la famille | jusqu'à la décision finale + 6 mois, puis effacement (sauf portée « chercheurs », où la fondation peut avoir à recontacter) | **manuelle** ; script de purge à écrire |
-| Boîte d'envoi (`notifications`) | 6 mois | **manuelle** |
-| `login_attempts` | 6 mois | **manuelle** |
+| Contact de la famille | tant que le témoignage est conservé, car il sert à retirer le consentement ; effacé 6 mois après un refus ou un retrait | `npm run db:purge` |
+| Boîte d'envoi (`notifications`) | 6 mois | `npm run db:purge` |
+| `login_attempts` | 6 mois | `npm run db:purge` |
 | `rate_hits` | 24 heures | **automatique** (purge aléatoire dans `src/lib/rate.ts`) |
 | Sessions | 8 heures | **automatique** (expiration ; purge à chaque connexion) |
 | Journal d'audit | 5 ans minimum (preuve) ; ne pas supprimer de lignes isolées (la chaîne serait cassée) : archiver par période | — |
 | Sauvegardes | 30 jours glissants, chiffrées | à configurer (voir [deployment.md](deployment.md)) |
 
-Les purges marquées « manuelle » ne sont **pas encore automatisées** : c'est un travail à prévoir (tâche planifiée appelant un script `scripts/purge.ts`).
+`npm run db:purge` montre ce qui serait effacé ; `npm run db:purge -- --yes` l'efface et l'inscrit au journal d'audit. À planifier chaque nuit sur le serveur (cron), avec les droits du propriétaire de la base :
+
+```bash
+docker compose run --rm --entrypoint npm setup run db:purge -- --yes
+```
+
+Les textes et fichiers des témoignages (lignes « manuelle ») ne sont jamais effacés par ce script : cette décision reste humaine.
 
 ## 6. Droits des personnes
 

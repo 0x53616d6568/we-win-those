@@ -33,16 +33,16 @@ export function Header({ locale }: { locale: Locale }) {
     ["/monuments", t("navMonuments")],
     ["/gallery", t("navGallery")],
   ];
-  const linkClass = "rounded-lg px-3 py-2 text-[0.95rem] text-ink-2 hover:bg-panel-2 hover:text-ink";
+  const linkClass = "rounded-lg px-3 py-2 text-[0.95rem] lg:max-xl:px-2 text-ink-2 hover:bg-panel-2 hover:text-ink";
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-line bg-night">
-      <div className="page flex min-h-[4.75rem] items-center gap-3">
+      <div className="page flex min-h-[4.75rem] items-center gap-3 max-[359px]:gap-1">
         <Link href={`/${locale}`} aria-label={t("siteLong")} className="shrink-0 py-2">
           <Logo locale={locale} />
         </Link>
 
-        <nav aria-label={t("menu")} className="ms-4 hidden flex-1 items-center gap-0.5 lg:flex">
+        <nav aria-label={t("menu")} className="ms-4 hidden flex-1 lg:max-xl:ms-1 items-center gap-0.5 lg:flex">
           <Link href={`/${locale}/martyrs`} className={linkClass}>{t("navRegister")}</Link>
           <NavDisclosure className="group relative">
             <summary className={`${linkClass} flex cursor-pointer list-none items-center gap-1`}>
@@ -74,7 +74,7 @@ export function Header({ locale }: { locale: Locale }) {
           </NavDisclosure>
         </nav>
 
-        <div className="ms-auto flex items-center gap-1.5">
+        <div className="ms-auto flex items-center gap-1.5 max-[359px]:gap-1 max-[359px]:[&_.btn]:px-2">
           <LocaleSwitcher locale={locale} label={t("language")} />
           <AccessibilityMenu locale={locale} />
           <Link href={`/${locale}/candle`} className="btn btn-primary hidden min-h-11 px-3.5 text-[0.93rem] sm:inline-flex">

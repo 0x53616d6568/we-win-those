@@ -64,9 +64,11 @@ export const media = pgTable("media", {
   kind: text("kind").notNull().default("photo"), // portrait | photo | document
   path: text("path").notNull(),
   captionAr: text("caption_ar").notNull().default(""),
+  captionFr: text("caption_fr").notNull().default(""),
+  captionEn: text("caption_en").notNull().default(""),
   sort: integer("sort").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("media_martyr_idx").on(t.martyrId)]);
 
 export const monuments = pgTable("monuments", {
   id: serial("id").primaryKey(),
@@ -79,6 +81,8 @@ export const monuments = pgTable("monuments", {
   storyFr: text("story_fr").notNull().default(""),
   storyEn: text("story_en").notNull().default(""),
   addressAr: text("address_ar").notNull().default(""),
+  addressFr: text("address_fr").notNull().default(""),
+  addressEn: text("address_en").notNull().default(""),
   regionId: integer("region_id").references(() => regions.id),
   lat: doublePrecision("lat").notNull(),
   lng: doublePrecision("lng").notNull(),
@@ -92,7 +96,7 @@ export const monuments = pgTable("monuments", {
 export const monumentMartyrs = pgTable("monument_martyrs", {
   monumentId: integer("monument_id").notNull().references(() => monuments.id, { onDelete: "cascade" }),
   martyrId: integer("martyr_id").notNull().references(() => martyrs.id, { onDelete: "cascade" }),
-}, (t) => [primaryKey({ columns: [t.monumentId, t.martyrId] })]);
+}, (t) => [primaryKey({ columns: [t.monumentId, t.martyrId] }), index("monument_martyrs_martyr_idx").on(t.martyrId)]);
 
 export const testimonies = pgTable("testimonies", {
   id: serial("id").primaryKey(),
@@ -118,7 +122,7 @@ export const testimonies = pgTable("testimonies", {
   consentWithdrawnAt: timestamp("consent_withdrawn_at", { withTimezone: true }),
   status: testimonyStatus("status").notNull().default("proposed"),
   reviewNote: text("review_note").notNull().default(""),
-  reviewedBy: integer("reviewed_by"),
+  reviewedBy: integer("reviewed_by").references(() => users.id, { onDelete: "set null" }),
   reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
   isDemo: boolean("is_demo").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
